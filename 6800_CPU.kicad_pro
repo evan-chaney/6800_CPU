@@ -432,7 +432,7 @@
         "uuid": "0d361dd7-57ff-4c1b-8189-b89f78354ca4"
       }
     ],
-    "used_designators": "U1-6,#PWR1-11,R1-5,RV1,A_REG1,C1-2",
+    "used_designators": "U1-9,#PWR1-14,R1-5,RV1,A_REG1,C1-2,SW1-2",
     "variants": []
   },
   "sheets": [
@@ -459,6 +459,10 @@
     [
       "810cb2d4-4173-46d4-96a2-184b07347686",
       "microcode"
+    ],
+    [
+      "16bb52c6-4b2e-4ba0-b375-c7cac46f4bf3",
+      "power"
     ]
   ],
   "text_variables": {},
