@@ -432,7 +432,7 @@
         "uuid": "0d361dd7-57ff-4c1b-8189-b89f78354ca4"
       }
     ],
-    "used_designators": "U1-9,#PWR1-14,R1-5,RV1,A_REG1,C1-2,SW1-2",
+    "used_designators": "U1-50,#PWR1-179,R1-42,REG_A1,A_REG1,RV1,C1-2,SW1-6,REG_B1-2,REG_CCR_2-6,REG_PC_3-4,REG_SP_3-4,REG_X_3-4,J1-2,D1-25,PS1,REG_IR1-2",
     "variants": []
   },
   "sheets": [
@@ -463,6 +463,38 @@
     [
       "16bb52c6-4b2e-4ba0-b375-c7cac46f4bf3",
       "power"
+    ],
+    [
+      "18c4723a-99f1-444f-a8ef-5f4ba599c63e",
+      "ALU"
+    ],
+    [
+      "f61c7435-65e8-4449-b311-5daf16595217",
+      "serial io"
+    ],
+    [
+      "8f5c8e77-eac0-4f13-bdef-2c57f78f2a03",
+      "CCR"
+    ],
+    [
+      "5ba927ac-2f3d-4e01-adce-9b9ddb895717",
+      "ALU_PWR"
+    ],
+    [
+      "c244a30a-9f0a-4a6a-93ab-a715a4f57887",
+      "reg_IR"
+    ],
+    [
+      "e51db87e-8d76-4cc9-b729-4344335cd926",
+      "reg_SP"
+    ],
+    [
+      "860ed534-f053-4013-8c0f-5bad0190fcde",
+      "reg_PC"
+    ],
+    [
+      "718cca96-b628-4cfc-a5d5-afe746726e29",
+      "reg_MAR"
     ]
   ],
   "text_variables": {},

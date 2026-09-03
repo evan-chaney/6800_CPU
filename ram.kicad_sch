@@ -1720,7 +1720,7 @@
 		)
 		(uuid "805b2956-69ad-476d-a15f-90dd833cc56b")
 	)
-	(hierarchical_label "WRITE_ENABLE"
+	(hierarchical_label "CTRL_MEM_WE"
 		(shape input)
 		(at 149.86 102.87 0)
 		(effects
@@ -1830,7 +1830,7 @@
 		)
 		(uuid "bc9940bc-7ff0-40ca-bd52-862859552943")
 	)
-	(hierarchical_label "READ_ENABLE"
+	(hierarchical_label "CTRL_MEM_OE"
 		(shape input)
 		(at 149.86 100.33 0)
 		(effects
