@@ -2003,16 +2003,53 @@
 			(embedded_fonts no)
 		)
 	)
-	(hierarchical_label "REG_A_OE"
+	(global_label "CTRL_BUS_SRC_B"
 		(shape input)
-		(at 102.87 62.23 0)
+		(at 161.29 62.23 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify right)
 		)
-		(uuid "005cc559-99f7-4343-8fdb-2bfd2679ce31")
+		(uuid "6bb4a8a2-f99a-4454-bc76-0bd6b377500d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 161.29 81.4832 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "CTRL_BUS_SRC_A"
+		(shape input)
+		(at 102.87 62.23 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b0364232-12cc-4169-a19a-3afac4481c24")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 102.87 81.3018 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(hierarchical_label "DATA_4"
 		(shape input)
@@ -2090,17 +2127,6 @@
 			(justify left)
 		)
 		(uuid "5a76ec3b-1d75-4648-92d1-79b395c7368b")
-	)
-	(hierarchical_label "REG_B_OE"
-		(shape input)
-		(at 161.29 62.23 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "5c4da570-9881-40d7-ac7a-b5b1930662ff")
 	)
 	(hierarchical_label "DATA_1"
 		(shape input)
@@ -4595,7 +4621,7 @@
 		)
 	)
 	(sheet
-		(at 159.258 79.502)
+		(at 160.02 84.074)
 		(size 24.384 19.812)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4611,7 +4637,7 @@
 		)
 		(uuid "860ed534-f053-4013-8c0f-5bad0190fcde")
 		(property "Sheetname" "reg_PC"
-			(at 159.258 78.7904 0)
+			(at 160.02 83.3624 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4622,7 +4648,7 @@
 			)
 		)
 		(property "Sheetfile" "reg_PC.kicad_sch"
-			(at 159.258 99.8986 0)
+			(at 160.02 104.4706 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
