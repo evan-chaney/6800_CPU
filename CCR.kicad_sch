@@ -2510,16 +2510,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "TODO add H and I"
-		(exclude_from_sim no)
-		(at 164.846 27.178 0)
-		(effects
-			(font
-				(size 3 3)
-			)
-		)
-		(uuid "a097d07d-df81-464b-9446-5bcb9a942d10")
-	)
 	(text "Condition Code Register"
 		(exclude_from_sim no)
 		(at 132.842 18.288 0)
@@ -2545,10 +2535,6 @@
 	(no_connect
 		(at 99.06 129.54)
 		(uuid "cd24e6f7-4308-427a-9f64-5983fa6f3e8b")
-	)
-	(no_connect
-		(at 204.47 109.22)
-		(uuid "d4552534-3c89-4ebb-9d82-bc323ac1833a")
 	)
 	(no_connect
 		(at 203.2 139.7)
@@ -3330,7 +3316,7 @@
 	)
 	(global_label "CCR_Z"
 		(shape input)
-		(at 231.14 100.33 180)
+		(at 231.14 97.79 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3340,7 +3326,7 @@
 		)
 		(uuid "878055f2-3c0f-4ec5-ac96-28942641fb85")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 222.1677 100.33 0)
+			(at 222.1677 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3522,7 +3508,7 @@
 	)
 	(global_label "CCR_N"
 		(shape input)
-		(at 231.14 97.79 180)
+		(at 231.14 100.33 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3532,7 +3518,7 @@
 		)
 		(uuid "96d4535e-51c9-4754-a262-e5f0f804c7b5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 222.0467 97.79 0)
+			(at 222.0467 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3664,30 +3650,6 @@
 			)
 		)
 	)
-	(global_label "ALU_V"
-		(shape input)
-		(at 29.21 96.52 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "b5af4dcf-091e-4085-be89-e644372cf862")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 20.7214 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
 	(global_label "CTRL_CCR_SEL_1"
 		(shape input)
 		(at 29.21 132.08 180)
@@ -3709,6 +3671,30 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+	)
+	(global_label "CCR_I~"
+		(shape input)
+		(at 204.47 109.22 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "c0dec04b-e9f5-44bc-bf38-2c04b0d07ccf")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 213.7447 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 	)
@@ -5132,242 +5118,6 @@
 		)
 	)
 	(symbol
-		(lib_id "74xx:74HCT74")
-		(at 195.58 137.16 0)
-		(unit 2)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "26d46aa4-2f57-4b19-8a79-190fd4ca9488")
-		(property "Reference" "REG_CCR_3"
-			(at 197.7233 127 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "74HCT74"
-			(at 197.7233 129.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 195.58 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT74.pdf"
-			(at 195.58 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Dual D Flip-flop, Set & Reset"
-			(at 195.58 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "3"
-			(uuid "d345dfd3-bad8-48fd-aca5-1e0099b72538")
-		)
-		(pin "9"
-			(uuid "219c9fe8-1c0d-470b-83af-b71e982f637f")
-		)
-		(pin "5"
-			(uuid "feb4b21d-7d6a-4052-956c-16028f850548")
-		)
-		(pin "12"
-			(uuid "d4cbc611-77ac-4ec3-8758-8e80341a59fc")
-		)
-		(pin "2"
-			(uuid "d7c10374-db0b-4155-a99d-bb116cd64fe4")
-		)
-		(pin "11"
-			(uuid "af250c7c-8401-49d8-822d-b693aeb31aa7")
-		)
-		(pin "7"
-			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d430d")
-		)
-		(pin "10"
-			(uuid "b361ebd1-c390-4892-b25c-6aaaa73f1cf8")
-		)
-		(pin "8"
-			(uuid "8a1a2aef-b1c8-4e7d-83e2-76f65bf9a373")
-		)
-		(pin "1"
-			(uuid "ed7b82b2-c5a5-4751-8804-18fa65f81687")
-		)
-		(pin "13"
-			(uuid "16cf0449-95d7-4359-bf53-e5ff86ae1587")
-		)
-		(pin "6"
-			(uuid "8c0a9f90-aebf-419e-8b0e-22f9031ebf22")
-		)
-		(pin "4"
-			(uuid "87386bfd-b554-448f-92d0-d9e7b31f5c0d")
-		)
-		(pin "14"
-			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf671")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/8f5c8e77-eac0-4f13-bdef-2c57f78f2a03"
-					(reference "REG_CCR_3")
-					(unit 2)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xx:74HCT74")
-		(at 196.85 106.68 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "26d46aa4-2f57-4b19-8a79-190fd4ca9488")
-		(property "Reference" "REG_CCR_3"
-			(at 198.9933 96.52 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "74HCT74"
-			(at 198.9933 99.06 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 196.85 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT74.pdf"
-			(at 196.85 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Dual D Flip-flop, Set & Reset"
-			(at 196.85 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "3"
-			(uuid "d345dfd3-bad8-48fd-aca5-1e0099b72538")
-		)
-		(pin "9"
-			(uuid "219c9fe8-1c0d-470b-83af-b71e982f637f")
-		)
-		(pin "5"
-			(uuid "feb4b21d-7d6a-4052-956c-16028f850548")
-		)
-		(pin "12"
-			(uuid "d4cbc611-77ac-4ec3-8758-8e80341a59fc")
-		)
-		(pin "2"
-			(uuid "d7c10374-db0b-4155-a99d-bb116cd64fe4")
-		)
-		(pin "11"
-			(uuid "af250c7c-8401-49d8-822d-b693aeb31aa7")
-		)
-		(pin "7"
-			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d430d")
-		)
-		(pin "10"
-			(uuid "b361ebd1-c390-4892-b25c-6aaaa73f1cf8")
-		)
-		(pin "8"
-			(uuid "8a1a2aef-b1c8-4e7d-83e2-76f65bf9a373")
-		)
-		(pin "1"
-			(uuid "ed7b82b2-c5a5-4751-8804-18fa65f81687")
-		)
-		(pin "13"
-			(uuid "16cf0449-95d7-4359-bf53-e5ff86ae1587")
-		)
-		(pin "6"
-			(uuid "8c0a9f90-aebf-419e-8b0e-22f9031ebf22")
-		)
-		(pin "4"
-			(uuid "87386bfd-b554-448f-92d0-d9e7b31f5c0d")
-		)
-		(pin "14"
-			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf671")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/8f5c8e77-eac0-4f13-bdef-2c57f78f2a03"
-					(reference "REG_CCR_3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "symbols_global:+5V")
 		(at 27.94 54.61 90)
 		(unit 1)
@@ -5442,6 +5192,124 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/8f5c8e77-eac0-4f13-bdef-2c57f78f2a03"
 					(reference "#PWR096")
 					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74HCT74")
+		(at 195.58 137.16 0)
+		(unit 2)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "29c8e2a6-5ac2-4fe8-bcf1-051630b563a5")
+		(property "Reference" "REG_CCR_3"
+			(at 197.7233 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "74HCT74"
+			(at 197.7233 129.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 195.58 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT74.pdf"
+			(at 195.58 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Dual D Flip-flop, Set & Reset"
+			(at 195.58 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "d345dfd3-bad8-48fd-aca5-1e0099b72539")
+		)
+		(pin "9"
+			(uuid "219c9fe8-1c0d-470b-83af-b71e982f6380")
+		)
+		(pin "5"
+			(uuid "feb4b21d-7d6a-4052-956c-16028f850549")
+		)
+		(pin "12"
+			(uuid "d4cbc611-77ac-4ec3-8758-8e80341a59fd")
+		)
+		(pin "2"
+			(uuid "d7c10374-db0b-4155-a99d-bb116cd64fe5")
+		)
+		(pin "11"
+			(uuid "af250c7c-8401-49d8-822d-b693aeb31aa8")
+		)
+		(pin "7"
+			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d430e")
+		)
+		(pin "10"
+			(uuid "b361ebd1-c390-4892-b25c-6aaaa73f1cf9")
+		)
+		(pin "8"
+			(uuid "8a1a2aef-b1c8-4e7d-83e2-76f65bf9a374")
+		)
+		(pin "1"
+			(uuid "ed7b82b2-c5a5-4751-8804-18fa65f81688")
+		)
+		(pin "13"
+			(uuid "16cf0449-95d7-4359-bf53-e5ff86ae1588")
+		)
+		(pin "6"
+			(uuid "8c0a9f90-aebf-419e-8b0e-22f9031ebf23")
+		)
+		(pin "4"
+			(uuid "87386bfd-b554-448f-92d0-d9e7b31f5c0e")
+		)
+		(pin "14"
+			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf672")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/8f5c8e77-eac0-4f13-bdef-2c57f78f2a03"
+					(reference "REG_CCR_3")
+					(unit 2)
 				)
 			)
 		)
@@ -6824,7 +6692,7 @@
 			(uuid "62b3061a-e931-473b-b55a-94edebbd85fa")
 		)
 		(pin "7"
-			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d430e")
+			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d430f")
 		)
 		(pin "10"
 			(uuid "ef7e8366-3fdc-45c8-ac1a-58b0c4170868")
@@ -6845,7 +6713,7 @@
 			(uuid "4d3e74fa-f9ba-40e5-ab7d-a512ec643d3c")
 		)
 		(pin "14"
-			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf672")
+			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf673")
 		)
 		(instances
 			(project "6800_CPU"
@@ -7833,34 +7701,34 @@
 			(uuid "1f1ab57a-50a9-4a2e-94c2-1bac64dc3bfe")
 		)
 		(pin "9"
-			(uuid "219c9fe8-1c0d-470b-83af-b71e982f637f")
+			(uuid "219c9fe8-1c0d-470b-83af-b71e982f6381")
 		)
 		(pin "5"
 			(uuid "26ec5762-3049-472d-808f-4a2153737e8f")
 		)
 		(pin "12"
-			(uuid "d4cbc611-77ac-4ec3-8758-8e80341a59fc")
+			(uuid "d4cbc611-77ac-4ec3-8758-8e80341a59fe")
 		)
 		(pin "2"
 			(uuid "4e4d470c-ff1d-4f0e-8f52-5ef6880a4cbc")
 		)
 		(pin "11"
-			(uuid "af250c7c-8401-49d8-822d-b693aeb31aa7")
+			(uuid "af250c7c-8401-49d8-822d-b693aeb31aa9")
 		)
 		(pin "7"
-			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d430d")
+			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d4310")
 		)
 		(pin "10"
-			(uuid "b361ebd1-c390-4892-b25c-6aaaa73f1cf8")
+			(uuid "b361ebd1-c390-4892-b25c-6aaaa73f1cfa")
 		)
 		(pin "8"
-			(uuid "8a1a2aef-b1c8-4e7d-83e2-76f65bf9a373")
+			(uuid "8a1a2aef-b1c8-4e7d-83e2-76f65bf9a375")
 		)
 		(pin "1"
 			(uuid "23694909-1086-44ff-96dd-7fc2362ceb0a")
 		)
 		(pin "13"
-			(uuid "16cf0449-95d7-4359-bf53-e5ff86ae1587")
+			(uuid "16cf0449-95d7-4359-bf53-e5ff86ae1589")
 		)
 		(pin "6"
 			(uuid "25246005-a74f-4bb1-9a9d-84452abca4d5")
@@ -7869,7 +7737,7 @@
 			(uuid "b03f5bbd-e875-4af3-be10-5acba1ba721b")
 		)
 		(pin "14"
-			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf671")
+			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf674")
 		)
 		(instances
 			(project "6800_CPU"
@@ -7951,34 +7819,34 @@
 			(uuid "1f1ab57a-50a9-4a2e-94c2-1bac64dc3bff")
 		)
 		(pin "9"
-			(uuid "219c9fe8-1c0d-470b-83af-b71e982f6380")
+			(uuid "219c9fe8-1c0d-470b-83af-b71e982f6382")
 		)
 		(pin "5"
 			(uuid "26ec5762-3049-472d-808f-4a2153737e90")
 		)
 		(pin "12"
-			(uuid "d4cbc611-77ac-4ec3-8758-8e80341a59fd")
+			(uuid "d4cbc611-77ac-4ec3-8758-8e80341a59ff")
 		)
 		(pin "2"
 			(uuid "4e4d470c-ff1d-4f0e-8f52-5ef6880a4cbd")
 		)
 		(pin "11"
-			(uuid "af250c7c-8401-49d8-822d-b693aeb31aa8")
+			(uuid "af250c7c-8401-49d8-822d-b693aeb31aaa")
 		)
 		(pin "7"
-			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d430f")
+			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d4311")
 		)
 		(pin "10"
-			(uuid "b361ebd1-c390-4892-b25c-6aaaa73f1cf9")
+			(uuid "b361ebd1-c390-4892-b25c-6aaaa73f1cfb")
 		)
 		(pin "8"
-			(uuid "8a1a2aef-b1c8-4e7d-83e2-76f65bf9a374")
+			(uuid "8a1a2aef-b1c8-4e7d-83e2-76f65bf9a376")
 		)
 		(pin "1"
 			(uuid "23694909-1086-44ff-96dd-7fc2362ceb0b")
 		)
 		(pin "13"
-			(uuid "16cf0449-95d7-4359-bf53-e5ff86ae1588")
+			(uuid "16cf0449-95d7-4359-bf53-e5ff86ae158a")
 		)
 		(pin "6"
 			(uuid "25246005-a74f-4bb1-9a9d-84452abca4d6")
@@ -7987,7 +7855,7 @@
 			(uuid "b03f5bbd-e875-4af3-be10-5acba1ba721c")
 		)
 		(pin "14"
-			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf673")
+			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf675")
 		)
 		(instances
 			(project "6800_CPU"
@@ -8190,6 +8058,124 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/8f5c8e77-eac0-4f13-bdef-2c57f78f2a03"
 					(reference "#PWR0184")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74HCT74")
+		(at 196.85 106.68 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "8d167308-cc81-4a5d-87e6-5689681908bb")
+		(property "Reference" "REG_CCR_3"
+			(at 198.9933 96.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "74HCT74"
+			(at 198.9933 99.06 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 196.85 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT74.pdf"
+			(at 196.85 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Dual D Flip-flop, Set & Reset"
+			(at 196.85 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "d345dfd3-bad8-48fd-aca5-1e0099b7253a")
+		)
+		(pin "9"
+			(uuid "219c9fe8-1c0d-470b-83af-b71e982f6383")
+		)
+		(pin "5"
+			(uuid "feb4b21d-7d6a-4052-956c-16028f85054a")
+		)
+		(pin "12"
+			(uuid "d4cbc611-77ac-4ec3-8758-8e80341a5a00")
+		)
+		(pin "2"
+			(uuid "d7c10374-db0b-4155-a99d-bb116cd64fe6")
+		)
+		(pin "11"
+			(uuid "af250c7c-8401-49d8-822d-b693aeb31aab")
+		)
+		(pin "7"
+			(uuid "af99dfda-05fe-45d8-aea1-333b0d1d4312")
+		)
+		(pin "10"
+			(uuid "b361ebd1-c390-4892-b25c-6aaaa73f1cfc")
+		)
+		(pin "8"
+			(uuid "8a1a2aef-b1c8-4e7d-83e2-76f65bf9a377")
+		)
+		(pin "1"
+			(uuid "ed7b82b2-c5a5-4751-8804-18fa65f81689")
+		)
+		(pin "13"
+			(uuid "16cf0449-95d7-4359-bf53-e5ff86ae158b")
+		)
+		(pin "6"
+			(uuid "8c0a9f90-aebf-419e-8b0e-22f9031ebf24")
+		)
+		(pin "4"
+			(uuid "87386bfd-b554-448f-92d0-d9e7b31f5c0f")
+		)
+		(pin "14"
+			(uuid "a4546e27-1463-4a2d-a8ac-9770a32cf676")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/8f5c8e77-eac0-4f13-bdef-2c57f78f2a03"
+					(reference "REG_CCR_3")
 					(unit 1)
 				)
 			)
