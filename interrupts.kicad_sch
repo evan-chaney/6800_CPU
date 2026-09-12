@@ -13085,7 +13085,7 @@
 				)
 			)
 		)
-		(property "Value" "C_Small"
+		(property "Value" "1uF X7R"
 			(at 87.884 34.036 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15395,9 +15395,8 @@
 				)
 			)
 		)
-		(property "Value" "C_Small"
+		(property "Value" "10nF X7R"
 			(at 92.7036 106.68 90)
-			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15431,37 +15430,6 @@
 		(property "Description" "Unpolarized capacitor"
 			(at 73.66 115.57 0)
 			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "PROD_ID" "CAP-00000"
-			(at 78.74 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Voltage" "6V"
-			(at 92.7036 109.22 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Tolerance" "100%"
-			(at 92.7036 111.76 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

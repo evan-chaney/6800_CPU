@@ -4268,10 +4268,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "141fa1dc-8cc6-4f96-b50d-69a5868232c4")
+			(uuid "141fa1dc-8cc6-4f96-b50d-69a5868232c5")
 		)
 		(pin "2"
-			(uuid "83725f97-c8ab-482a-af51-a3ff1f13eb66")
+			(uuid "83725f97-c8ab-482a-af51-a3ff1f13eb67")
 		)
 		(instances
 			(project "6800_CPU"
