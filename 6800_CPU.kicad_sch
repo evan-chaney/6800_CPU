@@ -1369,12 +1369,6 @@
 		)
 		(uuid "7ad40620-6fd3-483c-b183-4831bf021b46")
 	)
-	(junction
-		(at 210.185 116.84)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5681ae58-96c8-417c-bc3e-6999e6b1d64c")
-	)
 	(wire
 		(pts
 			(xy 142.24 45.72) (xy 142.24 50.8)
@@ -1407,7 +1401,7 @@
 	)
 	(wire
 		(pts
-			(xy 210.185 116.84) (xy 210.82 116.84)
+			(xy 201.93 116.84) (xy 210.82 116.84)
 		)
 		(stroke
 			(width 0)
@@ -1434,16 +1428,6 @@
 			(type default)
 		)
 		(uuid "65c7bbdb-0743-4436-b834-11e190e5fae0")
-	)
-	(wire
-		(pts
-			(xy 201.93 116.84) (xy 210.185 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6a83af15-6175-464b-9236-20b659f0e879")
 	)
 	(wire
 		(pts
@@ -1880,30 +1864,6 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
-			)
-		)
-	)
-	(global_label "CLOCK"
-		(shape input)
-		(at 201.93 116.84 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "550fc2e7-2060-40ca-bdfb-06b27bd38037")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 192.7762 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
 			)
 		)
 	)
@@ -3987,16 +3947,6 @@
 					(size 1.27 1.27)
 				)
 				(justify left top)
-			)
-		)
-		(pin "CLOCK_OUT" input
-			(at 210.185 116.84 180)
-			(uuid "9f1b367e-24f7-4f76-9049-07dfe30f224b")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
 			)
 		)
 		(instances
