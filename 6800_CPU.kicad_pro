@@ -664,7 +664,7 @@
         "uuid": "0d361dd7-57ff-4c1b-8189-b89f78354ca4"
       }
     ],
-    "used_designators": "U1-77,#PWR1-347,R1-49,REG_A1,A_REG1,RV1,C1-23,SW1-7,REG_B1-2,REG_CCR_2-6,REG_PC_3-4,REG_SP_3-4,REG_X_3-4,J1-11,U5_HALT1,D1-25,PS1,REG_IR1-2,U_CLOCK1",
+    "used_designators": "U1-91,#PWR1-418,R1-56,REG_A1,A_REG1,RV1,C1-32,SW1-7,REG_B1-2,REG_CCR_2-6,REG_PC_3-4,REG_SP_3-4,REG_X_3-4,J1-12,U5_HALT1,D1-27,PS1,REG_IR1-2,U_CLOCK1,ROM_5",
     "variants": []
   },
   "sheets": [
@@ -763,6 +763,10 @@
     [
       "1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9",
       "interrupts"
+    ],
+    [
+      "88fc0aa4-f4c8-4047-a066-bf3e59ecb82d",
+      "DAA_Corrections"
     ]
   ],
   "text_variables": {},

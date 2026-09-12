@@ -1584,23 +1584,63 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 113.03) (xy 167.64 97.79)
+			(xy 168.91 120.65) (xy 171.45 120.65)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "48d53d26-42d6-4f69-99c3-f5e52fd05ea8")
+		(uuid "1e4e2610-8ed0-4c58-a002-9ae95de55a63")
 	)
 	(wire
 		(pts
-			(xy 167.64 97.79) (xy 149.86 97.79)
+			(xy 160.02 102.87) (xy 160.02 120.65)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9056f0e4-62cd-4e41-80f1-dc515272ab4c")
+		(uuid "612602b8-498d-4292-88c5-25564d5dd673")
+	)
+	(wire
+		(pts
+			(xy 149.86 102.87) (xy 160.02 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "64e0766d-7f0e-440c-bc13-cd4c9c22de41")
+	)
+	(wire
+		(pts
+			(xy 149.86 100.33) (xy 172.72 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7d4cf5b6-a7b2-45c9-a5df-5f369d0c6e61")
+	)
+	(wire
+		(pts
+			(xy 172.72 100.33) (xy 172.72 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c78dc35-0548-4e9f-ab8f-954c73c46d29")
+	)
+	(wire
+		(pts
+			(xy 160.02 120.65) (xy 161.29 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d51ba5e-ea15-4de6-ac46-6f48d47663a4")
 	)
 	(wire
 		(pts
@@ -1614,13 +1654,23 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 113.03) (xy 173.99 113.03)
+			(xy 172.72 113.03) (xy 173.99 113.03)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "d2dfb05b-31a5-4eef-ad35-9392a192cbe3")
+	)
+	(wire
+		(pts
+			(xy 113.03 113.03) (xy 113.03 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e21e05ec-8c2e-4ddf-a637-2ee224aecb4c")
 	)
 	(wire
 		(pts
@@ -1728,19 +1778,19 @@
 			)
 		)
 	)
-	(global_label "CTRL_MEM_WE"
+	(global_label "CTRL_MEM_WE_BAR"
 		(shape input)
-		(at 149.86 102.87 0)
+		(at 153.67 102.87 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify right)
 		)
 		(uuid "3c14cb60-2ce1-44a6-bb1b-e940518c72c8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 165.9683 102.87 0)
+			(at 153.67 123.5745 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1748,7 +1798,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 	)
@@ -1944,9 +1994,9 @@
 			)
 		)
 	)
-	(global_label "CTRL_MEM_OE"
+	(global_label "CTRL_BUS_SRC_MEM"
 		(shape input)
-		(at 149.86 100.33 0)
+		(at 172.72 100.33 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1956,7 +2006,7 @@
 		)
 		(uuid "7e080674-c3ea-4c79-9ebf-5eb6347de04b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 165.8474 100.33 0)
+			(at 194.755 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2186,7 +2236,7 @@
 	)
 	(global_label "ADDRESS_15"
 		(shape input)
-		(at 187.96 95.25 0)
+		(at 172.72 95.25 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2196,7 +2246,7 @@
 		)
 		(uuid "d6a3b0ed-5a79-40c0-849e-5bffc46482d4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 202.7984 95.25 0)
+			(at 187.5584 95.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2277,6 +2327,85 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 149.86 97.79 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "30f8662e-4600-4991-8c8c-9468b0d96672")
+		(property "Reference" "#PWR025"
+			(at 146.05 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 153.67 97.7899 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 149.86 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 149.86 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 149.86 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "15928e5c-5ae6-4cbf-862b-5ea1dcddf241")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d50e3ccc-7087-44a5-9fb3-b25f084579af"
+					(reference "#PWR025")
+					(unit 1)
+				)
 			)
 		)
 	)
@@ -2519,7 +2648,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS04")
-		(at 180.34 95.25 180)
+		(at 241.3 100.33 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2530,7 +2659,7 @@
 		(fields_autoplaced yes)
 		(uuid "8a2090d7-f2e9-4719-91d2-4b7b60053ca4")
 		(property "Reference" "U2"
-			(at 180.34 86.36 0)
+			(at 241.3 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2540,7 +2669,7 @@
 			)
 		)
 		(property "Value" "74HCT04"
-			(at 180.34 88.9 0)
+			(at 241.3 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2550,7 +2679,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 180.34 95.25 0)
+			(at 241.3 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2561,7 +2690,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS04"
-			(at 180.34 95.25 0)
+			(at 241.3 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2572,7 +2701,7 @@
 			)
 		)
 		(property "Description" "Hex Inverter"
-			(at 180.34 95.25 0)
+			(at 241.3 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2628,88 +2757,6 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d50e3ccc-7087-44a5-9fb3-b25f084579af"
 					(reference "U2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R_US")
-		(at 113.03 116.84 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "8f307122-e9d7-467d-850f-1a15f431a7d6")
-		(property "Reference" "R1"
-			(at 115.57 115.5699 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10k"
-			(at 115.57 118.1099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 114.046 117.094 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 113.03 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor, US symbol"
-			(at 113.03 116.84 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "16f3f17d-bc47-475b-b269-3c39d9343a77")
-		)
-		(pin "1"
-			(uuid "bfa499c0-1a89-4c86-9cbc-10aa858a49ef")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d50e3ccc-7087-44a5-9fb3-b25f084579af"
-					(reference "R1")
 					(unit 1)
 				)
 			)
@@ -2966,6 +3013,85 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 171.45 120.65 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e4df90ca-ba8e-497d-924d-929f7e659f6f")
+		(property "Reference" "#PWR0407"
+			(at 167.64 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 175.26 120.6499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 171.45 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 171.45 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 171.45 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e9defa5f-942e-48e9-8a9d-08d99cee276c")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d50e3ccc-7087-44a5-9fb3-b25f084579af"
+					(reference "#PWR0407")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 113.03 120.65 0)
 		(unit 1)
@@ -3038,6 +3164,86 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d50e3ccc-7087-44a5-9fb3-b25f084579af"
 					(reference "#PWR03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_US")
+		(at 165.1 120.65 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fc533e30-92e4-43a8-8d8e-c7253a4bb323")
+		(property "Reference" "R54"
+			(at 165.1 114.3 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 165.1 116.84 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 164.846 121.666 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, US symbol"
+			(at 165.1 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "9f03a09b-eb46-4222-bdcc-939c38cf7afa")
+		)
+		(pin "1"
+			(uuid "27790e52-d013-41d4-9fd8-ad925915116b")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d50e3ccc-7087-44a5-9fb3-b25f084579af"
+					(reference "R54")
 					(unit 1)
 				)
 			)

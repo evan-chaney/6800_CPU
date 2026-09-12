@@ -3244,186 +3244,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:C_Polarized_Small_US"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0.254)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "C"
-				(at 0.254 1.778 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "C_Polarized_Small_US"
-				(at 0.254 -2.032 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Polarized capacitor, small US symbol"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "cap capacitor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "CP_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "C_Polarized_Small_US_0_1"
-				(polyline
-					(pts
-						(xy -1.524 0.508) (xy 1.524 0.508)
-					)
-					(stroke
-						(width 0.3048)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.27 1.524) (xy -0.762 1.524)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.016 1.27) (xy -1.016 1.778)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start -1.524 -0.762)
-					(mid 0 -0.3734)
-					(end 1.524 -0.762)
-					(stroke
-						(width 0.3048)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "C_Polarized_Small_US_1_1"
-				(pin passive line
-					(at 0 2.54 270)
-					(length 2.032)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -2.54 90)
-					(length 2.032)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "power:GND"
 			(power global)
 			(pin_numbers
@@ -3678,6 +3498,161 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "symbols_global:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762) (xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762) (xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(junction
 		(at 55.88 147.32)
@@ -3692,10 +3667,40 @@
 		(uuid "04c83fc4-53b1-4c1a-b3f6-cbc4367994f0")
 	)
 	(junction
+		(at 210.82 154.94)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "14a45122-f52d-4e07-a38b-deb483f59dde")
+	)
+	(junction
+		(at 154.94 93.98)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "304a429e-7cbe-4f2a-8506-2c954399a654")
+	)
+	(junction
+		(at 207.01 91.44)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4a2a7e3d-b184-451d-861d-dce8224ed5e2")
+	)
+	(junction
+		(at 104.14 120.65)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "61c2ad22-ec0e-454e-a0c7-c973ecc6b9bf")
+	)
+	(junction
 		(at 96.52 147.32)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "779d2a31-f6d9-45c5-93f3-a0d247305679")
+	)
+	(junction
+		(at 154.94 119.38)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8c29d25b-4ba5-4999-a5a5-4d81d99cc848")
 	)
 	(junction
 		(at 96.52 172.72)
@@ -3703,15 +3708,319 @@
 		(color 0 0 0 0)
 		(uuid "8c67abc9-cd8c-4c20-97b2-02fd53ab4f15")
 	)
+	(junction
+		(at 184.15 92.71)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8ce7467d-aaad-4378-aaf9-a7ff475bc3ab")
+	)
+	(junction
+		(at 184.15 118.11)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "955519be-fc14-4a1b-a218-2a0ffb8e1879")
+	)
+	(junction
+		(at 207.01 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "95cf3b0d-f5fb-45b7-86f6-e91d649cc23a")
+	)
+	(junction
+		(at 113.03 154.94)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a7ef4745-ce98-4043-a068-a66ab855a111")
+	)
+	(junction
+		(at 72.39 154.94)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ab763e4e-0353-4f30-8734-8163b520cc5f")
+	)
+	(junction
+		(at 210.82 129.54)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b89142d1-29c9-4714-8cae-06bf7dd0ea1d")
+	)
+	(junction
+		(at 104.14 95.25)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c852b3d1-c880-4c2e-b094-dae41c72a759")
+	)
+	(junction
+		(at 266.7 154.94)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c99f1df5-2da2-43bc-9201-39214db2a9a8")
+	)
+	(junction
+		(at 238.76 129.54)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cdd8c173-f554-4cf1-bae4-c34988a65440")
+	)
+	(junction
+		(at 238.76 154.94)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d4d5d64f-fda3-42d2-bb12-b3f76d699475")
+	)
+	(junction
+		(at 123.19 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "dce70438-1de0-4c0a-a93e-0a9efebd861a")
+	)
+	(junction
+		(at 166.37 162.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e6114020-b74c-483c-b5db-d6ea24dfbebd")
+	)
+	(junction
+		(at 123.19 91.44)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ed73dd97-60ed-4634-9992-c5937b39df5f")
+	)
+	(junction
+		(at 166.37 137.16)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "fdfa89d4-d014-4eb4-99d5-9dd2c418dde8")
+	)
 	(wire
 		(pts
-			(xy 72.39 152.4) (xy 72.39 170.18)
+			(xy 274.32 135.89) (xy 281.94 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "007bb862-0875-4cbe-936d-b81c310997db")
+	)
+	(wire
+		(pts
+			(xy 85.09 95.25) (xy 104.14 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "03aa148e-ff1c-4bc0-96ae-0b7fe2b5d022")
+	)
+	(wire
+		(pts
+			(xy 113.03 154.94) (xy 113.03 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0cb3ff1d-eb03-4ca1-9ad1-3416f156a3cd")
+	)
+	(wire
+		(pts
+			(xy 184.15 137.16) (xy 166.37 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0d326911-ae74-459b-9548-b0f286b05312")
+	)
+	(wire
+		(pts
+			(xy 238.76 154.94) (xy 255.27 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "11729cb8-1996-4200-9950-498bbfc554d8")
+	)
+	(wire
+		(pts
+			(xy 171.45 119.38) (xy 154.94 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "16986ea8-a4eb-4b48-9433-d1e921657c5c")
+	)
+	(wire
+		(pts
+			(xy 210.82 154.94) (xy 223.52 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "177a4528-65c4-4d8e-abd7-e5c8ba378117")
+	)
+	(wire
+		(pts
+			(xy 135.89 97.79) (xy 135.89 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "237f6b46-0500-4e39-9487-c1642d8ff8a1")
+	)
+	(wire
+		(pts
+			(xy 72.39 152.4) (xy 72.39 154.94)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "2565749b-0761-436e-a366-bed8e80f9732")
+	)
+	(wire
+		(pts
+			(xy 255.27 130.81) (xy 245.11 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "26ed582b-baed-4490-874e-b1a3b889c88d")
+	)
+	(wire
+		(pts
+			(xy 266.7 130.81) (xy 270.51 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "276d36b1-a381-4a0b-b6b0-2312b3bd851e")
+	)
+	(wire
+		(pts
+			(xy 241.3 129.54) (xy 238.76 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "294f5d31-ad97-4a0b-9744-1433e1be0760")
+	)
+	(wire
+		(pts
+			(xy 194.31 91.44) (xy 184.15 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "319ecf74-4be5-4ab0-9a95-7f33c813c8f2")
+	)
+	(wire
+		(pts
+			(xy 171.45 101.6) (xy 171.45 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3248c5fc-4ceb-495d-a8f7-944a659ff721")
+	)
+	(wire
+		(pts
+			(xy 194.31 99.06) (xy 190.5 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "373d7245-7636-4cbd-ab5c-c05d86bf3912")
+	)
+	(wire
+		(pts
+			(xy 135.89 102.87) (xy 140.97 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3fb40d1e-ee17-480a-9e2a-c0e061a7f367")
+	)
+	(wire
+		(pts
+			(xy 72.39 154.94) (xy 72.39 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3fba37c0-bd71-4b20-92f3-eb304ef19086")
+	)
+	(wire
+		(pts
+			(xy 85.09 105.41) (xy 85.09 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "423a34f2-e84a-40ea-9810-9fed7a34b60f")
+	)
+	(wire
+		(pts
+			(xy 223.52 116.84) (xy 207.01 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4281f474-f37f-498f-acaa-5557cfb71b4a")
+	)
+	(wire
+		(pts
+			(xy 270.51 123.19) (xy 274.32 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46943942-c693-4857-8dea-fd96f3c51e96")
+	)
+	(wire
+		(pts
+			(xy 123.19 90.17) (xy 123.19 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47cfa652-abb1-4232-9c26-adfa080d8455")
+	)
+	(wire
+		(pts
+			(xy 274.32 130.81) (xy 274.32 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4835299d-4ce8-4b3b-882e-8b75c0a642d3")
+	)
+	(wire
+		(pts
+			(xy 140.97 116.84) (xy 123.19 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "516e013c-4f78-4fe2-abbd-bd681263771a")
 	)
 	(wire
 		(pts
@@ -3725,13 +4034,43 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 153.67) (xy 113.03 172.72)
+			(xy 140.97 102.87) (xy 140.97 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a8bf7f3-c855-45cb-a2eb-a55cbd7bdee8")
+	)
+	(wire
+		(pts
+			(xy 154.94 93.98) (xy 165.1 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5e0a74ca-f850-4412-b062-80592fa0ae8a")
+	)
+	(wire
+		(pts
+			(xy 113.03 153.67) (xy 113.03 154.94)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "5fd79769-1ca4-4e86-a336-647431e2e90d")
+	)
+	(wire
+		(pts
+			(xy 190.5 99.06) (xy 190.5 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6aa53822-5e72-4d4b-b61a-1312eb4c7cd6")
 	)
 	(wire
 		(pts
@@ -3745,6 +4084,16 @@
 	)
 	(wire
 		(pts
+			(xy 85.09 120.65) (xy 104.14 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6c302600-de10-4923-910f-ecc37fe3280a")
+	)
+	(wire
+		(pts
 			(xy 55.88 170.18) (xy 55.88 172.72)
 		)
 		(stroke
@@ -3752,6 +4101,26 @@
 			(type default)
 		)
 		(uuid "7363c47f-6393-4f69-a497-d931e0f4466f")
+	)
+	(wire
+		(pts
+			(xy 184.15 162.56) (xy 166.37 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7e6de553-f35d-41de-aa94-259528dfa10c")
+	)
+	(wire
+		(pts
+			(xy 165.1 101.6) (xy 171.45 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7fba0d6f-4acd-46d1-bec5-a41a9056150b")
 	)
 	(wire
 		(pts
@@ -3765,6 +4134,46 @@
 	)
 	(wire
 		(pts
+			(xy 184.15 91.44) (xy 184.15 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8d5882c2-7cbe-4b65-8c80-63d71a8840a9")
+	)
+	(wire
+		(pts
+			(xy 223.52 99.06) (xy 223.52 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8da93399-5eeb-48e5-b56e-7f3380f2932c")
+	)
+	(wire
+		(pts
+			(xy 184.15 153.67) (xy 184.15 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f4088e1-e013-4029-afbb-e93c8503af60")
+	)
+	(wire
+		(pts
+			(xy 135.89 90.17) (xy 123.19 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f5943bb-cc75-49b4-9dca-982fe4d211d3")
+	)
+	(wire
+		(pts
 			(xy 55.88 147.32) (xy 72.39 147.32)
 		)
 		(stroke
@@ -3775,6 +4184,126 @@
 	)
 	(wire
 		(pts
+			(xy 223.52 152.4) (xy 223.52 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "97bf00ef-03f5-4d6f-82e1-318950a9b39a")
+	)
+	(wire
+		(pts
+			(xy 184.15 146.05) (xy 184.15 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9aecaab2-dd63-4d2e-9510-089eeb6f69d1")
+	)
+	(wire
+		(pts
+			(xy 270.51 130.81) (xy 270.51 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e2753b2-ffa6-4572-a926-f5ceca71ffcf")
+	)
+	(wire
+		(pts
+			(xy 245.11 123.19) (xy 241.3 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a6d394c7-67aa-4054-bcb9-4f9ecc2a81f4")
+	)
+	(wire
+		(pts
+			(xy 223.52 129.54) (xy 210.82 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "addc21a5-83c5-46ad-a493-fd4a8175b883")
+	)
+	(wire
+		(pts
+			(xy 190.5 118.11) (xy 184.15 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bfbd098e-61f6-454b-94ab-9811f98e5f3f")
+	)
+	(wire
+		(pts
+			(xy 85.09 113.03) (xy 85.09 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c332c999-d1e9-46dc-857c-0436b5236f7e")
+	)
+	(wire
+		(pts
+			(xy 281.94 135.89) (xy 281.94 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb20594f-10d2-49c3-857a-b7a736d24725")
+	)
+	(wire
+		(pts
+			(xy 219.71 99.06) (xy 223.52 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ce4a0a17-f456-446f-b1b2-e3d03cf7d2e8")
+	)
+	(wire
+		(pts
+			(xy 281.94 154.94) (xy 266.7 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cf52120f-0f30-467c-af38-77832bc965e7")
+	)
+	(wire
+		(pts
+			(xy 207.01 91.44) (xy 219.71 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d31d0038-9679-454f-a778-e797f048f426")
+	)
+	(wire
+		(pts
+			(xy 255.27 154.94) (xy 255.27 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d4e11d35-91da-4ba1-80c9-97b9c76e189d")
+	)
+	(wire
+		(pts
 			(xy 113.03 148.59) (xy 96.52 148.59)
 		)
 		(stroke
@@ -3782,6 +4311,26 @@
 			(type default)
 		)
 		(uuid "ebd038b1-894b-4e0b-8652-05e76d548d72")
+	)
+	(wire
+		(pts
+			(xy 223.52 144.78) (xy 223.52 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f2c09d6a-b0fa-4b5a-9a6e-87851f0304ab")
+	)
+	(wire
+		(pts
+			(xy 241.3 123.19) (xy 241.3 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f38489de-0a52-420e-b978-1851faf88ad0")
 	)
 	(symbol
 		(lib_id "symbols_global:+5V")
@@ -3863,7 +4412,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 154.94 119.38 90)
+		(at 154.94 119.38 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3874,7 +4423,7 @@
 		(fields_autoplaced yes)
 		(uuid "02a6de99-d750-407e-b6b8-bdaccbd504e0")
 		(property "Reference" "#PWR0119"
-			(at 161.29 119.38 0)
+			(at 154.94 125.73 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3885,14 +4434,14 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 158.75 119.3799 90)
+			(at 157.48 120.6499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4020,7 +4569,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
+		(lib_id "symbols_global:C")
 		(at 113.03 151.13 0)
 		(unit 1)
 		(body_style 1)
@@ -4032,7 +4581,7 @@
 		(fields_autoplaced yes)
 		(uuid "0b64b5fd-835c-4e7d-bbf6-f5b9d07f5101")
 		(property "Reference" "C9"
-			(at 115.57 149.4281 0)
+			(at 116.84 149.8599 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4042,8 +4591,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 115.57 151.9681 0)
+		(property "Value" "100nF"
+			(at 116.84 152.3999 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4054,7 +4603,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 113.03 151.13 0)
+			(at 113.9952 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4075,7 +4624,7 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
+		(property "Description" "Unpolarized capacitor"
 			(at 113.03 151.13 0)
 			(hide yes)
 			(show_name no)
@@ -4102,8 +4651,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
-		(at 161.29 92.71 0)
+		(lib_id "symbols_global:C")
+		(at 165.1 97.79 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4114,7 +4663,7 @@
 		(fields_autoplaced yes)
 		(uuid "10b44c3c-f541-4290-b579-f40021f8ee8e")
 		(property "Reference" "C17"
-			(at 163.83 91.0081 0)
+			(at 168.91 96.5199 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4124,8 +4673,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 163.83 93.5481 0)
+		(property "Value" "100nF"
+			(at 168.91 99.0599 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4136,7 +4685,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 161.29 92.71 0)
+			(at 166.0652 101.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4147,7 +4696,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 161.29 92.71 0)
+			(at 165.1 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4157,8 +4706,8 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
-			(at 161.29 92.71 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 165.1 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4169,10 +4718,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18f3")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1f")
 		)
 		(instances
 			(project "6800_CPU"
@@ -4538,7 +5087,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 266.7 154.94 90)
+		(at 266.7 154.94 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4549,7 +5098,7 @@
 		(fields_autoplaced yes)
 		(uuid "2c437e7d-9d6e-4a8f-9ead-73c36bb9b1f5")
 		(property "Reference" "#PWR0276"
-			(at 273.05 154.94 0)
+			(at 266.7 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4560,14 +5109,14 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 270.51 154.9399 90)
+			(at 269.24 156.2099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4617,7 +5166,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 104.14 120.65 90)
+		(at 104.14 120.65 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4628,7 +5177,7 @@
 		(fields_autoplaced yes)
 		(uuid "2c8b2db3-f3bf-43a5-a6fe-3cf0635454d5")
 		(property "Reference" "#PWR0115"
-			(at 110.49 120.65 0)
+			(at 104.14 127 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4639,14 +5188,14 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 107.95 120.6499 90)
+			(at 106.68 121.9199 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -5048,7 +5597,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 210.82 154.94 90)
+		(at 210.82 154.94 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5059,7 +5608,7 @@
 		(fields_autoplaced yes)
 		(uuid "44c18571-72e7-4d8f-ada4-f2122eb81017")
 		(property "Reference" "#PWR0271"
-			(at 217.17 154.94 0)
+			(at 210.82 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5070,14 +5619,14 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 214.63 154.9399 90)
+			(at 213.36 156.2099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -5479,90 +6028,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
-		(at 72.39 149.86 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "661e24bf-3272-4734-b776-1e3148adda5c")
-		(property "Reference" "C8"
-			(at 74.93 148.1581 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100nF"
-			(at 74.93 150.6981 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 72.39 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 72.39 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Polarized capacitor, small US symbol"
-			(at 72.39 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
-		)
-		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/5ba927ac-2f3d-4e01-adce-9b9ddb895717"
-					(reference "C8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
-		(at 109.22 86.36 0)
+		(lib_id "symbols_global:C")
+		(at 85.09 109.22 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5573,7 +6040,7 @@
 		(fields_autoplaced yes)
 		(uuid "68748c28-6cbd-4443-985c-63bd262ee04e")
 		(property "Reference" "C19"
-			(at 111.76 84.6581 0)
+			(at 88.9 107.9499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5583,8 +6050,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 111.76 87.1981 0)
+		(property "Value" "100nF"
+			(at 88.9 110.4899 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5595,7 +6062,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 109.22 86.36 0)
+			(at 86.0552 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5606,7 +6073,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 109.22 86.36 0)
+			(at 85.09 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5616,8 +6083,8 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
-			(at 109.22 86.36 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 85.09 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5628,10 +6095,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18f5")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c21")
 		)
 		(instances
 			(project "6800_CPU"
@@ -5762,7 +6229,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 123.19 116.84 90)
+		(at 123.19 116.84 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5773,7 +6240,7 @@
 		(fields_autoplaced yes)
 		(uuid "6f9e7630-e5a1-4af9-9194-600aa9ef8592")
 		(property "Reference" "#PWR0117"
-			(at 129.54 116.84 0)
+			(at 123.19 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5784,14 +6251,14 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 127 116.8399 90)
+			(at 125.73 118.1099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -5918,8 +6385,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
-		(at 222.25 158.75 0)
+		(lib_id "symbols_global:C")
+		(at 223.52 148.59 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5930,7 +6397,7 @@
 		(fields_autoplaced yes)
 		(uuid "70f75d9b-9081-4f7c-9090-0d4cb9001cff")
 		(property "Reference" "C12"
-			(at 224.79 157.0481 0)
+			(at 227.33 147.3199 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5940,8 +6407,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 224.79 159.5881 0)
+		(property "Value" "100nF"
+			(at 227.33 149.8599 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5952,7 +6419,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 222.25 158.75 0)
+			(at 224.4852 152.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5963,7 +6430,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 222.25 158.75 0)
+			(at 223.52 148.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5973,8 +6440,8 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
-			(at 222.25 158.75 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 223.52 148.59 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5985,10 +6452,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18f6")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c22")
 		)
 		(instances
 			(project "6800_CPU"
@@ -6392,8 +6859,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
-		(at 173.99 137.16 0)
+		(lib_id "symbols_global:C")
+		(at 184.15 149.86 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6404,7 +6871,7 @@
 		(fields_autoplaced yes)
 		(uuid "9090f95c-7947-4072-9d4e-afc09620d560")
 		(property "Reference" "C11"
-			(at 176.53 135.4581 0)
+			(at 187.96 148.5899 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6414,8 +6881,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 176.53 137.9981 0)
+		(property "Value" "100nF"
+			(at 187.96 151.1299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6426,7 +6893,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 173.99 137.16 0)
+			(at 185.1152 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6437,7 +6904,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 173.99 137.16 0)
+			(at 184.15 149.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6447,8 +6914,8 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
-			(at 173.99 137.16 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 184.15 149.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6459,10 +6926,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18f7")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c23")
 		)
 		(instances
 			(project "6800_CPU"
@@ -6475,7 +6942,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 184.15 118.11 90)
+		(at 184.15 118.11 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6486,7 +6953,7 @@
 		(fields_autoplaced yes)
 		(uuid "91691219-921e-4678-9820-fc273dae7789")
 		(property "Reference" "#PWR0121"
-			(at 190.5 118.11 0)
+			(at 184.15 124.46 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6497,14 +6964,14 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 187.96 118.1099 90)
+			(at 186.69 119.3799 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -6554,7 +7021,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 207.01 116.84 90)
+		(at 207.01 116.84 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6565,7 +7032,7 @@
 		(fields_autoplaced yes)
 		(uuid "97a8312f-7e4d-4060-9394-564bfa468771")
 		(property "Reference" "#PWR0123"
-			(at 213.36 116.84 0)
+			(at 200.66 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6576,14 +7043,13 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 210.82 116.8399 90)
+			(at 205.74 113.03 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -6947,7 +7413,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 166.37 162.56 90)
+		(at 166.37 162.56 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6958,7 +7424,7 @@
 		(fields_autoplaced yes)
 		(uuid "aab89ca3-e830-4c85-802a-4d2f27752b80")
 		(property "Reference" "#PWR0267"
-			(at 172.72 162.56 0)
+			(at 166.37 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6969,14 +7435,14 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 170.18 162.5599 90)
+			(at 168.91 163.8299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -7025,7 +7491,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
+		(lib_id "symbols_global:C")
 		(at 60.96 88.9 0)
 		(unit 1)
 		(body_style 1)
@@ -7037,7 +7503,7 @@
 		(fields_autoplaced yes)
 		(uuid "b33acf92-dfe9-4bad-8fb0-2d13c1fbb4c8")
 		(property "Reference" "C10"
-			(at 63.5 87.1981 0)
+			(at 64.77 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7047,8 +7513,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 63.5 89.7381 0)
+		(property "Value" "100nF"
+			(at 64.77 90.1699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7059,7 +7525,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 60.96 88.9 0)
+			(at 61.9252 92.71 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7080,7 +7546,7 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
+		(property "Description" "Unpolarized capacitor"
 			(at 60.96 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -7092,10 +7558,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18f8")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c24")
 		)
 		(instances
 			(project "6800_CPU"
@@ -7225,6 +7691,88 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:C")
+		(at 72.39 151.13 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "bd1110bc-1306-4b30-a2df-8933510a1419")
+		(property "Reference" "C24"
+			(at 76.2 149.8599 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 76.2 152.3999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 73.3552 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 72.39 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 72.39 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3264e7d3-ad2f-4d6b-938a-0410dd033285")
+		)
+		(pin "2"
+			(uuid "087823f2-0995-496f-84f7-ee87b186415a")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/5ba927ac-2f3d-4e01-adce-9b9ddb895717"
+					(reference "C24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74HC86")
 		(at 53.34 101.6 0)
 		(unit 5)
@@ -7343,8 +7891,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
-		(at 128.27 91.44 0)
+		(lib_id "symbols_global:C")
+		(at 135.89 93.98 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7355,7 +7903,7 @@
 		(fields_autoplaced yes)
 		(uuid "beacdbd5-1f9d-4778-b058-7e36e9e39e7e")
 		(property "Reference" "C18"
-			(at 130.81 89.7381 0)
+			(at 139.7 92.7099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7365,8 +7913,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 130.81 92.2781 0)
+		(property "Value" "100nF"
+			(at 139.7 95.2499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7377,7 +7925,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 128.27 91.44 0)
+			(at 136.8552 97.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7388,7 +7936,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 128.27 91.44 0)
+			(at 135.89 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7398,8 +7946,8 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
-			(at 128.27 91.44 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 135.89 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7410,10 +7958,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18f9")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c25")
 		)
 		(instances
 			(project "6800_CPU"
@@ -7544,7 +8092,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 238.76 154.94 90)
+		(at 238.76 154.94 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7555,7 +8103,7 @@
 		(fields_autoplaced yes)
 		(uuid "d31b0cf8-10f4-4e75-9223-aff964d9aae8")
 		(property "Reference" "#PWR0272"
-			(at 245.11 154.94 0)
+			(at 238.76 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7566,14 +8114,14 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 242.57 154.9399 90)
+			(at 241.3 156.2099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -7622,8 +8170,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
-		(at 215.9 90.17 0)
+		(lib_id "symbols_global:C")
+		(at 219.71 95.25 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7634,7 +8182,7 @@
 		(fields_autoplaced yes)
 		(uuid "e72c3f4b-a50b-45fe-be88-ba454f2a0716")
 		(property "Reference" "C15"
-			(at 218.44 88.4681 0)
+			(at 223.52 93.9799 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7644,8 +8192,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 218.44 91.0081 0)
+		(property "Value" "100nF"
+			(at 223.52 96.5199 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7656,7 +8204,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 215.9 90.17 0)
+			(at 220.6752 99.06 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7667,7 +8215,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 215.9 90.17 0)
+			(at 219.71 95.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7677,8 +8225,8 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
-			(at 215.9 90.17 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 219.71 95.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7689,10 +8237,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18fa")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c26")
 		)
 		(instances
 			(project "6800_CPU"
@@ -7704,7 +8252,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
+		(lib_id "symbols_global:C")
 		(at 245.11 127 0)
 		(unit 1)
 		(body_style 1)
@@ -7716,7 +8264,7 @@
 		(fields_autoplaced yes)
 		(uuid "effdece7-f293-470a-b8c1-e38eac9cfe84")
 		(property "Reference" "C13"
-			(at 247.65 125.2981 0)
+			(at 248.92 125.7299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7726,8 +8274,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 247.65 127.8381 0)
+		(property "Value" "100nF"
+			(at 248.92 128.2699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7738,7 +8286,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 245.11 127 0)
+			(at 246.0752 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7759,7 +8307,7 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
+		(property "Description" "Unpolarized capacitor"
 			(at 245.11 127 0)
 			(hide yes)
 			(show_name no)
@@ -7771,10 +8319,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18fb")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c27")
 		)
 		(instances
 			(project "6800_CPU"
@@ -7786,8 +8334,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
-		(at 190.5 90.17 0)
+		(lib_id "symbols_global:C")
+		(at 194.31 95.25 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7798,7 +8346,7 @@
 		(fields_autoplaced yes)
 		(uuid "f21f88b7-c307-48e2-aaf4-122bdf7db50a")
 		(property "Reference" "C16"
-			(at 193.04 88.4681 0)
+			(at 198.12 93.9799 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7808,8 +8356,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 193.04 91.0081 0)
+		(property "Value" "100nF"
+			(at 198.12 96.5199 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7820,7 +8368,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 190.5 90.17 0)
+			(at 195.2752 99.06 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7831,7 +8379,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 190.5 90.17 0)
+			(at 194.31 95.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7841,8 +8389,8 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
-			(at 190.5 90.17 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 194.31 95.25 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7853,10 +8401,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18fc")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c28")
 		)
 		(instances
 			(project "6800_CPU"
@@ -7868,7 +8416,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized_Small_US")
+		(lib_id "symbols_global:C")
 		(at 274.32 127 0)
 		(unit 1)
 		(body_style 1)
@@ -7880,7 +8428,7 @@
 		(fields_autoplaced yes)
 		(uuid "fb98b048-d0a2-41cd-92a2-bfb511e6a906")
 		(property "Reference" "C14"
-			(at 276.86 125.2981 0)
+			(at 278.13 125.7299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7890,8 +8438,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C_Polarized_Small_US"
-			(at 276.86 127.8381 0)
+		(property "Value" "100nF"
+			(at 278.13 128.2699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7902,7 +8450,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 274.32 127 0)
+			(at 275.2852 130.81 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7923,7 +8471,7 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor, small US symbol"
+		(property "Description" "Unpolarized capacitor"
 			(at 274.32 127 0)
 			(hide yes)
 			(show_name no)
@@ -7935,10 +8483,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "7425da79-5773-4696-b126-05d9bf1b18f2")
+			(uuid "7425da79-5773-4696-b126-05d9bf1b18fd")
 		)
 		(pin "2"
-			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c1e")
+			(uuid "947e6428-06b5-43dc-b7b5-3c013e552c29")
 		)
 		(instances
 			(project "6800_CPU"
