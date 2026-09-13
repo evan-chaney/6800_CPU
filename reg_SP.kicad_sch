@@ -3258,6 +3258,12 @@
 		(uuid "3047dd68-ab42-428d-849e-eaf535f05cb8")
 	)
 	(junction
+		(at 134.62 95.25)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "063ba80d-a9b1-4e77-bbfe-cf20cc126711")
+	)
+	(junction
 		(at 127 163.83)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8236,46 +8242,46 @@
 			)
 		)
 		(pin "5"
-			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff84")
+			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff85")
 		)
 		(pin "9"
-			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700d")
+			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700e")
 		)
 		(pin "1"
-			(uuid "19557ed5-24f5-4183-bd02-493ad6227a63")
+			(uuid "19557ed5-24f5-4183-bd02-493ad6227a64")
 		)
 		(pin "2"
-			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4b")
+			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4c")
 		)
 		(pin "6"
-			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7c")
+			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7d")
 		)
 		(pin "12"
-			(uuid "22933ce6-dbc4-411c-94a9-330d89af1715")
+			(uuid "22933ce6-dbc4-411c-94a9-330d89af1716")
 		)
 		(pin "7"
-			(uuid "095243af-fa3a-4a00-bc1f-8db224054d10")
+			(uuid "095243af-fa3a-4a00-bc1f-8db224054d11")
 		)
 		(pin "14"
-			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bba")
+			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bbb")
 		)
 		(pin "3"
-			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e30")
+			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e31")
 		)
 		(pin "13"
-			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac7683f")
+			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac76840")
 		)
 		(pin "4"
-			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3e")
+			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3f")
 		)
 		(pin "10"
-			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b04f")
+			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b050")
 		)
 		(pin "8"
-			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0e")
+			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0f")
 		)
 		(pin "11"
-			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a883")
+			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a884")
 		)
 		(instances
 			(project "6800_CPU"
@@ -8440,6 +8446,85 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
 					(reference "C52")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 134.62 120.65 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "654e42cc-0224-4c7a-a176-e80df4abdf5a")
+		(property "Reference" "#PWR0470"
+			(at 128.27 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 130.81 120.6499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 134.62 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 134.62 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 134.62 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1a5b2b17-e903-4e7a-b03d-e40e90263828")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "#PWR0470")
 					(unit 1)
 				)
 			)
@@ -8997,6 +9082,85 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 134.62 95.25 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7ba12b4d-6baa-47b7-8eb5-167d8600dd79")
+		(property "Reference" "#PWR0215"
+			(at 130.81 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 138.43 95.2499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 134.62 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 134.62 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 134.62 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "634708ee-fd38-47df-9d41-95cd8f92c982")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "#PWR0215")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "symbols_global:C")
 		(at 44.45 57.15 90)
 		(unit 1)
@@ -9314,6 +9478,86 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:C")
+		(at 130.81 95.25 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a2e38a34-4fbd-4095-903e-c40445d7c431")
+		(property "Reference" "C67"
+			(at 130.81 87.63 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 130.81 90.17 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 134.62 94.2848 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 130.81 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 130.81 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8726dd9a-70d4-4ced-8f7c-e37b84ef421e")
+		)
+		(pin "2"
+			(uuid "20860003-3836-45a8-b3b4-976dd5123b19")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "C67")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS193")
 		(at 106.68 74.93 0)
 		(unit 1)
@@ -9585,46 +9829,46 @@
 			)
 		)
 		(pin "5"
-			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff84")
+			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff86")
 		)
 		(pin "9"
-			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700d")
+			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700f")
 		)
 		(pin "1"
-			(uuid "19557ed5-24f5-4183-bd02-493ad6227a63")
+			(uuid "19557ed5-24f5-4183-bd02-493ad6227a65")
 		)
 		(pin "2"
-			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4b")
+			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4d")
 		)
 		(pin "6"
-			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7c")
+			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7e")
 		)
 		(pin "12"
-			(uuid "22933ce6-dbc4-411c-94a9-330d89af1715")
+			(uuid "22933ce6-dbc4-411c-94a9-330d89af1717")
 		)
 		(pin "7"
-			(uuid "095243af-fa3a-4a00-bc1f-8db224054d10")
+			(uuid "095243af-fa3a-4a00-bc1f-8db224054d12")
 		)
 		(pin "14"
-			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bba")
+			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bbc")
 		)
 		(pin "3"
-			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e30")
+			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e32")
 		)
 		(pin "13"
-			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac7683f")
+			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac76841")
 		)
 		(pin "4"
-			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3e")
+			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c40")
 		)
 		(pin "10"
-			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b04f")
+			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b051")
 		)
 		(pin "8"
-			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0e")
+			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e10")
 		)
 		(pin "11"
-			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a883")
+			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a885")
 		)
 		(instances
 			(project "6800_CPU"
@@ -9780,46 +10024,46 @@
 			)
 		)
 		(pin "5"
-			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff84")
+			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff87")
 		)
 		(pin "9"
-			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700d")
+			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa57010")
 		)
 		(pin "1"
-			(uuid "19557ed5-24f5-4183-bd02-493ad6227a63")
+			(uuid "19557ed5-24f5-4183-bd02-493ad6227a66")
 		)
 		(pin "2"
-			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4b")
+			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4e")
 		)
 		(pin "6"
-			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7c")
+			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7f")
 		)
 		(pin "12"
-			(uuid "22933ce6-dbc4-411c-94a9-330d89af1715")
+			(uuid "22933ce6-dbc4-411c-94a9-330d89af1718")
 		)
 		(pin "7"
-			(uuid "095243af-fa3a-4a00-bc1f-8db224054d10")
+			(uuid "095243af-fa3a-4a00-bc1f-8db224054d13")
 		)
 		(pin "14"
-			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bba")
+			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bbd")
 		)
 		(pin "3"
-			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e30")
+			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e33")
 		)
 		(pin "13"
-			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac7683f")
+			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac76842")
 		)
 		(pin "4"
-			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3e")
+			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c41")
 		)
 		(pin "10"
-			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b04f")
+			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b052")
 		)
 		(pin "8"
-			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0e")
+			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e11")
 		)
 		(pin "11"
-			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a883")
+			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a886")
 		)
 		(instances
 			(project "6800_CPU"
@@ -9896,46 +10140,46 @@
 			)
 		)
 		(pin "5"
-			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff84")
+			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff88")
 		)
 		(pin "9"
-			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700d")
+			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa57011")
 		)
 		(pin "1"
-			(uuid "19557ed5-24f5-4183-bd02-493ad6227a63")
+			(uuid "19557ed5-24f5-4183-bd02-493ad6227a67")
 		)
 		(pin "2"
-			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4b")
+			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4f")
 		)
 		(pin "6"
-			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7c")
+			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d80")
 		)
 		(pin "12"
-			(uuid "22933ce6-dbc4-411c-94a9-330d89af1715")
+			(uuid "22933ce6-dbc4-411c-94a9-330d89af1719")
 		)
 		(pin "7"
-			(uuid "095243af-fa3a-4a00-bc1f-8db224054d10")
+			(uuid "095243af-fa3a-4a00-bc1f-8db224054d14")
 		)
 		(pin "14"
-			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bba")
+			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bbe")
 		)
 		(pin "3"
-			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e30")
+			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e34")
 		)
 		(pin "13"
-			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac7683f")
+			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac76843")
 		)
 		(pin "4"
-			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3e")
+			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c42")
 		)
 		(pin "10"
-			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b04f")
+			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b053")
 		)
 		(pin "8"
-			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0e")
+			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e12")
 		)
 		(pin "11"
-			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a883")
+			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a887")
 		)
 		(instances
 			(project "6800_CPU"
@@ -10178,6 +10422,85 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
 					(reference "#PWR0186")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 127 95.25 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "c79f5e35-764d-4715-99d2-106650dc2a24")
+		(property "Reference" "#PWR0469"
+			(at 120.65 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 123.19 95.2499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 127 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 127 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 127 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a7d58b39-50e5-4bd6-9ea2-91b23248ce13")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "#PWR0469")
 					(unit 1)
 				)
 			)

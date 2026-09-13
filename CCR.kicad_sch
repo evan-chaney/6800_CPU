@@ -3335,7 +3335,7 @@
 	)
 	(wire
 		(pts
-			(xy 82.55 62.23) (xy 93.98 62.23)
+			(xy 85.09 62.23) (xy 93.98 62.23)
 		)
 		(stroke
 			(width 0)
@@ -4139,7 +4139,7 @@
 	)
 	(global_label "CLOCK"
 		(shape input)
-		(at 67.31 59.69 180)
+		(at 69.85 59.69 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4149,7 +4149,7 @@
 		)
 		(uuid "a1c7874e-5368-4201-85ef-56128b809e8c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 58.1562 59.69 0)
+			(at 60.6962 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4523,7 +4523,7 @@
 	)
 	(global_label "CTRL_CCR_NZ_LD"
 		(shape input)
-		(at 67.31 64.77 180)
+		(at 69.85 64.77 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4533,7 +4533,7 @@
 		)
 		(uuid "f33ba778-80c1-4444-aff5-c80705fdb5ed")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 48.2382 64.77 0)
+			(at 50.7782 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5314,7 +5314,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS08")
-		(at 74.93 62.23 0)
+		(at 77.47 62.23 0)
 		(unit 2)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5325,7 +5325,7 @@
 		(fields_autoplaced yes)
 		(uuid "1a4f1a02-5043-4ee6-b053-ecb8c0146d96")
 		(property "Reference" "U32"
-			(at 74.9217 53.34 0)
+			(at 77.4617 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5335,7 +5335,7 @@
 			)
 		)
 		(property "Value" "74LS08"
-			(at 74.9217 55.88 0)
+			(at 77.4617 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5345,7 +5345,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 74.93 62.23 0)
+			(at 77.47 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5356,7 +5356,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS08"
-			(at 74.93 62.23 0)
+			(at 77.47 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5367,7 +5367,7 @@
 			)
 		)
 		(property "Description" "Quad And2"
-			(at 74.93 62.23 0)
+			(at 77.47 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
