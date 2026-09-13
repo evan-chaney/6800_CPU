@@ -3264,6 +3264,12 @@
 		(uuid "15ad612d-60a6-4b37-824e-11b0dfa1397a")
 	)
 	(junction
+		(at 185.42 105.41)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "447a555a-ca8e-408a-915d-5266da1ee983")
+	)
+	(junction
 		(at 143.51 130.81)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3280,6 +3286,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "94d79622-5f98-42b3-9b46-4d7898dfb855")
+	)
+	(junction
+		(at 229.87 105.41)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "aa973ca1-97c6-47b9-a1e0-f11ea8ed4969")
 	)
 	(junction
 		(at 53.34 57.15)
@@ -3395,16 +3407,6 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 59.69) (xy 81.28 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "30497aa9-8b24-40d6-94fd-81fbe861eef6")
-	)
-	(wire
-		(pts
 			(xy 66.04 77.47) (xy 80.01 77.47)
 		)
 		(stroke
@@ -3452,16 +3454,6 @@
 			(type default)
 		)
 		(uuid "3eaf04a4-79bd-4e26-ae0c-23aa32ce1316")
-	)
-	(wire
-		(pts
-			(xy 82.55 60.96) (xy 81.28 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4157af21-99c2-4e47-aea1-155626ce3955")
 	)
 	(wire
 		(pts
@@ -3532,16 +3524,6 @@
 			(type default)
 		)
 		(uuid "5c8d77c6-0afa-4c31-a090-063129c9ef29")
-	)
-	(wire
-		(pts
-			(xy 81.28 59.69) (xy 81.28 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6123b187-2734-4f83-adde-02f4c1dad52f")
 	)
 	(wire
 		(pts
@@ -3745,16 +3727,6 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 57.15) (xy 135.89 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dda8c3cb-b52a-42a8-a3bb-93f206ad7126")
-	)
-	(wire
-		(pts
 			(xy 66.04 82.55) (xy 73.66 82.55)
 		)
 		(stroke
@@ -3822,6 +3794,66 @@
 			(type default)
 		)
 		(uuid "fde10758-ad44-4a5e-9997-3a2c1f725977")
+	)
+	(label "LOAD_HI"
+		(at 135.89 57.15 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "24c1f34d-5141-4045-bab1-2a58a679f48e")
+	)
+	(label "LOAD_HI"
+		(at 194.31 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7f6a1f2a-5439-48ef-952e-83adf88adfbd")
+	)
+	(label "LOAD_LO"
+		(at 49.53 24.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ed09fdec-bc6f-4813-acf2-24b20db2b7d2")
+	)
+	(label "LOAD_LO"
+		(at 19.05 74.93 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f21451b3-58f6-4a6c-a00e-0eceb9e20b72")
+	)
+	(label "LOAD_HI"
+		(at 49.53 39.37 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f2421b46-354a-4a94-b61e-4721655c2cc1")
+	)
+	(label "LOAD_LO"
+		(at 82.55 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f48e395b-246e-475d-bf6b-ddd10e007f57")
 	)
 	(global_label "DATA_1"
 		(shape input)
@@ -3967,30 +3999,6 @@
 			)
 		)
 	)
-	(global_label "CTRL_BYTE_SEL"
-		(shape input)
-		(at 22.86 74.93 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "12f5d31a-568f-402d-b83c-49611b878ab6")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 22.86 57.6121 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
 	(global_label "CTRL_BYTE_SEL^{-}"
 		(shape input)
 		(at 111.76 173.99 180)
@@ -4087,30 +4095,6 @@
 			)
 		)
 	)
-	(global_label "CTRL_BUS_DST_SP"
-		(shape input)
-		(at 132.08 57.15 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "2b3599a2-4a83-4673-81a8-0a272b329b4c")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 132.08 36.9897 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
 	(global_label "SP_OUT_1"
 		(shape input)
 		(at 64.77 139.7 180)
@@ -4159,30 +4143,6 @@
 			)
 		)
 	)
-	(global_label "CTRL_BYTE_SEL"
-		(shape input)
-		(at 81.28 59.69 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "34792385-3a50-449d-8571-9ebcb7cc91a8")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 81.28 42.3721 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
 	(global_label "DATA_4"
 		(shape input)
 		(at 93.98 64.77 180)
@@ -4207,19 +4167,19 @@
 			)
 		)
 	)
-	(global_label "CTRL_BUS_DST_SP"
+	(global_label "CTRL_BYTE_SEL"
 		(shape input)
-		(at 77.47 59.69 90)
+		(at 34.29 26.67 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify right)
 		)
-		(uuid "50275846-c466-4719-964f-b4f4e3742fe5")
+		(uuid "48aff712-75e2-4317-a8aa-81f130dd8273")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 77.47 39.5297 90)
+			(at 16.9721 26.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4227,7 +4187,31 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
+			)
+		)
+	)
+	(global_label "CTRL_BUS_DST_SP"
+		(shape input)
+		(at 34.29 21.59 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "517b365d-4ec5-4ada-824d-d02b9f1d6df1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 14.1297 21.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 	)
@@ -4279,19 +4263,19 @@
 			)
 		)
 	)
-	(global_label "CTRL_BUS_DST_SP"
+	(global_label "CTRL_BYTE_SEL^{-}"
 		(shape input)
-		(at 194.31 57.15 90)
+		(at 34.29 41.91 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify right)
 		)
-		(uuid "5b24a890-6427-49b4-8277-385750bc6576")
+		(uuid "58363d0c-cf60-4ac0-8092-2548942cdb50")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 194.31 36.9897 90)
+			(at 15.6634 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4299,7 +4283,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 	)
@@ -4567,30 +4551,6 @@
 			)
 		)
 	)
-	(global_label "CTRL_BYTE_SEL^{-}"
-		(shape input)
-		(at 198.12 57.15 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "7b12ed4f-74d4-44c3-9e74-af103cd236ac")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 198.12 38.5234 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
 	(global_label "DATA_7"
 		(shape input)
 		(at 156.21 156.21 0)
@@ -4735,6 +4695,30 @@
 			)
 		)
 	)
+	(global_label "CTRL_BUS_DST_SP"
+		(shape input)
+		(at 34.29 36.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "999719ab-373a-4e06-9408-2371f0fe92d8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 14.1297 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "DATA_1"
 		(shape input)
 		(at 147.32 67.31 180)
@@ -4820,30 +4804,6 @@
 		(uuid "a023238a-7c41-45d2-9942-fe347b4dd9f6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 252.2075 64.77 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
-	(global_label "CTRL_BYTE_SEL^{-}"
-		(shape input)
-		(at 135.89 57.15 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "a14729a5-3f66-4438-b573-d6fa100f7638")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 135.89 38.5234 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4948,30 +4908,6 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
-			)
-		)
-	)
-	(global_label "CTRL_BUS_DST_SP"
-		(shape input)
-		(at 19.05 74.93 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "bb53fd4a-1967-4503-869c-87dffd5944a5")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 19.05 54.7697 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
 			)
 		)
 	)
@@ -5744,6 +5680,85 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 185.42 105.41 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "01a1c0aa-3a16-4e7c-8fc2-53f2c2f03dca")
+		(property "Reference" "#PWR0182"
+			(at 181.61 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 189.23 105.4099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 185.42 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 185.42 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 185.42 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0b875889-6caf-4a59-bdf0-faf9fce2898d")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "#PWR0182")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74HCT244")
 		(at 77.47 149.86 0)
 		(unit 1)
@@ -6230,6 +6245,85 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
 					(reference "#PWR0451")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 229.87 105.41 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "102c2e7a-3659-491e-a92e-54ef02440696")
+		(property "Reference" "#PWR0185"
+			(at 226.06 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 233.68 105.4099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 229.87 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 229.87 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 229.87 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3bfee79b-1343-4acd-a025-1f9cb1328743")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "#PWR0185")
 					(unit 1)
 				)
 			)
@@ -6953,6 +7047,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 229.87 130.81 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3cb7129c-e5f9-4bd6-8a6e-b7304e0f8258")
+		(property "Reference" "#PWR0466"
+			(at 223.52 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 226.06 130.8099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 229.87 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 229.87 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 229.87 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9ebfa35b-0a7e-4515-bf02-f11b828ea5ea")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "#PWR0466")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74HCT244")
 		(at 143.51 151.13 0)
 		(unit 1)
@@ -7083,6 +7256,122 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
 					(reference "U64")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74LS32")
+		(at 41.91 24.13 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3ed383d3-70df-48ef-b6a2-d8b8e43c1e13")
+		(property "Reference" "U94"
+			(at 41.91 15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74LS32"
+			(at 41.91 17.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 41.91 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
+			(at 41.91 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Quad 2-input OR"
+			(at 41.91 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "5"
+			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff84")
+		)
+		(pin "9"
+			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700d")
+		)
+		(pin "1"
+			(uuid "19557ed5-24f5-4183-bd02-493ad6227a63")
+		)
+		(pin "2"
+			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4b")
+		)
+		(pin "6"
+			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7c")
+		)
+		(pin "12"
+			(uuid "22933ce6-dbc4-411c-94a9-330d89af1715")
+		)
+		(pin "7"
+			(uuid "095243af-fa3a-4a00-bc1f-8db224054d10")
+		)
+		(pin "14"
+			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bba")
+		)
+		(pin "3"
+			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e30")
+		)
+		(pin "13"
+			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac7683f")
+		)
+		(pin "4"
+			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3e")
+		)
+		(pin "10"
+			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b04f")
+		)
+		(pin "8"
+			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0e")
+		)
+		(pin "11"
+			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a883")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "U94")
 					(unit 1)
 				)
 			)
@@ -7240,6 +7529,85 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
 					(reference "#PWR022")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 177.8 105.41 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "505b9cee-a25d-4047-8e61-48731fac08b9")
+		(property "Reference" "#PWR0467"
+			(at 171.45 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 173.99 105.4099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 177.8 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 177.8 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 177.8 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fbb59190-a593-42bd-889f-61695d80a4f2")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "#PWR0467")
 					(unit 1)
 				)
 			)
@@ -7798,6 +8166,201 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
 					(reference "U5")
 					(unit 5)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74LS32")
+		(at 214.63 148.59 0)
+		(unit 4)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "5c5eac29-6e42-4ed0-8acf-08fe08ef81a2")
+		(property "Reference" "U94"
+			(at 214.63 139.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74LS32"
+			(at 214.63 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 214.63 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
+			(at 214.63 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Quad 2-input OR"
+			(at 214.63 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "5"
+			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff84")
+		)
+		(pin "9"
+			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700d")
+		)
+		(pin "1"
+			(uuid "19557ed5-24f5-4183-bd02-493ad6227a63")
+		)
+		(pin "2"
+			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4b")
+		)
+		(pin "6"
+			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7c")
+		)
+		(pin "12"
+			(uuid "22933ce6-dbc4-411c-94a9-330d89af1715")
+		)
+		(pin "7"
+			(uuid "095243af-fa3a-4a00-bc1f-8db224054d10")
+		)
+		(pin "14"
+			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bba")
+		)
+		(pin "3"
+			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e30")
+		)
+		(pin "13"
+			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac7683f")
+		)
+		(pin "4"
+			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3e")
+		)
+		(pin "10"
+			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b04f")
+		)
+		(pin "8"
+			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0e")
+		)
+		(pin "11"
+			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a883")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "U94")
+					(unit 4)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 185.42 130.81 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "618f701a-4718-448f-ade9-d1b7f726798d")
+		(property "Reference" "#PWR0468"
+			(at 179.07 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 181.61 130.8099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 185.42 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 185.42 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 185.42 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "06518609-0e52-42aa-b0b1-e2f2b007219f")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "#PWR0468")
+					(unit 1)
 				)
 			)
 		)
@@ -8875,6 +9438,204 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:C")
+		(at 181.61 105.41 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a6d1d7b9-6d00-4310-8565-00fc2f482cf2")
+		(property "Reference" "C66"
+			(at 181.61 97.79 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 181.61 100.33 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 185.42 104.4448 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 181.61 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 181.61 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "62326fe9-dbf0-4559-81a2-57175a35d634")
+		)
+		(pin "2"
+			(uuid "56e3aadd-10a9-4bf6-a9af-f67b9c4e4223")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "C66")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74LS32")
+		(at 185.42 118.11 0)
+		(unit 5)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "b4cf43a0-7bd1-4cba-ab69-4deb4c180ffb")
+		(property "Reference" "U94"
+			(at 191.77 116.8399 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "74LS32"
+			(at 191.77 119.3799 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 185.42 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
+			(at 185.42 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Quad 2-input OR"
+			(at 185.42 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "5"
+			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff84")
+		)
+		(pin "9"
+			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700d")
+		)
+		(pin "1"
+			(uuid "19557ed5-24f5-4183-bd02-493ad6227a63")
+		)
+		(pin "2"
+			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4b")
+		)
+		(pin "6"
+			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7c")
+		)
+		(pin "12"
+			(uuid "22933ce6-dbc4-411c-94a9-330d89af1715")
+		)
+		(pin "7"
+			(uuid "095243af-fa3a-4a00-bc1f-8db224054d10")
+		)
+		(pin "14"
+			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bba")
+		)
+		(pin "3"
+			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e30")
+		)
+		(pin "13"
+			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac7683f")
+		)
+		(pin "4"
+			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3e")
+		)
+		(pin "10"
+			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b04f")
+		)
+		(pin "8"
+			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0e")
+		)
+		(pin "11"
+			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a883")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "U94")
+					(unit 5)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 64.77 129.54 270)
 		(unit 1)
@@ -8949,6 +9710,238 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
 					(reference "#PWR0454")
 					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74LS32")
+		(at 41.91 39.37 0)
+		(unit 2)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "b9bb4b02-d9eb-47cd-8e0b-3415c6af31d1")
+		(property "Reference" "U94"
+			(at 41.91 30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74LS32"
+			(at 41.91 33.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 41.91 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
+			(at 41.91 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Quad 2-input OR"
+			(at 41.91 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "5"
+			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff84")
+		)
+		(pin "9"
+			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700d")
+		)
+		(pin "1"
+			(uuid "19557ed5-24f5-4183-bd02-493ad6227a63")
+		)
+		(pin "2"
+			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4b")
+		)
+		(pin "6"
+			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7c")
+		)
+		(pin "12"
+			(uuid "22933ce6-dbc4-411c-94a9-330d89af1715")
+		)
+		(pin "7"
+			(uuid "095243af-fa3a-4a00-bc1f-8db224054d10")
+		)
+		(pin "14"
+			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bba")
+		)
+		(pin "3"
+			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e30")
+		)
+		(pin "13"
+			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac7683f")
+		)
+		(pin "4"
+			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3e")
+		)
+		(pin "10"
+			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b04f")
+		)
+		(pin "8"
+			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0e")
+		)
+		(pin "11"
+			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a883")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "U94")
+					(unit 2)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74LS32")
+		(at 245.11 148.59 0)
+		(unit 3)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "bd7c7b7e-61d3-4d49-83ed-65288f1be721")
+		(property "Reference" "U94"
+			(at 245.11 139.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74LS32"
+			(at 245.11 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 245.11 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
+			(at 245.11 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Quad 2-input OR"
+			(at 245.11 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "5"
+			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff84")
+		)
+		(pin "9"
+			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700d")
+		)
+		(pin "1"
+			(uuid "19557ed5-24f5-4183-bd02-493ad6227a63")
+		)
+		(pin "2"
+			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4b")
+		)
+		(pin "6"
+			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7c")
+		)
+		(pin "12"
+			(uuid "22933ce6-dbc4-411c-94a9-330d89af1715")
+		)
+		(pin "7"
+			(uuid "095243af-fa3a-4a00-bc1f-8db224054d10")
+		)
+		(pin "14"
+			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bba")
+		)
+		(pin "3"
+			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e30")
+		)
+		(pin "13"
+			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac7683f")
+		)
+		(pin "4"
+			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3e")
+		)
+		(pin "10"
+			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b04f")
+		)
+		(pin "8"
+			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0e")
+		)
+		(pin "11"
+			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a883")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
+					(reference "U94")
+					(unit 3)
 				)
 			)
 		)

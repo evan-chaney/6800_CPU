@@ -2778,7 +2778,7 @@
 			)
 		)
 	)
-	(global_label "CTRL_MEM_WE"
+	(global_label "CTRL_MEM_WE_BAR"
 		(shape input)
 		(at 162.56 59.69 0)
 		(fields_autoplaced yes)
@@ -2790,7 +2790,7 @@
 		)
 		(uuid "04565c21-63cb-4b98-bfc9-c897a4bc81d8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 178.6683 59.69 0)
+			(at 183.2645 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
