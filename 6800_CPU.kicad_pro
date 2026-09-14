@@ -664,7 +664,7 @@
         "uuid": "0d361dd7-57ff-4c1b-8189-b89f78354ca4"
       }
     ],
-    "used_designators": "#PWR1-449,#PWR462-472,PS1,REG_PC_3-4,RV1,A_REG1,SW1-7,ROM_5,REG_A1,R1-56,U1-97,D1-28,U5_HALT1,REG_IR1-2,C1-47,C64-68,U_CLOCK1,REG_X_3-4,REG_SP_3-4,J1-12,REG_CCR_2-6,REG_B1-2",
+    "used_designators": "H1-5,U_CLOCK1,REG_X_3-4,REG_SP_3-4,REG_B1-2,REG_CCR_2-6,J1-12,ROM_5,SW1-7,A_REG1,RV1,R1-56,REG_PC_3-4,PS1,#PWR1-449,#PWR462-490,REG_IR1-2,U1-98,D1-28,U18B1,U5_HALT1,C1-47,C64-71,REG_A1",
     "variants": []
   },
   "sheets": [
@@ -767,6 +767,10 @@
     [
       "88fc0aa4-f4c8-4047-a066-bf3e59ecb82d",
       "DAA_Corrections"
+    ],
+    [
+      "0c363f33-8a65-4de1-9fa5-b221c5f492cb",
+      "7seg_display"
     ]
   ],
   "text_variables": {},
