@@ -9132,6 +9132,123 @@
 		)
 	)
 	(symbol
+		(lib_id "74xx:74LS04")
+		(at 44.45 31.75 0)
+		(mirror x)
+		(unit 3)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d10f9f4b-1dc2-4eda-94a0-b2aa372acef6")
+		(property "Reference" "U14"
+			(at 44.45 22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74HCT04"
+			(at 44.45 25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 44.45 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS04"
+			(at 44.45 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Hex Inverter"
+			(at 44.45 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "883e4153-7712-41d1-b996-c53b5e8e269a")
+		)
+		(pin "6"
+			(uuid "dcb25889-c879-4b24-a180-6a912bee4b53")
+		)
+		(pin "2"
+			(uuid "4a9d00b3-4b66-4c82-9c63-ead7579390a4")
+		)
+		(pin "4"
+			(uuid "3e8eb1ba-7c53-4bf9-86ce-ec695fce57d0")
+		)
+		(pin "9"
+			(uuid "5abb6b56-e4f3-4149-b202-52c9676a1066")
+		)
+		(pin "3"
+			(uuid "a48b4eb0-b0a3-4788-aea9-aaabb48cc9f0")
+		)
+		(pin "5"
+			(uuid "54f62f29-ac31-43d4-97f4-100bce91b317")
+		)
+		(pin "8"
+			(uuid "0ad2e4f3-6dcc-4c06-9464-ccd99c43902a")
+		)
+		(pin "10"
+			(uuid "6fb48ff1-addc-43d4-843f-23f15b5046b0")
+		)
+		(pin "12"
+			(uuid "79646b92-182d-4a88-84f7-62a823fe3e64")
+		)
+		(pin "11"
+			(uuid "0dbb1b24-aded-4053-8358-528f76d1d856")
+		)
+		(pin "13"
+			(uuid "e2fa0c31-23c7-4d7b-aa01-c7ca1b1720a5")
+		)
+		(pin "7"
+			(uuid "5ce5a41b-923a-44d6-9409-4216037601ba")
+		)
+		(pin "14"
+			(uuid "204a522a-faa2-4a16-adf1-d7af51df320b")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/a62bff56-2196-4f04-b9ee-b1fb6b246241"
+					(reference "U14")
+					(unit 3)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 35.56 139.7 270)
 		(unit 1)
@@ -9206,123 +9323,6 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/a62bff56-2196-4f04-b9ee-b1fb6b246241"
 					(reference "#PWR0378")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xx:74LS04")
-		(at 44.45 31.75 0)
-		(mirror x)
-		(unit 6)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "e76b3229-b82b-4c8d-983e-41ff694e1a9d")
-		(property "Reference" "U14"
-			(at 44.45 22.86 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74HCT04"
-			(at 44.45 25.4 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 44.45 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS04"
-			(at 44.45 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Hex Inverter"
-			(at 44.45 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "883e4153-7712-41d1-b996-c53b5e8e2698")
-		)
-		(pin "6"
-			(uuid "24b3dd4b-3481-422c-82a0-cb47d7f18267")
-		)
-		(pin "2"
-			(uuid "4a9d00b3-4b66-4c82-9c63-ead7579390a2")
-		)
-		(pin "4"
-			(uuid "3e8eb1ba-7c53-4bf9-86ce-ec695fce57ce")
-		)
-		(pin "9"
-			(uuid "5abb6b56-e4f3-4149-b202-52c9676a1064")
-		)
-		(pin "3"
-			(uuid "a48b4eb0-b0a3-4788-aea9-aaabb48cc9ee")
-		)
-		(pin "5"
-			(uuid "68f5bdbb-44a1-48d0-a09f-48bf0e9ab5df")
-		)
-		(pin "8"
-			(uuid "0ad2e4f3-6dcc-4c06-9464-ccd99c439028")
-		)
-		(pin "10"
-			(uuid "6fb48ff1-addc-43d4-843f-23f15b5046ae")
-		)
-		(pin "12"
-			(uuid "ffdd4ca0-73ff-4e6b-8be5-279db5a34d5a")
-		)
-		(pin "11"
-			(uuid "0dbb1b24-aded-4053-8358-528f76d1d854")
-		)
-		(pin "13"
-			(uuid "07e8b7d9-5969-486c-9c31-ab6ed5574c1e")
-		)
-		(pin "7"
-			(uuid "5ce5a41b-923a-44d6-9409-4216037601b8")
-		)
-		(pin "14"
-			(uuid "204a522a-faa2-4a16-adf1-d7af51df3209")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/a62bff56-2196-4f04-b9ee-b1fb6b246241"
-					(reference "U14")
-					(unit 6)
 				)
 			)
 		)

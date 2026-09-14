@@ -2845,16 +2845,6 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 114.3) (xy 219.71 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "21c1992a-f5d9-478d-81c5-ece6a9ee0ca0")
-	)
-	(wire
-		(pts
 			(xy 151.13 158.75) (xy 146.05 158.75)
 		)
 		(stroke
@@ -3105,7 +3095,7 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 85.09) (xy 243.84 85.09)
+			(xy 213.36 85.09) (xy 243.84 85.09)
 		)
 		(stroke
 			(width 0)
@@ -3325,7 +3315,7 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 125.73) (xy 243.84 125.73)
+			(xy 213.36 125.73) (xy 243.84 125.73)
 		)
 		(stroke
 			(width 0)
@@ -3375,7 +3365,7 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 121.92) (xy 219.71 125.73)
+			(xy 213.36 92.71) (xy 213.36 125.73)
 		)
 		(stroke
 			(width 0)
@@ -3462,6 +3452,30 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+	)
+	(global_label "CTRL_BUS_SRC_CCR"
+		(shape input)
+		(at 231.14 118.11 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0fee810c-0437-459b-9cfd-b5fd0f7f26f0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 209.3468 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 	)
@@ -4591,6 +4605,30 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+	)
+	(global_label "CTRL_BUS_SRC_CCR"
+		(shape input)
+		(at 231.14 115.57 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fdfc05c0-f6ad-4ab6-93d7-2f80bb76c467")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 209.3468 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 	)
@@ -10690,7 +10728,7 @@
 	)
 	(symbol
 		(lib_id "symbols_global:C")
-		(at 219.71 118.11 0)
+		(at 213.36 88.9 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10701,7 +10739,7 @@
 		(fields_autoplaced yes)
 		(uuid "c29c1ed0-0bbd-4a65-ac78-8e7e865c975d")
 		(property "Reference" "C41"
-			(at 223.52 116.8399 0)
+			(at 217.17 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10712,7 +10750,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 223.52 119.3799 0)
+			(at 217.17 90.1699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10723,7 +10761,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 220.6752 121.92 0)
+			(at 214.3252 92.71 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10734,7 +10772,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 219.71 118.11 0)
+			(at 213.36 88.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10745,7 +10783,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 219.71 118.11 0)
+			(at 213.36 88.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

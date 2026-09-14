@@ -9201,7 +9201,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "0f3717a6-1cfb-4cc8-b1ce-56590a5e4fb5")
-		(property "Reference" "U18B"
+		(property "Reference" "U18B1"
 			(at 257.4133 33.02 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9301,124 +9301,8 @@
 		(instances
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
-					(reference "U18B")
+					(reference "U18B1")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xx:74LS02")
-		(at 171.45 179.07 0)
-		(unit 2)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "11dbdae7-5a1b-46d5-850e-a9496c4750be")
-		(property "Reference" "U74"
-			(at 171.45 170.18 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74LS02"
-			(at 171.45 172.72 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 171.45 179.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74ls02"
-			(at 171.45 179.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "quad 2-input NOR gate"
-			(at 171.45 179.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "14"
-			(uuid "05a8eae4-f2f0-4fc7-a5a3-8e44b337d593")
-		)
-		(pin "3"
-			(uuid "13cb530d-1c36-4402-9070-9738b77cbb0f")
-		)
-		(pin "1"
-			(uuid "32a053bc-cd52-484b-a23b-c5605ca5c905")
-		)
-		(pin "6"
-			(uuid "e806f295-4f40-4dcc-8017-ff29620c74b7")
-		)
-		(pin "2"
-			(uuid "13aa3d07-d84f-460d-a858-73e8ca631a8e")
-		)
-		(pin "10"
-			(uuid "2fd77174-9bce-4b8b-8914-0df3fbe98fa6")
-		)
-		(pin "5"
-			(uuid "bf6b337e-3ebe-449d-a5dc-f9d7bf082f95")
-		)
-		(pin "11"
-			(uuid "0d321420-2918-4cb3-b522-cf0be58b1b3f")
-		)
-		(pin "8"
-			(uuid "7267788b-a293-457d-83fb-5e27ef242cb1")
-		)
-		(pin "7"
-			(uuid "73e01327-059c-4f20-b477-b347912f33c9")
-		)
-		(pin "9"
-			(uuid "300a869a-c45f-4eb6-b92b-9df657537045")
-		)
-		(pin "4"
-			(uuid "611c93ef-0dc4-4b9e-bd5a-c91a6a5d326a")
-		)
-		(pin "13"
-			(uuid "1252d21c-e760-4c1f-b891-3f7e8ca65d1b")
-		)
-		(pin "12"
-			(uuid "33733473-f5ea-436e-8f8b-4b05cb515d70")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
-					(reference "U74")
-					(unit 2)
 				)
 			)
 		)

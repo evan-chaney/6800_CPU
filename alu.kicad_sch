@@ -5859,7 +5859,7 @@
 	)
 	(wire
 		(pts
-			(xy 144.78 36.83) (xy 156.21 36.83)
+			(xy 144.78 36.83) (xy 149.86 36.83)
 		)
 		(stroke
 			(width 0)
@@ -5886,16 +5886,6 @@
 			(type default)
 		)
 		(uuid "5cecc25c-072c-4fd0-b0bf-780f707de26e")
-	)
-	(wire
-		(pts
-			(xy 152.4 52.07) (xy 152.4 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "60f6438d-2a81-452b-b3a6-635493d13219")
 	)
 	(wire
 		(pts
@@ -6209,7 +6199,7 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 31.75) (xy 165.1 31.75)
+			(xy 149.86 31.75) (xy 165.1 31.75)
 		)
 		(stroke
 			(width 0)
@@ -6339,16 +6329,6 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 39.37) (xy 158.75 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c1386087-cf7d-4c43-8330-67b4e1a7cb4e")
-	)
-	(wire
-		(pts
 			(xy 231.14 85.09) (xy 231.14 44.45)
 		)
 		(stroke
@@ -6369,7 +6349,7 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 31.75) (xy 156.21 36.83)
+			(xy 149.86 31.75) (xy 149.86 36.83)
 		)
 		(stroke
 			(width 0)
@@ -6439,7 +6419,7 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 34.29) (xy 158.75 39.37)
+			(xy 152.4 34.29) (xy 152.4 52.07)
 		)
 		(stroke
 			(width 0)
@@ -6609,7 +6589,7 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 34.29) (xy 165.1 34.29)
+			(xy 152.4 34.29) (xy 165.1 34.29)
 		)
 		(stroke
 			(width 0)
@@ -12264,6 +12244,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 165.1 39.37 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "61d58f5e-10a3-4bb5-a72c-bfc34b9a6450")
+		(property "Reference" "#PWR0126"
+			(at 158.75 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 161.29 39.3699 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 165.1 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 165.1 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "99cf0dab-f6fa-467f-85ed-9b1e4216dee4")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e"
+					(reference "#PWR0126")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS08")
 		(at 138.43 111.76 0)
 		(unit 3)
@@ -15251,6 +15310,85 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e"
 					(reference "U40")
 					(unit 3)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 165.1 57.15 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "dd13944d-285f-4ce9-9bcc-05df302c996d")
+		(property "Reference" "#PWR0110"
+			(at 158.75 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 161.29 57.1499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 165.1 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 165.1 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1bfa0ccc-eade-488f-be9a-9aa22ff66b4b")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e"
+					(reference "#PWR0110")
+					(unit 1)
 				)
 			)
 		)

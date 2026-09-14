@@ -1196,10 +1196,6 @@
 		)
 		(instances
 			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/f61c7435-65e8-4449-b311-5daf16595217"
-					(reference "U97")
-					(unit 1)
-				)
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/f61c7435-65e8-4449-b311-5daf16595217/0c363f33-8a65-4de1-9fa5-b221c5f492cb"
 					(reference "U97")
 					(unit 1)
