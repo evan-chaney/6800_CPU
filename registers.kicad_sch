@@ -3045,7 +3045,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 158.75 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3163,7 +3163,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 156.21 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -3436,7 +3436,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-20_W7.62mm"
 			(at 90.17 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -3572,7 +3572,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 81.28 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -3649,6 +3649,10 @@
 		)
 		(instances
 			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "U15")
+					(unit 4)
+				)
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee"
 					(reference "U15")
 					(unit 4)
@@ -3688,7 +3692,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-20_W7.62mm"
 			(at 148.59 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -3902,7 +3906,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 138.1252 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -4062,7 +4066,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 99.06 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -4258,7 +4262,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 65.7352 63.5 0)
 			(hide yes)
 			(show_name no)

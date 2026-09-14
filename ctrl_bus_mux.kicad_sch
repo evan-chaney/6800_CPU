@@ -2277,6 +2277,12 @@
 		)
 	)
 	(junction
+		(at 124.46 163.83)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1147190c-b721-4618-9d4e-50fd2e2e9440")
+	)
+	(junction
 		(at 170.18 190.5)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2313,6 +2319,12 @@
 		(uuid "51eeb49a-263e-4d5b-8347-5ee892ca2a8c")
 	)
 	(junction
+		(at 41.91 163.83)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "77bac92b-7643-4c8a-acb3-a16f87f90c04")
+	)
+	(junction
 		(at 41.91 189.23)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2331,10 +2343,10 @@
 		(uuid "8283131d-974a-4a22-a265-bb2445528bd1")
 	)
 	(junction
-		(at 170.18 165.1)
+		(at 170.18 162.56)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "dabf3ca4-38d1-4232-9383-ae7f828fbbe8")
+		(uuid "e13e2755-8e8b-4f22-a63b-0b85c447a2c5")
 	)
 	(wire
 		(pts
@@ -2358,7 +2370,7 @@
 	)
 	(wire
 		(pts
-			(xy 124.46 166.37) (xy 106.68 166.37)
+			(xy 124.46 163.83) (xy 106.68 163.83)
 		)
 		(stroke
 			(width 0)
@@ -2378,7 +2390,7 @@
 	)
 	(wire
 		(pts
-			(xy 41.91 165.1) (xy 22.86 165.1)
+			(xy 41.91 163.83) (xy 22.86 163.83)
 		)
 		(stroke
 			(width 0)
@@ -2398,7 +2410,7 @@
 	)
 	(wire
 		(pts
-			(xy 106.68 166.37) (xy 106.68 171.45)
+			(xy 106.68 163.83) (xy 106.68 171.45)
 		)
 		(stroke
 			(width 0)
@@ -2508,7 +2520,7 @@
 	)
 	(wire
 		(pts
-			(xy 22.86 165.1) (xy 22.86 171.45)
+			(xy 22.86 163.83) (xy 22.86 171.45)
 		)
 		(stroke
 			(width 0)
@@ -3804,7 +3816,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 139.3952 168.91 0)
 			(hide yes)
 			(show_name no)
@@ -3887,7 +3899,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 63.5 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -4005,7 +4017,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 23.8252 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -4075,7 +4087,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 132.08 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4281,7 +4293,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 157.1752 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -4351,7 +4363,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 57.15 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4361,7 +4373,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 57.15 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -4473,7 +4485,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 132.08 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4669,7 +4681,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 48.26 177.7999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4680,7 +4692,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 41.91 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -4793,7 +4805,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 176.53 179.0699 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4910,7 +4922,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 106.68 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5037,7 +5049,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 123.19 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -5310,7 +5322,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 62.23 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -5495,7 +5507,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 130.81 177.7999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5506,7 +5518,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 124.46 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -5618,7 +5630,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 168.91 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5628,7 +5640,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 168.91 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -5819,7 +5831,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 105.41 97.79 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5935,7 +5947,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 109.22 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6130,7 +6142,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 156.21 177.7999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6257,7 +6269,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 62.23 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -6364,7 +6376,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 90.17 177.7999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6375,7 +6387,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 83.82 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -6487,7 +6499,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 57.15 80.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6497,7 +6509,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 57.15 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -6622,7 +6634,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 220.98 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -6739,7 +6751,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 237.49 111.76 0)
 			(hide yes)
 			(show_name no)
@@ -6855,7 +6867,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 220.98 136.1948 0)
 			(hide yes)
 			(show_name no)
@@ -7003,7 +7015,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 107.95 128.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7119,7 +7131,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 57.15 39.37 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7129,7 +7141,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 57.15 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -7221,7 +7233,7 @@
 	)
 	(symbol
 		(lib_id "symbols_global:+5V")
-		(at 170.18 165.1 0)
+		(at 170.18 162.56 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7232,7 +7244,7 @@
 		(fields_autoplaced yes)
 		(uuid "bf849c5b-aeea-48a4-aa22-96f2d0132785")
 		(property "Reference" "#PWR0320"
-			(at 170.18 168.91 0)
+			(at 170.18 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7243,7 +7255,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 170.18 160.02 0)
+			(at 170.18 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7253,7 +7265,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 170.18 165.1 0)
+			(at 170.18 162.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7264,7 +7276,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 170.18 165.1 0)
+			(at 170.18 162.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7275,7 +7287,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 170.18 165.1 0)
+			(at 170.18 162.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7331,7 +7343,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 51.7652 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -7401,7 +7413,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 57.15 20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7411,7 +7423,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 57.15 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -7691,7 +7703,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 73.3552 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -7897,7 +7909,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 170.18 190.5 0)
+		(at 170.18 190.5 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7908,7 +7920,7 @@
 		(fields_autoplaced yes)
 		(uuid "f50761d5-1e63-4f4c-8d54-0b51cf4633a4")
 		(property "Reference" "#PWR0413"
-			(at 170.18 196.85 0)
+			(at 176.53 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7919,13 +7931,14 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 170.18 195.58 0)
+			(at 173.99 190.4999 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
@@ -8085,7 +8098,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 107.6452 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -8155,7 +8168,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 168.91 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8165,7 +8178,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 168.91 26.67 0)
 			(hide yes)
 			(show_name no)

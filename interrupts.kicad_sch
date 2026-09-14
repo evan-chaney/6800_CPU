@@ -6620,10 +6620,28 @@
 		)
 	)
 	(junction
+		(at 74.93 133.35)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "015f2cf9-2edf-4684-a768-938386f1af31")
+	)
+	(junction
 		(at 35.56 64.77)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "21dc7a88-5fbf-4296-bca9-48f06f0b1013")
+	)
+	(junction
+		(at 241.3 137.16)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "305ada45-ee37-40a1-a20f-5165543be268")
+	)
+	(junction
+		(at 102.87 137.16)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "506ed915-a4d9-4c26-a75a-02407b5807fb")
 	)
 	(junction
 		(at 49.53 186.69)
@@ -6644,10 +6662,22 @@
 		(uuid "9e7b5b7d-8db7-4e6d-8d71-c2665c81755d")
 	)
 	(junction
+		(at 128.27 156.21)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a5a3dc56-6c56-4583-8ccc-6592ec5b5af3")
+	)
+	(junction
 		(at 33.02 119.38)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a8182177-23a6-4720-ad39-b158878440b7")
+	)
+	(junction
+		(at 87.63 163.83)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "af8e6b5a-41bd-4eaf-9ca0-56f9b723e389")
 	)
 	(junction
 		(at 72.39 48.26)
@@ -6656,16 +6686,10 @@
 		(uuid "c5e492da-2e87-4f72-b89c-af09ff7a0f01")
 	)
 	(junction
-		(at 74.93 137.16)
+		(at 261.62 85.09)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "d19137f3-8116-40f9-89ca-d9e1c64f4a75")
-	)
-	(junction
-		(at 74.93 162.56)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "dd5b01da-639b-401c-83ee-e2ba58ecce7d")
+		(uuid "ee35bfbb-8a52-4d9e-907b-051a5bbb68b4")
 	)
 	(junction
 		(at 35.56 90.17)
@@ -6765,6 +6789,16 @@
 	)
 	(wire
 		(pts
+			(xy 260.35 73.66) (xy 260.35 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1f190810-e5a8-4e7f-9090-0c4da37a5143")
+	)
+	(wire
+		(pts
 			(xy 226.06 38.1) (xy 219.71 38.1)
 		)
 		(stroke
@@ -6782,16 +6816,6 @@
 			(type default)
 		)
 		(uuid "27bef9c5-a2b5-4820-8132-d1c0d2eb804d")
-	)
-	(wire
-		(pts
-			(xy 55.88 137.16) (xy 74.93 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "28cbd660-0d05-4c69-817d-c98a5845a89b")
 	)
 	(wire
 		(pts
@@ -6832,6 +6856,16 @@
 			(type default)
 		)
 		(uuid "39eb93c8-9188-4637-8a31-0bd48b9d9c96")
+	)
+	(wire
+		(pts
+			(xy 264.16 73.66) (xy 260.35 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3d1cbfe8-e15f-4f35-90a2-61b4f688c147")
 	)
 	(wire
 		(pts
@@ -6885,6 +6919,16 @@
 	)
 	(wire
 		(pts
+			(xy 67.31 157.48) (xy 74.93 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5e3bb69a-9b90-4358-8767-76d825a19d4d")
+	)
+	(wire
+		(pts
 			(xy 166.37 129.54) (xy 139.7 129.54)
 		)
 		(stroke
@@ -6935,6 +6979,26 @@
 	)
 	(wire
 		(pts
+			(xy 260.35 82.55) (xy 261.62 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6ca0dcfb-2f0c-4169-bbfb-701dfdf18dde")
+	)
+	(wire
+		(pts
+			(xy 124.46 156.21) (xy 128.27 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f9baa02-f2f2-49f5-a768-0612899a327f")
+	)
+	(wire
+		(pts
 			(xy 147.32 127) (xy 166.37 127)
 		)
 		(stroke
@@ -6972,16 +7036,6 @@
 			(type default)
 		)
 		(uuid "7f9162db-3b46-48e1-8668-537c79ac2686")
-	)
-	(wire
-		(pts
-			(xy 55.88 147.32) (xy 55.88 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8e37ce3f-82ca-44f2-86c3-61323b15e2b8")
 	)
 	(wire
 		(pts
@@ -7045,6 +7099,16 @@
 	)
 	(wire
 		(pts
+			(xy 261.62 82.55) (xy 261.62 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a990681e-18e0-4b88-a557-145f17416334")
+	)
+	(wire
+		(pts
 			(xy 128.27 31.75) (xy 149.86 31.75)
 		)
 		(stroke
@@ -7062,16 +7126,6 @@
 			(type default)
 		)
 		(uuid "b607bc0b-0253-40bc-bafb-6a9b4d340abd")
-	)
-	(wire
-		(pts
-			(xy 55.88 154.94) (xy 55.88 162.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b70cab59-c820-4e5b-af1f-a7be025c91f3")
 	)
 	(wire
 		(pts
@@ -7095,7 +7149,27 @@
 	)
 	(wire
 		(pts
-			(xy 74.93 157.48) (xy 74.93 162.56)
+			(xy 99.06 137.16) (xy 102.87 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b9ad30b6-6365-4869-a77d-67748cee360c")
+	)
+	(wire
+		(pts
+			(xy 83.82 163.83) (xy 87.63 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bad2af7d-948a-40f1-ac94-b8696033fce2")
+	)
+	(wire
+		(pts
+			(xy 67.31 157.48) (xy 67.31 153.67)
 		)
 		(stroke
 			(width 0)
@@ -7225,6 +7299,16 @@
 	)
 	(wire
 		(pts
+			(xy 237.49 137.16) (xy 241.3 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "de9f1c2c-7315-4db2-88e6-3dbc8332c95a")
+	)
+	(wire
+		(pts
 			(xy 139.7 118.11) (xy 147.32 118.11)
 		)
 		(stroke
@@ -7245,6 +7329,16 @@
 	)
 	(wire
 		(pts
+			(xy 71.12 133.35) (xy 74.93 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e2df605b-a3f6-4826-87ca-084f44ef8553")
+	)
+	(wire
+		(pts
 			(xy 13.97 119.38) (xy 33.02 119.38)
 		)
 		(stroke
@@ -7252,26 +7346,6 @@
 			(type default)
 		)
 		(uuid "e30774b9-046b-4609-ab5a-b115bc788ee0")
-	)
-	(wire
-		(pts
-			(xy 55.88 162.56) (xy 74.93 162.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e924af16-9a07-4347-88ef-8001b9fcf9ce")
-	)
-	(wire
-		(pts
-			(xy 74.93 166.37) (xy 74.93 162.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ec5c75cd-ddc3-4a45-8e45-1bb9efabdee2")
 	)
 	(wire
 		(pts
@@ -8724,6 +8798,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 229.87 137.16 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0209d686-ae50-445c-8dfb-432767fae77d")
+		(property "Reference" "#PWR0498"
+			(at 223.52 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 226.06 137.1599 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 229.87 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 229.87 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 229.87 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "05fd5687-5852-4ff1-9103-1038af945b24")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0498")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS32")
 		(at 224.79 91.44 0)
 		(unit 2)
@@ -8745,7 +8898,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 224.79 85.09 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8840,6 +8993,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 76.2 163.83 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0897ed0c-0254-470d-a576-92620d940715")
+		(property "Reference" "#PWR0505"
+			(at 69.85 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 72.39 163.8299 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 76.2 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 76.2 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 76.2 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4a908f98-cbdc-4007-a5ef-efacd554192a")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0505")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS08")
 		(at 170.18 100.33 0)
 		(unit 4)
@@ -8861,7 +9093,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS08"
+		(property "Value" "74HCT08"
 			(at 170.1717 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8956,6 +9188,245 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:C")
+		(at 267.97 73.66 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0d60897c-939e-4d87-8932-f3fc572abbd0")
+		(property "Reference" "C73"
+			(at 267.97 81.28 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 267.97 78.74 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+			(at 264.16 74.6252 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 267.97 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 267.97 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "81f9be5b-df14-4fb6-aa61-615bd4d3a8c9")
+		)
+		(pin "2"
+			(uuid "2392caf9-bb36-44fa-923b-0a789647407c")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "C73")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 116.84 156.21 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0e6414ae-ec9d-4421-bb71-af6b695c783a")
+		(property "Reference" "#PWR0501"
+			(at 110.49 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 113.03 156.2099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 116.84 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 116.84 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 116.84 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cba52d0d-ca99-4d83-bdc9-456de01fb92b")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0501")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "symbols_global:C")
+		(at 95.25 137.16 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0e7752f6-f224-48aa-a452-7b5a4bdd9478")
+		(property "Reference" "C77"
+			(at 95.25 129.54 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 95.25 132.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+			(at 99.06 136.1948 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 95.25 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 95.25 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "811a8ec0-fc41-45a7-aa99-e877662d4375")
+		)
+		(pin "2"
+			(uuid "fe0385da-9c8a-4c04-8f07-83c5fa8f1672")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "C77")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS14")
 		(at 120.65 31.75 0)
 		(unit 1)
@@ -8977,7 +9448,7 @@
 				)
 			)
 		)
-		(property "Value" "74HCT14"
+		(property "Value" "74LS14"
 			(at 120.65 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8987,7 +9458,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 120.65 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -9105,7 +9576,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
 			(at 74.93 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -9223,7 +9694,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 255.27 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -9655,7 +10126,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 68.834 34.544 90)
 			(hide yes)
 			(show_name no)
@@ -9725,7 +10196,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 132.08 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9735,7 +10206,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W10.16mm"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 132.08 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -9977,6 +10448,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 63.5 133.35 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "2d455a40-b672-47f9-8f56-a21cab2ab3bc")
+		(property "Reference" "#PWR0503"
+			(at 57.15 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 59.69 133.3499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 63.5 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 63.5 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 63.5 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1fa7a14a-30a1-4639-8fef-57704d9bd515")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0503")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS14")
 		(at 102.87 149.86 0)
 		(unit 7)
@@ -9999,7 +10549,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74HCT14"
+		(property "Value" "74LS14"
 			(at 109.22 151.1299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10010,7 +10560,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 102.87 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -10194,7 +10744,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS08"
+		(property "Value" "74HCT08"
 			(at 124.4517 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10322,7 +10872,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 14.9352 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -10402,7 +10952,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 87.884 65.024 90)
 			(hide yes)
 			(show_name no)
@@ -10484,7 +11034,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 120.65 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -10570,7 +11120,7 @@
 	)
 	(symbol
 		(lib_id "symbols_global:+5V")
-		(at 102.87 137.16 0)
+		(at 87.63 163.83 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10579,9 +11129,9 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "471ecdf2-1800-47c3-afe1-b2be2c512be0")
-		(property "Reference" "#PWR0338"
-			(at 102.87 140.97 0)
+		(uuid "418fb303-cb9e-460c-99ac-8b13b0921c54")
+		(property "Reference" "#PWR0506"
+			(at 87.63 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10592,7 +11142,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 102.87 132.08 0)
+			(at 87.63 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10602,7 +11152,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 102.87 137.16 0)
+			(at 87.63 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10613,7 +11163,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 102.87 137.16 0)
+			(at 87.63 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10624,7 +11174,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 102.87 137.16 0)
+			(at 87.63 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10635,12 +11185,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "988f26c5-f783-4176-830e-dcae58fae6fd")
+			(uuid "abac4a9f-2d54-4683-b2e5-8fd98c5c0fc6")
 		)
 		(instances
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
-					(reference "#PWR0338")
+					(reference "#PWR0506")
 					(unit 1)
 				)
 			)
@@ -10746,7 +11296,7 @@
 				)
 			)
 		)
-		(property "Value" "74HCT14"
+		(property "Value" "74LS14"
 			(at 171.45 152.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10756,7 +11306,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 171.45 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -10873,7 +11423,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 132.08 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -11037,7 +11587,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 74.93 166.37 0)
+		(at 67.31 153.67 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11048,7 +11598,7 @@
 		(fields_autoplaced yes)
 		(uuid "53062994-8ebf-4e8d-8f64-eeb25aaf966e")
 		(property "Reference" "#PWR0433"
-			(at 74.93 172.72 0)
+			(at 67.31 147.32 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11059,18 +11609,18 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 77.47 167.6399 0)
+			(at 69.85 152.3999 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
-			(at 74.93 166.37 0)
+			(at 67.31 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11081,7 +11631,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 74.93 166.37 0)
+			(at 67.31 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11092,7 +11642,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 74.93 166.37 0)
+			(at 67.31 153.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11136,7 +11686,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 154.94 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11226,6 +11776,86 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
 					(reference "U78")
 					(unit 4)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "symbols_global:C")
+		(at 80.01 163.83 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "58b890cb-36ba-40c9-85eb-ca052543f94f")
+		(property "Reference" "C76"
+			(at 80.01 156.21 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 80.01 158.75 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+			(at 83.82 162.8648 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 80.01 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 80.01 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b283527f-15bd-4ea2-8476-c0c858359e8a")
+		)
+		(pin "2"
+			(uuid "88864c48-abf7-413b-8ca3-b4d61176c6d0")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "C76")
+					(unit 1)
 				)
 			)
 		)
@@ -11331,7 +11961,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS08"
+		(property "Value" "74HCT08"
 			(at 212.0817 19.05 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11525,7 +12155,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 222.25 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11653,7 +12283,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 128.27 166.37 0)
 			(hide yes)
 			(show_name no)
@@ -11927,7 +12557,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 72.644 110.744 90)
 			(hide yes)
 			(show_name no)
@@ -12007,7 +12637,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 			(at 57.15 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -12312,7 +12942,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 190.5 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12322,7 +12952,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W10.16mm"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 190.5 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -12506,7 +13136,7 @@
 				)
 			)
 		)
-		(property "Value" "74HCT14"
+		(property "Value" "74LS14"
 			(at 194.31 153.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12516,7 +13146,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 194.31 160.02 0)
 			(hide yes)
 			(show_name no)
@@ -12601,6 +13231,84 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 102.87 137.16 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "858d9350-1ff2-4fa1-92fd-81a1b284952c")
+		(property "Reference" "#PWR0508"
+			(at 102.87 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 102.87 132.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 102.87 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 102.87 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 102.87 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "36597332-aaf7-4e37-a5b1-5be32b85e9d9")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0508")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS32")
 		(at 173.99 66.04 0)
 		(unit 3)
@@ -12622,7 +13330,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 173.99 59.69 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12632,7 +13340,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W10.16mm"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 173.99 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -12738,7 +13446,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 204.47 36.83 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12748,7 +13456,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W10.16mm"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 204.47 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -12854,7 +13562,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS02"
+		(property "Value" "74HCT02"
 			(at 238.76 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12979,7 +13687,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PCM_SparkFun-Capacitor:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 77.47 40.3352 0)
 			(hide yes)
 			(show_name no)
@@ -13082,7 +13790,7 @@
 				)
 			)
 		)
-		(property "Value" "74HCT14"
+		(property "Value" "74LS14"
 			(at 205.74 123.19 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13092,7 +13800,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 205.74 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -13178,7 +13886,7 @@
 	)
 	(symbol
 		(lib_id "symbols_global:C")
-		(at 55.88 151.13 0)
+		(at 67.31 133.35 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13187,31 +13895,29 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "966f7464-3cfc-47f1-ab58-bd0c52389786")
-		(property "Reference" "C38"
-			(at 59.69 149.8599 0)
+		(uuid "971700ee-0042-4f09-9fcd-6cc93cffbd43")
+		(property "Reference" "C75"
+			(at 67.31 125.73 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Value" "100nF"
-			(at 59.69 152.3999 0)
+			(at 67.31 128.27 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 56.8452 154.94 0)
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+			(at 71.12 132.3848 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13222,7 +13928,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 151.13 0)
+			(at 67.31 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13233,7 +13939,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 55.88 151.13 0)
+			(at 67.31 133.35 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13244,15 +13950,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "8ef0aeaf-3e51-495e-8457-011b9437252a")
+			(uuid "938bef31-24b7-4de7-9e6a-1f0dde69729d")
 		)
 		(pin "2"
-			(uuid "9ecf5b64-0c8e-4538-a9f9-6d4a3e53a947")
+			(uuid "19b2b4a6-aeb8-4a18-afff-3a5ce093a725")
 		)
 		(instances
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
-					(reference "C38")
+					(reference "C75")
 					(unit 1)
 				)
 			)
@@ -13280,7 +13986,7 @@
 				)
 			)
 		)
-		(property "Value" "74HCT14"
+		(property "Value" "74LS14"
 			(at 109.22 91.44 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13290,7 +13996,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 109.22 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -13486,7 +14192,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-20_W7.62mm"
 			(at 261.62 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -13621,7 +14327,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 132.08 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -13706,6 +14412,84 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 128.27 156.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "aae2b9e3-7d2f-4c3f-a66e-216155317638")
+		(property "Reference" "#PWR0502"
+			(at 128.27 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 128.27 151.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 128.27 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 128.27 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 128.27 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3919869f-1fcb-4c9e-8845-b2e393cd27e3")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0502")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "symbols_global:C")
 		(at 30.48 175.26 0)
 		(unit 1)
@@ -13739,7 +14523,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 31.4452 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -13887,7 +14671,7 @@
 				)
 			)
 		)
-		(property "Value" "74HCT14"
+		(property "Value" "74LS14"
 			(at 195.58 140.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13897,7 +14681,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 195.58 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -14015,7 +14799,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 17.4752 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -14064,6 +14848,86 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:C")
+		(at 120.65 156.21 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "b95c54bd-e12f-4a0d-9aa7-0bc390716ca9")
+		(property "Reference" "C74"
+			(at 120.65 148.59 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 120.65 151.13 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+			(at 124.46 155.2448 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 120.65 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 120.65 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1d0847a3-7af5-44ec-a763-363bab69ce0d")
+		)
+		(pin "2"
+			(uuid "99cab94e-5aac-4f0d-b3b8-6a6c759f289d")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "C74")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS30")
 		(at 49.53 173.99 0)
 		(unit 2)
@@ -14086,7 +14950,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS30"
+		(property "Value" "74HCT30"
 			(at 55.88 175.2599 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14097,7 +14961,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 49.53 173.99 0)
 			(hide yes)
 			(show_name no)
@@ -14194,7 +15058,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 245.11 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14399,7 +15263,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 			(at 58.42 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -14469,7 +15333,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS08"
+		(property "Value" "74HCT08"
 			(at 233.6717 34.29 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14586,7 +15450,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS08"
+		(property "Value" "74HCT08"
 			(at 41.91 78.7399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14859,7 +15723,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS30"
+		(property "Value" "74HCT30"
 			(at 173.9817 109.22 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14869,7 +15733,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 173.99 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -14945,8 +15809,8 @@
 		)
 	)
 	(symbol
-		(lib_id "symbols_global:+5V")
-		(at 241.3 137.16 0)
+		(lib_id "power:GND")
+		(at 271.78 73.66 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14955,9 +15819,9 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "d3353ce1-bf85-4751-9873-4b845a6762a1")
-		(property "Reference" "#PWR0339"
-			(at 241.3 140.97 0)
+		(uuid "dd100975-d6cb-4607-a3e4-c8bbb226287a")
+		(property "Reference" "#PWR0499"
+			(at 278.13 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14967,18 +15831,19 @@
 				)
 			)
 		)
-		(property "Value" "+5V"
-			(at 241.3 132.08 0)
+		(property "Value" "GND"
+			(at 275.59 73.6601 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" ""
-			(at 241.3 137.16 0)
+			(at 271.78 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14989,7 +15854,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 241.3 137.16 0)
+			(at 271.78 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14999,8 +15864,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 241.3 137.16 0)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 271.78 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15011,12 +15876,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8b0d17bd-11cc-4034-8827-f627d1d68b4b")
+			(uuid "e59c3237-5c64-49e1-a12b-712c0e56a730")
 		)
 		(instances
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
-					(reference "#PWR0339")
+					(reference "#PWR0499")
 					(unit 1)
 				)
 			)
@@ -15045,7 +15910,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS02"
+		(property "Value" "74HCT02"
 			(at 247.65 151.1299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15174,7 +16039,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 157.48 30.48 0)
 			(hide yes)
 			(show_name no)
@@ -15289,7 +16154,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PCM_SparkFun-Capacitor:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 81.28 116.5352 0)
 			(hide yes)
 			(show_name no)
@@ -15517,7 +16382,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS02"
+		(property "Value" "74HCT02"
 			(at 156.21 180.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15634,7 +16499,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 93.98 177.7999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15730,8 +16595,8 @@
 		)
 	)
 	(symbol
-		(lib_id "symbols_global:+5V")
-		(at 87.63 163.83 0)
+		(lib_id "symbols_global:C")
+		(at 233.68 137.16 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -15740,10 +16605,9 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "e734c44e-cd53-46ef-a86e-bc228e965085")
-		(property "Reference" "#PWR0348"
-			(at 87.63 167.64 0)
-			(hide yes)
+		(uuid "e71da90d-89cc-4afc-b50f-95700c5ec279")
+		(property "Reference" "C72"
+			(at 233.68 129.54 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15752,8 +16616,8 @@
 				)
 			)
 		)
-		(property "Value" "+5V"
-			(at 87.63 158.75 0)
+		(property "Value" "100nF"
+			(at 233.68 132.08 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15762,8 +16626,8 @@
 				)
 			)
 		)
-		(property "Footprint" ""
-			(at 87.63 163.83 0)
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+			(at 237.49 136.1948 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15774,7 +16638,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 87.63 163.83 0)
+			(at 233.68 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15784,8 +16648,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 87.63 163.83 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 233.68 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15796,12 +16660,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e23c933-9702-4f39-a2f8-b41f54610514")
+			(uuid "903af561-ad3a-4b8e-a272-1d1a45e2e4e5")
+		)
+		(pin "2"
+			(uuid "2faf46e8-4b76-4b73-9a86-df10931ffda0")
 		)
 		(instances
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
-					(reference "#PWR0348")
+					(reference "C72")
 					(unit 1)
 				)
 			)
@@ -16123,6 +16990,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 91.44 137.16 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "ec66a4bc-d744-4a2c-9cb7-8d52c8493479")
+		(property "Reference" "#PWR0507"
+			(at 85.09 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 87.63 137.1599 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 91.44 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 91.44 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "dfe0a289-27ed-4fac-b91b-258cb783b2c4")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0507")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "symbols_global:+5V")
 		(at 248.92 102.87 90)
 		(unit 1)
@@ -16381,7 +17327,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS08"
+		(property "Value" "74HCT08"
 			(at 147.3117 40.64 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16470,6 +17416,84 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
 					(reference "U72")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 241.3 137.16 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f699ed1f-9175-4308-8d1e-b604564ca9cc")
+		(property "Reference" "#PWR0500"
+			(at 241.3 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 241.3 132.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 241.3 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 241.3 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 241.3 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2639d7db-ee44-4ae9-addb-79415ca0a82c")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0500")
 					(unit 1)
 				)
 			)
@@ -16576,7 +17600,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS02"
+		(property "Value" "74HCT02"
 			(at 154.94 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16693,7 +17717,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 39.37 133.3499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16704,7 +17728,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W10.16mm"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 33.02 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -16784,6 +17808,84 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
 					(reference "U71")
 					(unit 5)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 74.93 133.35 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fd449501-4191-478b-ba82-87237403cf9f")
+		(property "Reference" "#PWR0504"
+			(at 74.93 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 74.93 128.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 74.93 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 74.93 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 74.93 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9d2955a6-ee40-4760-8906-690674c3c229")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0504")
+					(unit 1)
 				)
 			)
 		)

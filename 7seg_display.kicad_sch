@@ -831,6 +831,12 @@
 		(uuid "58b4d426-9fb7-486d-99fd-3bbf4e4d7a80")
 	)
 	(junction
+		(at 106.68 52.07)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "94fea279-8e68-4666-ba93-fd4c560dc309")
+	)
+	(junction
 		(at 106.68 21.59)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -884,7 +890,7 @@
 	)
 	(wire
 		(pts
-			(xy 73.66 50.8) (xy 73.66 29.21)
+			(xy 73.66 52.07) (xy 73.66 29.21)
 		)
 		(stroke
 			(width 0)
@@ -894,7 +900,7 @@
 	)
 	(wire
 		(pts
-			(xy 106.68 50.8) (xy 73.66 50.8)
+			(xy 106.68 52.07) (xy 73.66 52.07)
 		)
 		(stroke
 			(width 0)
@@ -1237,7 +1243,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 74.6252 29.21 0)
 			(hide yes)
 			(show_name no)
@@ -1556,7 +1562,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 64.4652 73.66 0)
 			(hide yes)
 			(show_name no)

@@ -2377,12 +2377,12 @@
 	)
 	(hierarchical_label "Out_0"
 		(shape input)
-		(at 41.91 105.41 180)
+		(at 41.91 105.41 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "9571686e-5120-4288-8336-47b0c1847f57")
 	)
@@ -2630,7 +2630,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 72.39 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -2737,7 +2737,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS574"
+		(property "Value" "74HCT574"
 			(at 131.6833 114.3 0)
 			(show_name no)
 			(do_not_autoplace no)

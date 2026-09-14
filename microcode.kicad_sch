@@ -5888,7 +5888,7 @@
 				)
 			)
 		)
-		(property "Footprint" "28P6_ATM"
+		(property "Footprint" "Local Project:28P6_ATM"
 			(at 124.46 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -6050,7 +6050,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 272.034 89.154 90)
 			(hide yes)
 			(show_name no)
@@ -6208,7 +6208,7 @@
 				)
 			)
 		)
-		(property "Footprint" "28P6_ATM"
+		(property "Footprint" "Local Project:28P6_ATM"
 			(at 29.21 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -6770,7 +6770,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 86.106 30.734 90)
 			(hide yes)
 			(show_name no)
@@ -7088,7 +7088,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 177.546 37.084 90)
 			(hide yes)
 			(show_name no)
@@ -7721,7 +7721,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 148.59 151.13 0)
 			(hide yes)
 			(show_name no)
@@ -8316,7 +8316,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 148.59 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -8434,7 +8434,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 86.106 95.504 90)
 			(hide yes)
 			(show_name no)
@@ -8514,7 +8514,7 @@
 				)
 			)
 		)
-		(property "Footprint" "28P6_ATM"
+		(property "Footprint" "Local Project:28P6_ATM"
 			(at 218.44 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -8832,7 +8832,7 @@
 				)
 			)
 		)
-		(property "Footprint" "28P6_ATM"
+		(property "Footprint" "Local Project:28P6_ATM"
 			(at 29.21 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -9865,7 +9865,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 178.054 89.154 90)
 			(hide yes)
 			(show_name no)
@@ -9945,7 +9945,7 @@
 				)
 			)
 		)
-		(property "Footprint" "28P6_ATM"
+		(property "Footprint" "Local Project:28P6_ATM"
 			(at 212.09 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -10420,7 +10420,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 268.986 32.004 90)
 			(hide yes)
 			(show_name no)
@@ -10659,7 +10659,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 219.71 153.67 0)
 			(hide yes)
 			(show_name no)
@@ -10775,7 +10775,7 @@
 				)
 			)
 		)
-		(property "Footprint" "28P6_ATM"
+		(property "Footprint" "Local Project:28P6_ATM"
 			(at 121.92 29.21 0)
 			(hide yes)
 			(show_name no)

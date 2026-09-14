@@ -5534,7 +5534,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 134.62 160.0199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5657,7 +5657,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 238.76 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5773,7 +5773,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 237.49 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5967,7 +5967,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 238.76 124.46 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6093,7 +6093,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 189.23 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -6211,7 +6211,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 110.1852 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -6372,7 +6372,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 154.686 78.994 90)
 			(hide yes)
 			(show_name no)
@@ -6442,7 +6442,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 246.38 34.29 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6576,7 +6576,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
 			(at 148.2852 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -6725,7 +6725,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 238.76 110.49 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6851,7 +6851,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
 			(at 185.166 116.586 90)
 			(hide yes)
 			(show_name no)
@@ -6921,7 +6921,7 @@
 				)
 			)
 		)
-		(property "Value" "74LS139"
+		(property "Value" "74HCT139"
 			(at 246.38 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7053,7 +7053,7 @@
 				)
 			)
 		)
-		(property "Footprint" "28P6_ATM"
+		(property "Footprint" "Local Project:28P6_ATM"
 			(at 96.52 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -7443,7 +7443,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LS32"
+		(property "Value" "74HCT32"
 			(at 172.72 144.7799 0)
 			(show_name no)
 			(do_not_autoplace no)
