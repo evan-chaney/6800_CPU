@@ -6050,7 +6050,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 154.94 56.1848 0)
 			(hide yes)
 			(show_name no)
@@ -6924,7 +6924,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 224.79 104.4448 0)
 			(hide yes)
 			(show_name no)
@@ -7004,7 +7004,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 72.39 128.5748 0)
 			(hide yes)
 			(show_name no)
@@ -8177,122 +8177,6 @@
 		)
 	)
 	(symbol
-		(lib_id "74xx:74LS32")
-		(at 214.63 148.59 0)
-		(unit 4)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "5c5eac29-6e42-4ed0-8acf-08fe08ef81a2")
-		(property "Reference" "U94"
-			(at 214.63 139.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74HCT32"
-			(at 214.63 142.24 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 214.63 148.59 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
-			(at 214.63 148.59 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Quad 2-input OR"
-			(at 214.63 148.59 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "5"
-			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff85")
-		)
-		(pin "9"
-			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa5700e")
-		)
-		(pin "1"
-			(uuid "19557ed5-24f5-4183-bd02-493ad6227a64")
-		)
-		(pin "2"
-			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4c")
-		)
-		(pin "6"
-			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d7d")
-		)
-		(pin "12"
-			(uuid "22933ce6-dbc4-411c-94a9-330d89af1716")
-		)
-		(pin "7"
-			(uuid "095243af-fa3a-4a00-bc1f-8db224054d11")
-		)
-		(pin "14"
-			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bbb")
-		)
-		(pin "3"
-			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e31")
-		)
-		(pin "13"
-			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac76840")
-		)
-		(pin "4"
-			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c3f")
-		)
-		(pin "10"
-			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b050")
-		)
-		(pin "8"
-			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e0f")
-		)
-		(pin "11"
-			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a884")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
-					(reference "U94")
-					(unit 4)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 185.42 130.81 270)
 		(unit 1)
@@ -8403,7 +8287,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 107.6452 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -9033,7 +8917,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 138.43 129.8448 0)
 			(hide yes)
 			(show_name no)
@@ -9192,7 +9076,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 48.26 56.1848 0)
 			(hide yes)
 			(show_name no)
@@ -9509,7 +9393,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 134.62 94.2848 0)
 			(hide yes)
 			(show_name no)
@@ -9713,7 +9597,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 185.42 104.4448 0)
 			(hide yes)
 			(show_name no)
@@ -10075,122 +9959,6 @@
 		)
 	)
 	(symbol
-		(lib_id "74xx:74LS32")
-		(at 245.11 148.59 0)
-		(unit 3)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "bd7c7b7e-61d3-4d49-83ed-65288f1be721")
-		(property "Reference" "U94"
-			(at 245.11 139.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74HCT32"
-			(at 245.11 142.24 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 245.11 148.59 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
-			(at 245.11 148.59 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Quad 2-input OR"
-			(at 245.11 148.59 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "5"
-			(uuid "a8095443-3ae0-4dc1-8c8e-a1150b4fff88")
-		)
-		(pin "9"
-			(uuid "8e71f0da-8a55-4dfe-827f-1697ffa57011")
-		)
-		(pin "1"
-			(uuid "19557ed5-24f5-4183-bd02-493ad6227a67")
-		)
-		(pin "2"
-			(uuid "a673d709-e25e-4ffb-a8f7-796058d49c4f")
-		)
-		(pin "6"
-			(uuid "9e77228c-0d38-4c6d-b273-4cacbd0f5d80")
-		)
-		(pin "12"
-			(uuid "22933ce6-dbc4-411c-94a9-330d89af1719")
-		)
-		(pin "7"
-			(uuid "095243af-fa3a-4a00-bc1f-8db224054d14")
-		)
-		(pin "14"
-			(uuid "ada3f9c4-8d41-4137-8364-7c2d5ba93bbe")
-		)
-		(pin "3"
-			(uuid "777b678a-d322-4bc1-9e2b-5dc35c124e34")
-		)
-		(pin "13"
-			(uuid "f0b32efb-29e9-41bb-89a9-2da1aac76843")
-		)
-		(pin "4"
-			(uuid "dc01cef2-8d01-42a6-add1-4bc168be0c42")
-		)
-		(pin "10"
-			(uuid "fe97bde4-2d70-4715-8e43-9b8bf819b053")
-		)
-		(pin "8"
-			(uuid "abd06cee-6acf-4d8c-835e-8ed205df6e12")
-		)
-		(pin "11"
-			(uuid "a7cafb08-49eb-4db4-ad36-6831c332a887")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee/e51db87e-8d76-4cc9-b729-4344335cd926"
-					(reference "U94")
-					(unit 3)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "symbols_global:C")
 		(at 226.06 48.26 0)
 		(unit 1)
@@ -10222,7 +9990,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 227.0252 52.07 0)
 			(hide yes)
 			(show_name no)
