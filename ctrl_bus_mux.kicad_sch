@@ -2348,6 +2348,34 @@
 		(color 0 0 0 0)
 		(uuid "e13e2755-8e8b-4f22-a63b-0b85c447a2c5")
 	)
+	(no_connect
+		(at 69.85 85.09)
+		(uuid "6289a7f2-4a3b-4d83-979d-1d47f898e1bc")
+	)
+	(no_connect
+		(at 69.85 90.17)
+		(uuid "86d1ee77-c916-46f7-8d0a-47f1145e4097")
+	)
+	(no_connect
+		(at 181.61 48.26)
+		(uuid "9eab4bd0-e11b-46bb-9095-412704ca8eed")
+	)
+	(no_connect
+		(at 69.85 92.71)
+		(uuid "b3ba6200-6047-46fa-9688-225b55726e95")
+	)
+	(no_connect
+		(at 69.85 87.63)
+		(uuid "b817b9b3-a7be-4de2-8357-b30c21691f8d")
+	)
+	(no_connect
+		(at 181.61 43.18)
+		(uuid "bff300ae-4ccc-4182-b095-1e6732a7a492")
+	)
+	(no_connect
+		(at 69.85 73.66)
+		(uuid "d4fe799d-089f-4e5a-a2ef-77b44be419e8")
+	)
 	(wire
 		(pts
 			(xy 138.43 161.29) (xy 149.86 161.29)
@@ -2824,7 +2852,7 @@
 	)
 	(global_label "CTRL_BUS_SRC_0"
 		(shape input)
-		(at 44.45 44.45 180)
+		(at 44.45 46.99 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2834,7 +2862,7 @@
 		)
 		(uuid "0f450b21-1a11-4980-bcad-c9378e022db0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.2573 44.45 0)
+			(at 25.2573 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2968,7 +2996,7 @@
 	)
 	(global_label "CTRL_BUS_SRC_1"
 		(shape input)
-		(at 44.45 87.63 180)
+		(at 44.45 85.09 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2978,7 +3006,7 @@
 		)
 		(uuid "3d1684d5-4ca0-464d-a56e-bb5d36777552")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.2573 87.63 0)
+			(at 25.2573 85.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3040,7 +3068,7 @@
 	)
 	(global_label "CTRL_BUS_SRC_1"
 		(shape input)
-		(at 44.45 27.94 180)
+		(at 44.45 25.4 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3050,7 +3078,7 @@
 		)
 		(uuid "497a3105-7c2a-4adc-95b1-37555dbeac96")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.2573 27.94 0)
+			(at 25.2573 25.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3184,7 +3212,7 @@
 	)
 	(global_label "CTRL_BUS_SRC_1"
 		(shape input)
-		(at 44.45 68.58 180)
+		(at 44.45 66.04 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3194,7 +3222,7 @@
 		)
 		(uuid "667ad011-8443-4e2d-b172-0ebe2e0c9a93")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.2573 68.58 0)
+			(at 25.2573 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3376,7 +3404,7 @@
 	)
 	(global_label "CTRL_BUS_SRC_0"
 		(shape input)
-		(at 44.45 85.09 180)
+		(at 44.45 87.63 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3386,7 +3414,7 @@
 		)
 		(uuid "92cc6c02-1ffb-44d7-8c53-7a5da1892a98")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.2573 85.09 0)
+			(at 25.2573 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3544,7 +3572,7 @@
 	)
 	(global_label "CTRL_BUS_SRC_0"
 		(shape input)
-		(at 44.45 25.4 180)
+		(at 44.45 27.94 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3554,7 +3582,7 @@
 		)
 		(uuid "a75661e9-889c-4340-a393-355e53a809ee")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.2573 25.4 0)
+			(at 25.2573 27.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3592,7 +3620,7 @@
 	)
 	(global_label "CTRL_BUS_SRC_1"
 		(shape input)
-		(at 44.45 46.99 180)
+		(at 44.45 44.45 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3602,7 +3630,7 @@
 		)
 		(uuid "ad53687f-6075-49ce-9c06-9d0ccbce8ceb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.2573 46.99 0)
+			(at 25.2573 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3736,7 +3764,7 @@
 	)
 	(global_label "CTRL_BUS_SRC_0"
 		(shape input)
-		(at 44.45 66.04 180)
+		(at 44.45 68.58 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3746,7 +3774,7 @@
 		)
 		(uuid "e6df6a59-093b-44ba-8502-4b75e2d15425")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 25.2573 66.04 0)
+			(at 25.2573 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3816,7 +3844,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 139.3952 168.91 0)
 			(hide yes)
 			(show_name no)
@@ -4017,7 +4045,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 23.8252 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -4293,7 +4321,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 157.1752 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -6867,7 +6895,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 220.98 136.1948 0)
 			(hide yes)
 			(show_name no)
@@ -7343,7 +7371,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 51.7652 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -7703,7 +7731,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 73.3552 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -8098,7 +8126,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 107.6452 179.07 0)
 			(hide yes)
 			(show_name no)

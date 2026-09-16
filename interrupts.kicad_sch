@@ -9219,7 +9219,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 264.16 74.6252 0)
 			(hide yes)
 			(show_name no)
@@ -9378,7 +9378,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 99.06 136.1948 0)
 			(hide yes)
 			(show_name no)
@@ -9656,124 +9656,6 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
 					(reference "U73")
 					(unit 3)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xx:74HCT74")
-		(at 255.27 43.18 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "0f3717a6-1cfb-4cc8-b1ce-56590a5e4fb5")
-		(property "Reference" "U18B1"
-			(at 257.4133 33.02 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "74HCT74"
-			(at 257.4133 35.56 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 255.27 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT74.pdf"
-			(at 255.27 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Dual D Flip-flop, Set & Reset"
-			(at 255.27 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "12"
-			(uuid "1feda5de-c5f0-4c9f-9fc4-dcc2b67c5ee6")
-		)
-		(pin "7"
-			(uuid "fdd09167-5ddf-4d56-a50b-62f3956ebb49")
-		)
-		(pin "1"
-			(uuid "4477d92a-8c6a-4607-a24b-ff3f12609cc4")
-		)
-		(pin "10"
-			(uuid "089c0428-a913-45bb-a958-9438e07a3954")
-		)
-		(pin "4"
-			(uuid "4e96f4fb-0f0f-40cf-b991-4ab349f3f624")
-		)
-		(pin "13"
-			(uuid "49429ef7-59dd-4920-a56f-0039721ca11a")
-		)
-		(pin "2"
-			(uuid "70106302-fbfb-4945-9d44-1027961692d2")
-		)
-		(pin "6"
-			(uuid "a3865488-ef47-491d-ab13-c37ff8d095bb")
-		)
-		(pin "8"
-			(uuid "4fcf567c-60ec-4896-a88b-2a120101d037")
-		)
-		(pin "9"
-			(uuid "3b8e9b0c-5efb-4a7c-ad36-8c3b73fb9652")
-		)
-		(pin "11"
-			(uuid "b67a6f45-b952-4c38-96ff-8308b543fec0")
-		)
-		(pin "3"
-			(uuid "f21a182c-eaf4-4f89-881a-b247fdc4d1f5")
-		)
-		(pin "5"
-			(uuid "84420c1f-63b6-4bea-9546-57d6817742af")
-		)
-		(pin "14"
-			(uuid "48a5152b-d316-48de-b7ab-e725d82d2fcd")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
-					(reference "U18B1")
-					(unit 1)
 				)
 			)
 		)
@@ -10872,7 +10754,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 14.9352 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -11812,7 +11694,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 83.82 162.8648 0)
 			(hide yes)
 			(show_name no)
@@ -12477,7 +12359,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H4.3mm"
 			(at 78.74 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -13687,7 +13569,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 77.47 40.3352 0)
 			(hide yes)
 			(show_name no)
@@ -13764,6 +13646,124 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
 					(reference "C22")
 					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74HCT74")
+		(at 255.27 43.18 0)
+		(unit 2)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "91d9cdd9-63b0-4459-bffe-756e4d2dfdc2")
+		(property "Reference" "U18"
+			(at 257.4133 33.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "74HCT74"
+			(at 257.4133 35.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 255.27 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT74.pdf"
+			(at 255.27 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Dual D Flip-flop, Set & Reset"
+			(at 255.27 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "13"
+			(uuid "38a64260-9271-41aa-af4c-3de88bc27e34")
+		)
+		(pin "8"
+			(uuid "e26ddc3e-4279-4e7a-b08f-4dece9ed0ca0")
+		)
+		(pin "10"
+			(uuid "4872f0e9-5f48-497f-be56-efba168456e5")
+		)
+		(pin "7"
+			(uuid "615eaaff-0c73-46e8-8455-4edbc547a196")
+		)
+		(pin "14"
+			(uuid "4ec02410-2eb9-4d9b-b773-dd2e9730ee05")
+		)
+		(pin "2"
+			(uuid "33de899b-9b22-4289-9142-356b3406d6c0")
+		)
+		(pin "3"
+			(uuid "5ffb8626-f921-4b20-bb49-ef76bd1009ed")
+		)
+		(pin "4"
+			(uuid "35bc3577-0dde-44f7-a782-fbd4413ca3df")
+		)
+		(pin "11"
+			(uuid "1f6b4740-e61b-4c92-baaa-d9138d824565")
+		)
+		(pin "1"
+			(uuid "d55c3718-2b41-4d0f-b1bf-7bd675875f0e")
+		)
+		(pin "6"
+			(uuid "35b609f3-c8aa-43ef-8759-3889f39bcf36")
+		)
+		(pin "9"
+			(uuid "4c6e0622-5189-4217-8eb3-e17edb8b7a8c")
+		)
+		(pin "12"
+			(uuid "a57c428e-a034-4590-b0f3-630664179fab")
+		)
+		(pin "5"
+			(uuid "11f67b6f-5d0a-4d8c-9294-06e3d2ab512c")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "U18")
+					(unit 2)
 				)
 			)
 		)
@@ -13916,7 +13916,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 71.12 132.3848 0)
 			(hide yes)
 			(show_name no)
@@ -14523,7 +14523,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 31.4452 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -14799,7 +14799,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 17.4752 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -14879,7 +14879,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 124.46 155.2448 0)
 			(hide yes)
 			(show_name no)
@@ -16154,7 +16154,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 81.28 116.5352 0)
 			(hide yes)
 			(show_name no)
@@ -16626,7 +16626,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 237.49 136.1948 0)
 			(hide yes)
 			(show_name no)

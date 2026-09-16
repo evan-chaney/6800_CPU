@@ -1437,7 +1437,7 @@
 		(uuid "87563cb3-d9e7-4e27-a3de-f836f467953e")
 	)
 	(rectangle
-		(start 53.34 36.195)
+		(start 53.34 63.5)
 		(end 194.945 100.33)
 		(stroke
 			(width 0)
@@ -1450,7 +1450,7 @@
 	)
 	(text "CPU"
 		(exclude_from_sim no)
-		(at 55.626 34.29 0)
+		(at 56.388 65.786 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1515,78 +1515,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f950c0aa-7e18-4a56-b7aa-afc586d1cdca")
-	)
-	(bus_entry
-		(at 78.74 57.15)
-		(size 2.54 2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2761cc70-18c1-4ed5-9c26-8934faeb137f")
-	)
-	(bus_entry
-		(at 92.71 57.15)
-		(size 2.54 2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "32d885bc-8a63-4f73-9fe0-6388c911d511")
-	)
-	(bus_entry
-		(at 124.46 57.15)
-		(size 2.54 2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "32fd6adc-d3bf-4ffe-b1b5-f3f33827ee36")
-	)
-	(bus_entry
-		(at 151.13 57.15)
-		(size 2.54 2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "41db937e-2556-4d2f-8cef-c8cd3a98a63c")
-	)
-	(bus_entry
-		(at 109.22 57.15)
-		(size 2.54 2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "441833b4-e7c0-46b4-bd9a-6faf3a1850dd")
-	)
-	(bus_entry
-		(at 137.16 57.15)
-		(size 2.54 2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "58212587-0302-4a80-964d-ba31dfb3990f")
-	)
-	(bus_entry
-		(at 166.37 57.15)
-		(size 2.54 2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "739b928a-932b-4296-89b8-220a6d6d2855")
-	)
-	(bus_entry
-		(at 64.77 57.15)
-		(size 2.54 2.54)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cfbfd056-5cb0-48cf-8e03-0fa59e724c4e")
 	)
 	(wire
 		(pts
@@ -1670,26 +1598,6 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 80.01) (xy 81.28 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4cf853b7-be06-48f0-94d2-fc65906a97b7")
-	)
-	(wire
-		(pts
-			(xy 201.93 116.84) (xy 210.82 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4fcdd479-171a-49dd-a1f0-b21352f299df")
-	)
-	(wire
-		(pts
 			(xy 102.87 77.47) (xy 102.87 80.01)
 		)
 		(stroke
@@ -1707,26 +1615,6 @@
 			(type default)
 		)
 		(uuid "65c7bbdb-0743-4436-b834-11e190e5fae0")
-	)
-	(wire
-		(pts
-			(xy 95.25 59.69) (xy 95.25 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6a912d37-e291-4529-8378-d2d07c0f5271")
-	)
-	(wire
-		(pts
-			(xy 67.31 59.69) (xy 67.31 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "75db8441-991b-46dc-aed8-7d2f3069dc4a")
 	)
 	(wire
 		(pts
@@ -1760,16 +1648,6 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 59.69) (xy 168.91 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8b7d2ab8-5333-4a24-a64d-90480d9c422e")
-	)
-	(wire
-		(pts
 			(xy 172.72 80.01) (xy 172.72 82.55)
 		)
 		(stroke
@@ -1780,26 +1658,6 @@
 	)
 	(wire
 		(pts
-			(xy 153.67 80.01) (xy 153.67 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "95d9907d-604c-484d-b6d4-3998f4fb4372")
-	)
-	(wire
-		(pts
-			(xy 127 59.69) (xy 127 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "96ba4857-019b-41a8-acfa-8e12f3ce353a")
-	)
-	(wire
-		(pts
 			(xy 130.81 77.47) (xy 130.81 80.01)
 		)
 		(stroke
@@ -1807,26 +1665,6 @@
 			(type default)
 		)
 		(uuid "aa12271e-d64e-4aef-b0f2-0d23b205aa28")
-	)
-	(bus
-		(pts
-			(xy 67.31 57.15) (xy 187.96 57.15)
-		)
-		(stroke
-			(width 8)
-			(type default)
-		)
-		(uuid "ab803c6d-2117-4c9b-a5dd-412722673386")
-	)
-	(wire
-		(pts
-			(xy 111.76 59.69) (xy 111.76 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b00bb417-e6fe-403e-a3f4-015f929c3eb0")
 	)
 	(wire
 		(pts
@@ -1877,16 +1715,6 @@
 			(type default)
 		)
 		(uuid "e2d0bc35-e39a-4543-810b-29fdcc85234b")
-	)
-	(wire
-		(pts
-			(xy 139.7 59.69) (xy 139.7 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e3b5a155-9c69-4189-a80d-a0c8eb1615fc")
 	)
 	(wire
 		(pts
@@ -4756,6 +4584,52 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4"
 					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 53.34 21.59)
+		(size 19.05 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "56ecd552-aab2-47c9-bc2e-90bf702597c0")
+		(property "Sheetname" "bus_leds"
+			(at 53.34 20.8784 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "bus_leds.kicad_sch"
+			(at 53.34 51.3846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4"
+					(page "27")
 				)
 			)
 		)

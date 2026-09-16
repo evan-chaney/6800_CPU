@@ -2911,28 +2911,6 @@
 			)
 		)
 	)
-	(hierarchical_label "REG_A_LE"
-		(shape input)
-		(at 114.3 67.31 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "188153e6-9c17-43b5-8848-7039a59014e1")
-	)
-	(hierarchical_label "REG_B_LE"
-		(shape input)
-		(at 182.88 60.96 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "9d2ce03f-61af-49d9-92a9-fdbe4be3cd10")
-	)
 	(symbol
 		(lib_id "power:GND")
 		(at 110.49 49.53 0)
@@ -3649,10 +3627,6 @@
 		)
 		(instances
 			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
-					(reference "U15")
-					(unit 4)
-				)
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee"
 					(reference "U15")
 					(unit 4)
@@ -3906,7 +3880,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 138.1252 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -4262,7 +4236,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D10.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 65.7352 63.5 0)
 			(hide yes)
 			(show_name no)
