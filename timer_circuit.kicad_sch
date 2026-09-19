@@ -5286,7 +5286,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 194.31 140.97 0)
 			(hide yes)
 			(show_name no)
@@ -6232,7 +6232,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
 			(at 119.126 54.864 90)
 			(hide yes)
 			(show_name no)
@@ -7204,7 +7204,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
 			(at 218.694 56.134 90)
 			(hide yes)
 			(show_name no)
@@ -7443,7 +7443,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 175.26 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -7794,7 +7794,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
 			(at 184.404 89.154 90)
 			(hide yes)
 			(show_name no)
@@ -8513,7 +8513,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
 			(at 50.546 41.656 90)
 			(hide yes)
 			(show_name no)
@@ -8595,7 +8595,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 212.09 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -9618,46 +9618,46 @@
 			)
 		)
 		(pin "11"
-			(uuid "98b5bff3-0c5e-4093-b597-edc4c17c2897")
+			(uuid "98b5bff3-0c5e-4093-b597-edc4c17c2898")
 		)
 		(pin "10"
-			(uuid "3e42d8dc-bc56-491a-b2d0-4559c96bc6a1")
+			(uuid "3e42d8dc-bc56-491a-b2d0-4559c96bc6a2")
 		)
 		(pin "12"
-			(uuid "da35697e-c10a-4c83-bdd3-5e16f3231b78")
+			(uuid "da35697e-c10a-4c83-bdd3-5e16f3231b79")
 		)
 		(pin "6"
-			(uuid "6879116a-1335-4925-aef0-c25dd7c980af")
+			(uuid "6879116a-1335-4925-aef0-c25dd7c980b0")
 		)
 		(pin "3"
-			(uuid "1d049e9f-9b62-4d3c-b3d3-c4e13100edd3")
+			(uuid "1d049e9f-9b62-4d3c-b3d3-c4e13100edd4")
 		)
 		(pin "1"
-			(uuid "17e467e0-ba47-49b8-b36e-36d47df6d9a6")
+			(uuid "17e467e0-ba47-49b8-b36e-36d47df6d9a7")
 		)
 		(pin "14"
-			(uuid "1312f1fa-2b15-4f80-b265-f428dcf76295")
+			(uuid "1312f1fa-2b15-4f80-b265-f428dcf76296")
 		)
 		(pin "2"
-			(uuid "50fd9a3e-96fc-4835-a77c-cd126ea66993")
+			(uuid "50fd9a3e-96fc-4835-a77c-cd126ea66994")
 		)
 		(pin "9"
-			(uuid "acd51a93-181b-4fea-8a9b-1ae7cc231818")
+			(uuid "acd51a93-181b-4fea-8a9b-1ae7cc231819")
 		)
 		(pin "8"
-			(uuid "971cb4d2-b9bc-45fa-8117-2659f3a84c4b")
+			(uuid "971cb4d2-b9bc-45fa-8117-2659f3a84c4c")
 		)
 		(pin "4"
-			(uuid "79ff4dca-6007-4ffb-934b-d7434f10a84f")
+			(uuid "79ff4dca-6007-4ffb-934b-d7434f10a850")
 		)
 		(pin "13"
-			(uuid "9ab167fd-a8c1-47f1-8c14-88f513be2ba2")
+			(uuid "9ab167fd-a8c1-47f1-8c14-88f513be2ba3")
 		)
 		(pin "7"
-			(uuid "50802f41-d061-489f-b012-4491d75be59d")
+			(uuid "50802f41-d061-489f-b012-4491d75be59e")
 		)
 		(pin "5"
-			(uuid "78bb0e91-299f-457b-b250-651e06cd0395")
+			(uuid "78bb0e91-299f-457b-b250-651e06cd0396")
 		)
 		(instances
 			(project "6800_CPU"
@@ -9798,7 +9798,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
 			(at 159.004 99.314 90)
 			(hide yes)
 			(show_name no)
@@ -9957,7 +9957,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
 			(at 219.964 67.564 90)
 			(hide yes)
 			(show_name no)

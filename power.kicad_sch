@@ -1720,10 +1720,26 @@
 		(uuid "a78e368d-9445-4ad9-ae73-2bf923ad1d2d")
 	)
 	(junction
+		(at 152.4 62.23)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e20616e2-8786-4239-a5e1-076685611754")
+	)
+	(junction
 		(at 152.4 54.61)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "fd4afdcd-ba9c-44df-9dff-fd97a1096eb9")
+	)
+	(wire
+		(pts
+			(xy 152.4 62.23) (xy 163.83 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "233aa6f4-8b98-43e5-8eef-f868d7f29c61")
 	)
 	(wire
 		(pts
@@ -1784,6 +1800,16 @@
 			(type default)
 		)
 		(uuid "8acf14d2-9e11-4211-aba4-c820b42508ec")
+	)
+	(wire
+		(pts
+			(xy 152.4 54.61) (xy 163.83 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ab98df4b-9581-4e7e-8fed-c7b4fb319df5")
 	)
 	(wire
 		(pts
@@ -1857,7 +1883,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
 			(at 100.584 100.584 90)
 			(hide yes)
 			(show_name no)
@@ -2006,7 +2032,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100-470µF"
+		(property "Value" "1µF"
 			(at 140.97 96.0881 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3490,7 +3516,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100-470µF"
+		(property "Value" "1µF"
 			(at 186.69 96.0881 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3572,7 +3598,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100-470µF"
+		(property "Value" "1µF"
 			(at 165.1 96.0881 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3654,7 +3680,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100-470µF"
+		(property "Value" "1µF"
 			(at 175.26 96.0881 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3950,6 +3976,88 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:C")
+		(at 163.83 58.42 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "c79121cd-7b73-4198-a010-abf91bd724d5")
+		(property "Reference" "C38"
+			(at 167.64 57.1499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "220-470uF"
+			(at 167.64 59.6899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+			(at 164.7952 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 163.83 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 163.83 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fb5c586a-329e-4483-91c1-5d04bc3dafcb")
+		)
+		(pin "2"
+			(uuid "602c1cb2-181c-4d0e-8507-f6eca5485524")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/16bb52c6-4b2e-4ba0-b375-c7cac46f4bf3"
+					(reference "C38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:LED")
 		(at 85.09 101.6 180)
 		(unit 1)
@@ -4141,7 +4249,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100-470µF"
+		(property "Value" "1µF"
 			(at 152.4 96.0881 0)
 			(show_name no)
 			(do_not_autoplace no)

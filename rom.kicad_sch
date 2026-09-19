@@ -4116,16 +4116,6 @@
 	)
 	(wire
 		(pts
-			(xy 189.23 115.57) (xy 191.77 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1975bd5c-8cbd-488e-b196-05f0a8f902de")
-	)
-	(wire
-		(pts
 			(xy 147.32 130.81) (xy 166.37 130.81)
 		)
 		(stroke
@@ -4236,16 +4226,6 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 115.57) (xy 181.61 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7992f03d-e2e3-413b-a5c2-93de233de848")
-	)
-	(wire
-		(pts
 			(xy 196.85 46.99) (xy 196.85 41.91)
 		)
 		(stroke
@@ -4313,16 +4293,6 @@
 			(type default)
 		)
 		(uuid "e6633631-a3e3-48a9-b426-a69abcaa5b89")
-	)
-	(wire
-		(pts
-			(xy 180.34 93.98) (xy 180.34 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eb57c4dc-9744-448d-9d65-f447fa3ffc08")
 	)
 	(wire
 		(pts
@@ -5449,85 +5419,6 @@
 		)
 	)
 	(symbol
-		(lib_id "symbols_global:+5V")
-		(at 191.77 115.57 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "055962c4-86e7-49ca-88e0-f90f4486a210")
-		(property "Reference" "#PWR0409"
-			(at 187.96 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 195.58 115.5699 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 191.77 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 191.77 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 191.77 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4a26b313-61e6-4f6f-9e4a-9da849170bb5")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/2d064911-a3ed-4169-94a2-8f211a34f2e7"
-					(reference "#PWR0409")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "74xx:74LS139")
 		(at 128.27 158.75 0)
 		(unit 3)
@@ -6388,7 +6279,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
 			(at 154.686 78.994 90)
 			(hide yes)
 			(show_name no)
@@ -6831,86 +6722,6 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/2d064911-a3ed-4169-94a2-8f211a34f2e7"
 					(reference "U95")
 					(unit 2)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R_US")
-		(at 185.42 115.57 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "7b6c0210-c31d-4300-9ff3-d89b1462da23")
-		(property "Reference" "R56"
-			(at 185.42 109.22 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10k"
-			(at 185.42 111.76 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P5.08mm_Vertical"
-			(at 185.166 116.586 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 185.42 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor, US symbol"
-			(at 185.42 115.57 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "f59a3098-e495-476e-9ecd-7f713fb654dc")
-		)
-		(pin "1"
-			(uuid "e8dfb199-9cca-491c-8277-84d9d824dfd8")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/2d064911-a3ed-4169-94a2-8f211a34f2e7"
-					(reference "R56")
-					(unit 1)
 				)
 			)
 		)
@@ -7441,7 +7252,7 @@
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board yes)
+		(on_board no)
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)

@@ -2114,10 +2114,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c68f98a-0dba-48b6-89a1-fd9d356400fd")
+			(uuid "9c68f98a-0dba-48b6-89a1-fd9d356400fe")
 		)
 		(pin "2"
-			(uuid "7741a124-4627-44eb-8969-61a04693bae4")
+			(uuid "7741a124-4627-44eb-8969-61a04693bae5")
 		)
 		(instances
 			(project "6800_CPU"
@@ -2205,10 +2205,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c68f98a-0dba-48b6-89a1-fd9d356400fd")
+			(uuid "9c68f98a-0dba-48b6-89a1-fd9d356400ff")
 		)
 		(pin "2"
-			(uuid "7741a124-4627-44eb-8969-61a04693bae4")
+			(uuid "7741a124-4627-44eb-8969-61a04693bae6")
 		)
 		(instances
 			(project "6800_CPU"
@@ -2296,10 +2296,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c68f98a-0dba-48b6-89a1-fd9d356400fd")
+			(uuid "9c68f98a-0dba-48b6-89a1-fd9d35640100")
 		)
 		(pin "2"
-			(uuid "7741a124-4627-44eb-8969-61a04693bae4")
+			(uuid "7741a124-4627-44eb-8969-61a04693bae7")
 		)
 		(instances
 			(project "6800_CPU"
@@ -2387,10 +2387,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c68f98a-0dba-48b6-89a1-fd9d356400fd")
+			(uuid "9c68f98a-0dba-48b6-89a1-fd9d35640101")
 		)
 		(pin "2"
-			(uuid "7741a124-4627-44eb-8969-61a04693bae4")
+			(uuid "7741a124-4627-44eb-8969-61a04693bae8")
 		)
 		(instances
 			(project "6800_CPU"
@@ -2478,10 +2478,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c68f98a-0dba-48b6-89a1-fd9d356400fd")
+			(uuid "9c68f98a-0dba-48b6-89a1-fd9d35640102")
 		)
 		(pin "2"
-			(uuid "7741a124-4627-44eb-8969-61a04693bae4")
+			(uuid "7741a124-4627-44eb-8969-61a04693bae9")
 		)
 		(instances
 			(project "6800_CPU"
@@ -2569,10 +2569,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c68f98a-0dba-48b6-89a1-fd9d356400fd")
+			(uuid "9c68f98a-0dba-48b6-89a1-fd9d35640103")
 		)
 		(pin "2"
-			(uuid "7741a124-4627-44eb-8969-61a04693bae4")
+			(uuid "7741a124-4627-44eb-8969-61a04693baea")
 		)
 		(instances
 			(project "6800_CPU"
@@ -2761,10 +2761,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c68f98a-0dba-48b6-89a1-fd9d356400fd")
+			(uuid "9c68f98a-0dba-48b6-89a1-fd9d35640104")
 		)
 		(pin "2"
-			(uuid "7741a124-4627-44eb-8969-61a04693bae4")
+			(uuid "7741a124-4627-44eb-8969-61a04693baeb")
 		)
 		(instances
 			(project "6800_CPU"
