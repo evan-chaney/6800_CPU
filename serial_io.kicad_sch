@@ -8484,7 +8484,7 @@
 			)
 		)
 	)
-	(global_label "IRQ~"
+	(global_label "IRQ"
 		(shape input)
 		(at 83.82 147.32 0)
 		(fields_autoplaced yes)
@@ -8496,7 +8496,7 @@
 		)
 		(uuid "7bda1c5d-d7e2-4ae8-a77c-b9eb7bc40a48")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 90.9176 147.32 0)
+			(at 90.0105 147.32 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8977,30 +8977,6 @@
 		(uuid "ccd5cf91-aa4a-46c4-b4a1-31a9a56e67a7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 174.6771 152.4 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
-	(global_label "IRQ~"
-		(shape input)
-		(at 71.12 78.74 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "d5619314-4853-4fd1-ac04-2da48235da17")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 78.2176 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
