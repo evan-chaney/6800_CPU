@@ -748,6 +748,171 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:Polyfuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "F"
+				(at -2.54 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Polyfuse"
+				(at 2.54 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 1.27 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "resettable fuse PTC PPTC polyfuse polyswitch"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*polyfuse* *PTC*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Polyfuse_0_1"
+				(polyline
+					(pts
+						(xy -1.524 2.54) (xy -1.524 1.524) (xy 1.524 -1.524) (xy 1.524 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -0.762 2.54)
+					(end 0.762 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Polyfuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:R_US"
 			(pin_numbers
 				(hide yes)
@@ -1703,6 +1868,16 @@
 		)
 		(uuid "f83bef6e-f68b-48da-bc92-3fb1b6a612eb")
 	)
+	(text "TODO choose part and footprint"
+		(exclude_from_sim no)
+		(at 161.544 33.274 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "23fed44b-d0b8-4360-b78f-a595221f445f")
+	)
 	(text "Bulk Capacitors"
 		(exclude_from_sim no)
 		(at 142.494 84.074 0)
@@ -1714,26 +1889,32 @@
 		(uuid "c08a2196-2f87-4564-93a5-aaade97f222d")
 	)
 	(junction
+		(at 172.72 54.61)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3719d0c8-fa9b-4382-a6c4-07ebe8274ad5")
+	)
+	(junction
 		(at 113.03 73.66)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a78e368d-9445-4ad9-ae73-2bf923ad1d2d")
 	)
 	(junction
-		(at 152.4 62.23)
+		(at 161.29 62.23)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "e20616e2-8786-4239-a5e1-076685611754")
 	)
 	(junction
-		(at 152.4 54.61)
+		(at 161.29 54.61)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "fd4afdcd-ba9c-44df-9dff-fd97a1096eb9")
 	)
 	(wire
 		(pts
-			(xy 152.4 62.23) (xy 163.83 62.23)
+			(xy 161.29 62.23) (xy 172.72 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1783,7 +1964,17 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 54.61) (xy 144.78 54.61)
+			(xy 163.83 44.45) (xy 172.72 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6098e3a0-c939-4c95-9028-3c7cf9d06a5f")
+	)
+	(wire
+		(pts
+			(xy 144.78 54.61) (xy 161.29 54.61)
 		)
 		(stroke
 			(width 0)
@@ -1803,7 +1994,17 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 54.61) (xy 163.83 54.61)
+			(xy 153.67 44.45) (xy 156.21 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9a69e963-03b5-4981-9a6d-9ce338e733dc")
+	)
+	(wire
+		(pts
+			(xy 161.29 54.61) (xy 172.72 54.61)
 		)
 		(stroke
 			(width 0)
@@ -1820,6 +2021,16 @@
 			(type default)
 		)
 		(uuid "e54692ad-e8ee-43aa-b659-b4bbe393981d")
+	)
+	(wire
+		(pts
+			(xy 172.72 44.45) (xy 172.72 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e6fbd9c5-1c48-43af-a033-4c91d44e6d31")
 	)
 	(wire
 		(pts
@@ -2487,6 +2698,87 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:Polyfuse")
+		(at 160.02 44.45 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "26571692-6a20-4392-8915-b0065f1e06a6")
+		(property "Reference" "F1"
+			(at 160.02 38.1 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Polyfuse"
+			(at 160.02 40.64 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Fuse:Fuse_Bourns_MF-RG300"
+			(at 165.1 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 160.02 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "afbc734e-f6ce-4cf2-a005-a2d54da8cd9a")
+		)
+		(pin "1"
+			(uuid "23b26391-1040-4714-b57a-409426bc99f7")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/16bb52c6-4b2e-4ba0-b375-c7cac46f4bf3"
+					(reference "F1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "symbols_global:+5V")
 		(at 71.12 101.6 0)
 		(unit 1)
@@ -2646,7 +2938,7 @@
 	)
 	(symbol
 		(lib_id "symbols_global:+5V")
-		(at 152.4 54.61 0)
+		(at 153.67 44.45 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2657,7 +2949,7 @@
 		(fields_autoplaced yes)
 		(uuid "4836cb5b-ee6b-4763-afa1-8499aa0cfa90")
 		(property "Reference" "#PWR026"
-			(at 152.4 58.42 0)
+			(at 157.48 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2668,7 +2960,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 152.4 49.53 0)
+			(at 152.4 41.91 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2678,7 +2970,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 152.4 54.61 0)
+			(at 153.67 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2689,7 +2981,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 152.4 54.61 0)
+			(at 153.67 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2700,7 +2992,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 152.4 54.61 0)
+			(at 153.67 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3036,7 +3328,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 152.4 62.23 0)
+		(at 161.29 62.23 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3047,7 +3339,7 @@
 		(fields_autoplaced yes)
 		(uuid "72d66413-cb8b-4ccd-8780-2c30fbeeea36")
 		(property "Reference" "#PWR084"
-			(at 152.4 68.58 0)
+			(at 161.29 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3058,7 +3350,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 152.4 67.31 0)
+			(at 161.29 67.31 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3068,7 +3360,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 152.4 62.23 0)
+			(at 161.29 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3079,7 +3371,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 152.4 62.23 0)
+			(at 161.29 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3090,7 +3382,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 152.4 62.23 0)
+			(at 161.29 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3977,7 +4269,7 @@
 	)
 	(symbol
 		(lib_id "symbols_global:C")
-		(at 163.83 58.42 0)
+		(at 172.72 58.42 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3988,7 +4280,7 @@
 		(fields_autoplaced yes)
 		(uuid "c79121cd-7b73-4198-a010-abf91bd724d5")
 		(property "Reference" "C38"
-			(at 167.64 57.1499 0)
+			(at 176.53 57.1499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3999,7 +4291,7 @@
 			)
 		)
 		(property "Value" "220-470uF"
-			(at 167.64 59.6899 0)
+			(at 176.53 59.6899 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4010,7 +4302,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 164.7952 62.23 0)
+			(at 173.6852 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4021,7 +4313,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 163.83 58.42 0)
+			(at 172.72 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4032,7 +4324,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 163.83 58.42 0)
+			(at 172.72 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4310,7 +4602,7 @@
 	)
 	(symbol
 		(lib_id "symbols_global:C")
-		(at 152.4 58.42 0)
+		(at 161.29 58.42 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4321,7 +4613,7 @@
 		(fields_autoplaced yes)
 		(uuid "f032302b-c0c1-4b6f-96e0-41775c7b1ee0")
 		(property "Reference" "C10"
-			(at 156.21 57.1499 0)
+			(at 165.1 57.1499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4332,7 +4624,7 @@
 			)
 		)
 		(property "Value" "22uF"
-			(at 156.21 59.6899 0)
+			(at 165.1 59.6899 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4343,7 +4635,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 153.3652 62.23 0)
+			(at 162.2552 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4354,7 +4646,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 152.4 58.42 0)
+			(at 161.29 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4365,7 +4657,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 152.4 58.42 0)
+			(at 161.29 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
