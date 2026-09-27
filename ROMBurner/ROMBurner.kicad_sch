@@ -3630,12 +3630,20 @@
 		(uuid "d25bcaef-cfc8-4b02-aa6c-1e4bc2994d87")
 	)
 	(no_connect
+		(at 60.96 86.36)
+		(uuid "d6e4096b-5ee5-4976-8135-779907270f73")
+	)
+	(no_connect
 		(at 35.56 86.36)
 		(uuid "dcc91b2e-1af2-47ba-a057-56e725655f25")
 	)
 	(no_connect
 		(at 35.56 78.74)
 		(uuid "dccafc8a-6a37-42f2-989f-f190bc08c8f3")
+	)
+	(no_connect
+		(at 60.96 81.28)
+		(uuid "de7bada2-21a9-43bf-a068-10f62a5829df")
 	)
 	(no_connect
 		(at 60.96 76.2)
@@ -5812,84 +5820,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 54.61 24.13 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "a15a8ea8-d654-4351-a6a0-e775e9863b28")
-		(property "Reference" "#FLG01"
-			(at 54.61 26.035 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 54.61 29.21 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 54.61 24.13 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 54.61 24.13 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 54.61 24.13 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4240205a-90ea-478b-a44c-4b1f2544b3f3")
-		)
-		(instances
-			(project "ROMBurner"
-				(path "/5a784608-83b7-4938-add0-4c49b68c79fa"
-					(reference "#FLG01")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "symbols_global:C")
 		(at 111.76 107.95 90)
 		(unit 1)
@@ -6999,84 +6929,6 @@
 			(project "ROMBurner"
 				(path "/5a784608-83b7-4938-add0-4c49b68c79fa"
 					(reference "D2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 54.61 24.13 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "ea8a6056-49ea-4002-90f7-863c4f42ef25")
-		(property "Reference" "#PWR01"
-			(at 54.61 27.94 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 54.61 19.05 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 54.61 24.13 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 54.61 24.13 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 54.61 24.13 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d87df41f-98d8-45cb-88ed-65942ba17b56")
-		)
-		(instances
-			(project "ROMBurner"
-				(path "/5a784608-83b7-4938-add0-4c49b68c79fa"
-					(reference "#PWR01")
 					(unit 1)
 				)
 			)
