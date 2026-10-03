@@ -25,8 +25,8 @@
       "otherItems": true,
       "pads": false,
       "text": true,
-      "tracks": false,
-      "vias": false,
+      "tracks": true,
+      "vias": true,
       "zones": true
     },
     "visible_items": [
