@@ -1885,6 +1885,10 @@
 		(color 0 0 0 0)
 		(uuid "c7547568-7ba5-462f-b0f6-e8023791613c")
 	)
+	(no_connect
+		(at 81.28 154.94)
+		(uuid "0e69f07f-fdf9-46f9-b232-5acbb88b3469")
+	)
 	(wire
 		(pts
 			(xy 128.27 49.53) (xy 128.27 55.88)
@@ -3020,6 +3024,85 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee"
 					(reference "#PWR016")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 83.82 170.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "1d0ef926-db09-494e-8b69-ae91cd3e16e4")
+		(property "Reference" "#PWR0597"
+			(at 83.82 176.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 86.36 171.4499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 83.82 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 83.82 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 83.82 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0544ca4c-b2bb-4cb6-941b-c69e3733d9d3")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee"
+					(reference "#PWR0597")
 					(unit 1)
 				)
 			)
@@ -4315,6 +4398,85 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee"
 					(reference "C46")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 78.74 170.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e1399061-c438-43e5-b6e8-864e68261261")
+		(property "Reference" "#PWR0598"
+			(at 78.74 176.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 81.28 171.4499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 78.74 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 78.74 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 78.74 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "426e1c08-844e-43c1-9cc2-5b517232e0bc")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/d4a584ad-04aa-4455-949b-7f3fd43443ee"
+					(reference "#PWR0598")
 					(unit 1)
 				)
 			)

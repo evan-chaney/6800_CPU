@@ -6697,6 +6697,22 @@
 		(color 0 0 0 0)
 		(uuid "f5b77538-e871-486c-990d-bfe58068f6b1")
 	)
+	(no_connect
+		(at 203.2 147.32)
+		(uuid "2d529839-bf08-4dab-bd7f-53fb9f5667bb")
+	)
+	(no_connect
+		(at 160.02 144.78)
+		(uuid "7b264df4-9e97-4819-ae07-08030505b70a")
+	)
+	(no_connect
+		(at 219.71 161.29)
+		(uuid "9d5f6f8b-e041-4567-8a18-a8c8996543cc")
+	)
+	(no_connect
+		(at 160.02 160.02)
+		(uuid "c94ab3cc-4042-48b7-abcc-6aa1ba42ad1a")
+	)
 	(wire
 		(pts
 			(xy 247.65 43.18) (xy 247.65 58.42)
@@ -7813,7 +7829,7 @@
 			)
 		)
 	)
-	(global_label "SWI_DECODE_BAR"
+	(global_label "SWI_DECODE"
 		(shape input)
 		(at 162.56 102.87 180)
 		(fields_autoplaced yes)
@@ -7825,7 +7841,7 @@
 		)
 		(uuid "5736fe65-a16e-4754-98c7-04888a4684e4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 143.3068 102.87 0)
+			(at 147.903 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9576,7 +9592,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 74.93 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -9734,6 +9750,85 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
 					(reference "#PWR0329")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 144.78 142.24 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "1960e356-9798-489a-898d-e1f3c7477d74")
+		(property "Reference" "#PWR0605"
+			(at 138.43 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 140.97 142.2399 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 144.78 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 144.78 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9be8e4af-a45b-454f-9491-09bb4d7c211b")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0605")
 					(unit 1)
 				)
 			)
@@ -10409,6 +10504,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 187.96 147.32 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "301167c0-b186-48ef-b14b-4dcc7d2468d4")
+		(property "Reference" "#PWR0611"
+			(at 181.61 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 184.15 147.3199 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 187.96 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 187.96 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 187.96 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6a41aaa4-3be4-4b16-8f1f-fe901d23da9b")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0611")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS14")
 		(at 102.87 149.86 0)
 		(unit 7)
@@ -10803,6 +10977,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 144.78 147.32 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3f645241-ced3-471d-8f00-d9468b77a3ec")
+		(property "Reference" "#PWR0606"
+			(at 138.43 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 140.97 147.3199 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 144.78 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 144.78 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0c5923aa-fe26-4222-8da7-f504eca99d59")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0606")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R_US")
 		(at 87.63 66.04 90)
 		(unit 1)
@@ -11157,122 +11410,6 @@
 		)
 	)
 	(symbol
-		(lib_id "74xx:74LS14")
-		(at 171.45 158.75 0)
-		(unit 4)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "4cf72468-0c6a-416c-a3f4-58da2ad5b94b")
-		(property "Reference" "U70"
-			(at 171.45 149.86 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74HCT14"
-			(at 171.45 152.4 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 171.45 158.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS14"
-			(at 171.45 158.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Hex inverter schmitt trigger"
-			(at 171.45 158.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "14"
-			(uuid "51701ebb-2b3f-4e00-8416-d8ff8d38d102")
-		)
-		(pin "3"
-			(uuid "7e2915b4-bea5-4f5a-ae12-aa96a7b376a0")
-		)
-		(pin "1"
-			(uuid "23418db0-654e-4026-af40-dffda350f811")
-		)
-		(pin "4"
-			(uuid "15937264-974b-42c8-a7fa-75df99b924b6")
-		)
-		(pin "2"
-			(uuid "43b68141-411d-43ac-90ed-3b5a051ac7a0")
-		)
-		(pin "5"
-			(uuid "553ed8fa-50af-4837-b4ed-add0e382644f")
-		)
-		(pin "9"
-			(uuid "0c9597e0-2fe2-486c-b0d5-c2f1709f8dfc")
-		)
-		(pin "10"
-			(uuid "799757ba-70b6-4db4-b2b0-3003fdea970c")
-		)
-		(pin "13"
-			(uuid "1fa950af-e25d-4756-92ec-690608d68d3f")
-		)
-		(pin "8"
-			(uuid "4f398a8b-6004-4caf-9640-f427516ec890")
-		)
-		(pin "6"
-			(uuid "ebaea695-ad71-4f65-a067-999dca8df10c")
-		)
-		(pin "11"
-			(uuid "05036c8b-4691-4d21-ba49-1743c5dc2d7a")
-		)
-		(pin "12"
-			(uuid "9d17cb98-0e89-4bb9-83e3-36e377257df2")
-		)
-		(pin "7"
-			(uuid "d837907b-33c3-416b-83e3-c4bac226fecf")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
-					(reference "U70")
-					(unit 4)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "74xx:74LS04")
 		(at 132.08 118.11 0)
 		(mirror x)
@@ -11469,6 +11606,85 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 204.47 161.29 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "509406e5-137b-433a-85c8-d3669c85d7b8")
+		(property "Reference" "#PWR0610"
+			(at 198.12 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 200.66 161.2899 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 204.47 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 204.47 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 204.47 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "51e55ce5-8ca2-41ca-ab01-3a5982ccfffb")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0610")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 67.31 153.67 180)
 		(unit 1)
 		(body_style 1)
@@ -11542,122 +11758,6 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
 					(reference "#PWR0433")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xx:74LS32")
-		(at 154.94 146.05 0)
-		(unit 4)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "581c9380-641c-4891-9cb3-8ea4e380f0c8")
-		(property "Reference" "U78"
-			(at 154.94 137.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74HCT32"
-			(at 154.94 139.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 154.94 146.05 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
-			(at 154.94 146.05 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Quad 2-input OR"
-			(at 154.94 146.05 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "8ee8c059-7f70-4697-9b69-4c13ccf2b490")
-		)
-		(pin "1"
-			(uuid "dc959825-d24e-47f4-893c-084a4ddae460")
-		)
-		(pin "5"
-			(uuid "09ff5cd9-3680-4ce9-9842-c8603cf80612")
-		)
-		(pin "3"
-			(uuid "89b4eaad-7ead-4221-9d25-8526fabb2555")
-		)
-		(pin "4"
-			(uuid "4be8d231-fcd8-4714-8cfc-5eafbe3c6c9d")
-		)
-		(pin "6"
-			(uuid "05517ed6-7584-4f90-b8fd-b32e8d5b3e45")
-		)
-		(pin "8"
-			(uuid "da4f87bd-3c3c-497a-baaf-649d4dbcb141")
-		)
-		(pin "9"
-			(uuid "a907ce6f-c1f2-470e-bceb-1caa098f55d8")
-		)
-		(pin "10"
-			(uuid "32fe0d54-5c1a-4063-8817-0193c9315380")
-		)
-		(pin "11"
-			(uuid "836fd674-a04b-4ae1-a47f-33d29b5eed95")
-		)
-		(pin "12"
-			(uuid "6f69857f-4ef3-4b66-b3b5-2bed5974ee8b")
-		)
-		(pin "13"
-			(uuid "25722901-f3c9-4767-908c-c38d36f4dbff")
-		)
-		(pin "14"
-			(uuid "0c77db16-dc7b-4f54-866c-226575ee2c29")
-		)
-		(pin "7"
-			(uuid "6a78dd78-bdc3-404e-9754-a15368c68062")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
-					(reference "U78")
-					(unit 4)
 				)
 			)
 		)
@@ -12647,6 +12747,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 144.78 162.56 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "70655443-172d-4170-8d92-e1f624d090ce")
+		(property "Reference" "#PWR0608"
+			(at 138.43 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 140.97 162.5599 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 144.78 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 144.78 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0d855d53-80e0-4e18-9694-db88c8309007")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0608")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "symbols_global:+5V")
 		(at 255.27 35.56 0)
 		(unit 1)
@@ -12998,7 +13177,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS14")
-		(at 194.31 160.02 0)
+		(at 212.09 161.29 0)
 		(unit 6)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13009,7 +13188,7 @@
 		(fields_autoplaced yes)
 		(uuid "855d2bc2-1dcb-4d5e-8558-58e10c82907c")
 		(property "Reference" "U70"
-			(at 194.31 151.13 0)
+			(at 212.09 152.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13019,7 +13198,7 @@
 			)
 		)
 		(property "Value" "74HCT14"
-			(at 194.31 153.67 0)
+			(at 212.09 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13029,7 +13208,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 194.31 160.02 0)
+			(at 212.09 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13040,7 +13219,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS14"
-			(at 194.31 160.02 0)
+			(at 212.09 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13051,7 +13230,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 194.31 160.02 0)
+			(at 212.09 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15547,6 +15726,85 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 144.78 157.48 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "cb4e819d-25fb-4726-91ee-4e2214da5dc1")
+		(property "Reference" "#PWR0607"
+			(at 138.43 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 140.97 157.4799 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 144.78 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 144.78 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "602f1f51-5e1c-4a97-ac77-a7f6af5efd68")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/1bd0b20c-1e9a-48a0-85f7-fe13c1ec2ce9"
+					(reference "#PWR0607")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 128.27 176.53 0)
 		(unit 1)
 		(body_style 1)
@@ -16135,7 +16393,7 @@
 		(dnp no)
 		(uuid "e2341919-74d7-4551-9c9c-04b12d1f7e36")
 		(property "Reference" "C23"
-			(at 92.456 106.426 90)
+			(at 92.71 110.49 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16145,7 +16403,7 @@
 			)
 		)
 		(property "Value" "10nF X7R"
-			(at 92.7036 106.68 90)
+			(at 93.726 112.776 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16362,7 +16620,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS02")
-		(at 156.21 186.69 0)
+		(at 152.4 160.02 0)
 		(unit 3)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -16373,7 +16631,7 @@
 		(fields_autoplaced yes)
 		(uuid "e5286790-0df7-4bbd-a86c-5f4410f8d0de")
 		(property "Reference" "U74"
-			(at 156.21 177.8 0)
+			(at 152.4 151.13 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16383,7 +16641,7 @@
 			)
 		)
 		(property "Value" "74HCT02"
-			(at 156.21 180.34 0)
+			(at 152.4 153.67 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16393,7 +16651,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 156.21 186.69 0)
+			(at 152.4 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16404,7 +16662,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74ls02"
-			(at 156.21 186.69 0)
+			(at 152.4 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16415,7 +16673,7 @@
 			)
 		)
 		(property "Description" "quad 2-input NOR gate"
-			(at 156.21 186.69 0)
+			(at 152.4 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17580,7 +17838,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS02")
-		(at 154.94 176.53 0)
+		(at 152.4 144.78 0)
 		(unit 4)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17591,7 +17849,7 @@
 		(fields_autoplaced yes)
 		(uuid "f8ecedeb-321c-4359-80df-96cde1d8eac5")
 		(property "Reference" "U74"
-			(at 154.94 167.64 0)
+			(at 152.4 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17601,7 +17859,7 @@
 			)
 		)
 		(property "Value" "74HCT02"
-			(at 154.94 170.18 0)
+			(at 152.4 138.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17611,7 +17869,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 154.94 176.53 0)
+			(at 152.4 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17622,7 +17880,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74ls02"
-			(at 154.94 176.53 0)
+			(at 152.4 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17633,7 +17891,7 @@
 			)
 		)
 		(property "Description" "quad 2-input NOR gate"
-			(at 154.94 176.53 0)
+			(at 152.4 144.78 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

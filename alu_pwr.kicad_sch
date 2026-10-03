@@ -4988,7 +4988,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74HC86"
+		(property "Value" "74HCT86"
 			(at 102.87 161.2899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5577,7 +5577,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74HC86"
+		(property "Value" "74HCT86"
 			(at 62.23 161.2899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6721,7 +6721,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74HC86"
+		(property "Value" "74HCT86"
 			(at 110.49 109.2199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8142,7 +8142,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74HC86"
+		(property "Value" "74HCT86"
 			(at 59.69 102.8699 0)
 			(show_name no)
 			(do_not_autoplace no)

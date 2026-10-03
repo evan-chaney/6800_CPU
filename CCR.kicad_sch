@@ -3527,6 +3527,30 @@
 			)
 		)
 	)
+	(global_label "CLOCK_N"
+		(shape input)
+		(at 68.58 38.1 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "22d897ab-2d58-4f0c-9b6e-b39b131d8622")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 57.1281 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "CCR_C"
 		(shape input)
 		(at 99.06 124.46 0)
@@ -3791,30 +3815,6 @@
 			)
 		)
 	)
-	(global_label "CLOCK"
-		(shape input)
-		(at 170.18 124.46 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "76c0ddbe-df74-4c9c-a58e-67d70c8eee25")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 161.0262 124.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
 	(global_label "DATA_6"
 		(shape input)
 		(at 256.54 107.95 0)
@@ -3935,30 +3935,6 @@
 			)
 		)
 	)
-	(global_label "CLOCK"
-		(shape input)
-		(at 64.77 137.16 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "878a9963-0eee-4dfe-9db0-8c49aeffec13")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 55.6162 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
 	(global_label "DATA_7"
 		(shape input)
 		(at 256.54 110.49 0)
@@ -4008,7 +3984,7 @@
 			)
 		)
 	)
-	(global_label "CLOCK"
+	(global_label "CLOCK_N"
 		(shape input)
 		(at 68.58 104.14 180)
 		(fields_autoplaced yes)
@@ -4020,55 +3996,7 @@
 		)
 		(uuid "8c8ae1c8-7571-499f-ae47-7be2ad96fe20")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 59.4262 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
-	(global_label "CLOCK"
-		(shape input)
-		(at 68.58 38.1 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "8ca4e499-bcdb-45e3-a12f-2c39d6b85a36")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 59.4262 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
-	(global_label "CLOCK"
-		(shape input)
-		(at 161.29 147.32 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "91c75ffc-7290-4073-a79e-386204ccab40")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 152.1362 147.32 0)
+			(at 57.1281 104.14 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4176,30 +4104,6 @@
 			)
 		)
 	)
-	(global_label "CLOCK"
-		(shape input)
-		(at 69.85 59.69 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "a1c7874e-5368-4201-85ef-56128b809e8c")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 60.6962 59.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
 	(global_label "CTRL_CCR_SEL_1"
 		(shape input)
 		(at 120.65 180.34 180)
@@ -4237,6 +4141,30 @@
 		(uuid "ad53d992-3a36-4b74-8aeb-28cb6a64c9a9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 19.3305 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "CLOCK_N"
+		(shape input)
+		(at 161.29 147.32 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b16cfb6c-d536-4699-9ef9-5b05854a97cc")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 149.8381 147.32 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4333,6 +4261,30 @@
 		(uuid "c308eb2e-da4e-4f9b-a203-e9df4d1e69de")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 222.1072 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "CLOCK_N"
+		(shape input)
+		(at 64.77 137.16 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c3c30ff4-b971-4789-8af6-c8cb8ef1f6cb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 53.3181 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4584,6 +4536,30 @@
 			)
 		)
 	)
+	(global_label "CLOCK_N"
+		(shape input)
+		(at 170.18 124.46 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f8a7faab-cb01-4a31-a06b-cfa25850fcfe")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 158.7281 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "DATA_0"
 		(shape input)
 		(at 256.54 92.71 0)
@@ -4621,6 +4597,30 @@
 		(uuid "fdfc05c0-f6ad-4ab6-93d7-2f80bb76c467")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 209.3468 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "CLOCK_N"
+		(shape input)
+		(at 69.85 59.69 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fe70884f-b96f-4bc3-94e6-de7b1192711e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 58.3981 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9995,7 +9995,6 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "a1448634-abab-4adb-b59e-04d915fdbaf6")
 		(property "Reference" "U31"
 			(at 44.0533 88.9 0)

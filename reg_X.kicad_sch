@@ -3327,6 +3327,16 @@
 	)
 	(wire
 		(pts
+			(xy 59.69 82.55) (xy 90.17 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "08619a47-da4c-4a24-8320-95ce4507cada")
+	)
+	(wire
+		(pts
 			(xy 144.78 26.67) (xy 149.86 26.67)
 		)
 		(stroke
@@ -3377,6 +3387,16 @@
 	)
 	(wire
 		(pts
+			(xy 58.42 102.87) (xy 58.42 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c434ce6-d45d-4ba1-ac5a-e2cbd4599512")
+	)
+	(wire
+		(pts
 			(xy 156.21 138.43) (xy 156.21 165.1)
 		)
 		(stroke
@@ -3394,6 +3414,16 @@
 			(type default)
 		)
 		(uuid "32366423-574e-468c-afdd-84327433001e")
+	)
+	(wire
+		(pts
+			(xy 88.9 87.63) (xy 82.55 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e6aea3f-d4cd-439e-8304-1b361a8113b4")
 	)
 	(wire
 		(pts
@@ -3514,6 +3544,16 @@
 			(type default)
 		)
 		(uuid "7e4cb8fb-e84b-4af2-b256-70af8ea3f45d")
+	)
+	(wire
+		(pts
+			(xy 90.17 82.55) (xy 90.17 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8080e27e-b8f2-44d0-8f5d-88c1dffd40f5")
 	)
 	(wire
 		(pts
@@ -3647,6 +3687,16 @@
 	)
 	(wire
 		(pts
+			(xy 82.55 87.63) (xy 82.55 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e7729dde-36db-4d57-8d7a-a9cbe1ef5bea")
+	)
+	(wire
+		(pts
 			(xy 22.86 135.89) (xy 22.86 125.73)
 		)
 		(stroke
@@ -3654,6 +3704,16 @@
 			(type default)
 		)
 		(uuid "ee89aa33-fbe3-46a1-8e7a-aaf14d5c3301")
+	)
+	(wire
+		(pts
+			(xy 90.17 85.09) (xy 88.9 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ef0cedc2-e3b7-4320-a49d-251c21a5f839")
 	)
 	(wire
 		(pts
@@ -3674,6 +3734,16 @@
 			(type default)
 		)
 		(uuid "f47f1405-ce18-4ef7-bd91-819d3ed71fcf")
+	)
+	(wire
+		(pts
+			(xy 58.42 102.87) (xy 82.55 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f60cf9ca-cdf9-4523-a3ba-8dc4ed8afdef")
 	)
 	(wire
 		(pts
@@ -4215,9 +4285,33 @@
 			)
 		)
 	)
+	(global_label "CLOCK_N"
+		(shape input)
+		(at 44.45 85.09 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2395cdf1-6dbe-4e2e-9c48-710d79122a1b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 32.9981 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "CTRL_X_INC"
 		(shape input)
-		(at 88.9 85.09 180)
+		(at 44.45 80.01 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4227,7 +4321,7 @@
 		)
 		(uuid "24831661-21aa-46f2-9d67-66fc6d11d702")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 75.0291 85.09 0)
+			(at 30.5791 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4260,6 +4354,30 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+	)
+	(global_label "CLOCK_N"
+		(shape input)
+		(at 43.18 104.14 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "34cacbb0-5363-4c79-956b-ebb21c4a9a3f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 31.7281 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 	)
@@ -4889,7 +5007,7 @@
 	)
 	(global_label "CTRL_X_DEC"
 		(shape input)
-		(at 88.9 87.63 180)
+		(at 43.18 99.06 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4899,7 +5017,7 @@
 		)
 		(uuid "b1603217-556e-4952-8462-8de02f5acb79")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 74.5454 87.63 0)
+			(at 28.8254 99.06 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5597,7 +5715,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HCT00")
-		(at 66.04 172.72 90)
+		(at 52.07 82.55 0)
 		(unit 3)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5608,29 +5726,27 @@
 		(fields_autoplaced yes)
 		(uuid "26d77eb4-6c04-47ca-aaed-14808d0a41d9")
 		(property "Reference" "U5"
-			(at 71.12 171.4582 90)
+			(at 52.0617 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Value" "74HCT00"
-			(at 71.12 173.9982 90)
+			(at 52.0617 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 66.04 172.72 0)
+			(at 52.07 82.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5641,7 +5757,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74hct00"
-			(at 66.04 172.72 0)
+			(at 52.07 82.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5652,7 +5768,7 @@
 			)
 		)
 		(property "Description" "quad 2-input NAND gate"
-			(at 66.04 172.72 0)
+			(at 52.07 82.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8711,7 +8827,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74HCT00")
-		(at 86.36 172.72 90)
+		(at 50.8 101.6 0)
 		(unit 4)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8722,29 +8838,27 @@
 		(fields_autoplaced yes)
 		(uuid "e241cf03-0ab8-47cb-b266-85214b97fd60")
 		(property "Reference" "U5"
-			(at 91.44 171.4582 90)
+			(at 50.7917 92.71 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Value" "74HCT00"
-			(at 91.44 173.9982 90)
+			(at 50.7917 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 86.36 172.72 0)
+			(at 50.8 101.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8755,7 +8869,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74hct00"
-			(at 86.36 172.72 0)
+			(at 50.8 101.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8766,7 +8880,7 @@
 			)
 		)
 		(property "Description" "quad 2-input NAND gate"
-			(at 86.36 172.72 0)
+			(at 50.8 101.6 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
