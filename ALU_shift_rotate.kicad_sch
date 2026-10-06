@@ -4705,7 +4705,7 @@
 			)
 		)
 	)
-	(global_label "ALU_C"
+	(global_label "CCR_C"
 		(shape input)
 		(at 153.67 25.4 180)
 		(fields_autoplaced yes)
@@ -4717,7 +4717,7 @@
 		)
 		(uuid "7e2242d4-911e-4834-a67f-3e2e72967007")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 145 25.4 0)
+			(at 144.6372 25.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

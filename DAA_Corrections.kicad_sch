@@ -2866,6 +2866,10 @@
 		(uuid "6e66f3aa-20a2-4a3c-a07b-f4b899b77d96")
 	)
 	(no_connect
+		(at 144.78 26.67)
+		(uuid "6fb34785-1a6d-4eb7-af74-bfc8dfee10be")
+	)
+	(no_connect
 		(at 41.91 167.64)
 		(uuid "bb11baa5-6df9-4bbd-852e-85eddd1dc25f")
 	)
@@ -4991,6 +4995,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 129.54 29.21 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7f5b5897-bd68-45a5-b166-15733adde8dd")
+		(property "Reference" "#PWR0671"
+			(at 123.19 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 125.73 29.2099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 129.54 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 129.54 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b2f2a2d0-c0e8-4145-a472-fcb4b26d924b")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/a62bff56-2196-4f04-b9ee-b1fb6b246241/88fc0aa4-f4c8-4047-a066-bf3e59ecb82d"
+					(reference "#PWR0671")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS08")
 		(at 76.2 171.45 0)
 		(unit 5)
@@ -5104,122 +5187,6 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/a62bff56-2196-4f04-b9ee-b1fb6b246241/88fc0aa4-f4c8-4047-a066-bf3e59ecb82d"
 					(reference "U77")
 					(unit 5)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xx:74LS08")
-		(at 139.7 41.91 0)
-		(unit 2)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "82d07864-a32a-40d7-9c39-d395f78c7739")
-		(property "Reference" "U77"
-			(at 139.6917 33.02 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74HCT08"
-			(at 139.6917 35.56 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 139.7 41.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS08"
-			(at 139.7 41.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Quad And2"
-			(at 139.7 41.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e5dcba7f-188d-4307-b851-ba702dda1585")
-		)
-		(pin "3"
-			(uuid "5a679db6-2ab5-49b2-b35d-7e09a4924408")
-		)
-		(pin "12"
-			(uuid "0570d5b3-b1ae-464d-a221-d09b8eefc6dd")
-		)
-		(pin "4"
-			(uuid "a0207eef-803d-4118-83c2-b8abb0c65385")
-		)
-		(pin "5"
-			(uuid "0b1dcb50-6d71-40dd-8260-c1724eca3a9c")
-		)
-		(pin "14"
-			(uuid "0480f416-9b84-4ce7-8785-b0f29b3789a8")
-		)
-		(pin "8"
-			(uuid "d1ceb72c-cb7e-4225-aee8-5ecbaee74568")
-		)
-		(pin "7"
-			(uuid "fa1c411c-1569-4281-baf4-06a6140da84c")
-		)
-		(pin "13"
-			(uuid "02422308-6344-49ec-ac8b-39d3262fd345")
-		)
-		(pin "11"
-			(uuid "e5dfbdbb-62a3-49a8-b510-f049f28f4508")
-		)
-		(pin "9"
-			(uuid "39335d5e-7d29-4177-8f6c-92b7edc423ad")
-		)
-		(pin "6"
-			(uuid "a91b10f3-a579-4792-a477-1ee483b0a2cd")
-		)
-		(pin "2"
-			(uuid "751f6eda-d427-4978-b1a5-2f20a964a476")
-		)
-		(pin "10"
-			(uuid "73606b2e-414c-40a3-b3e4-0b369f8a0999")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/a62bff56-2196-4f04-b9ee-b1fb6b246241/88fc0aa4-f4c8-4047-a066-bf3e59ecb82d"
-					(reference "U77")
-					(unit 2)
 				)
 			)
 		)
@@ -6235,6 +6202,85 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/a62bff56-2196-4f04-b9ee-b1fb6b246241/88fc0aa4-f4c8-4047-a066-bf3e59ecb82d"
 					(reference "C132")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 129.54 24.13 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "ab3816b9-5314-46ef-a9d6-f21c021c1539")
+		(property "Reference" "#PWR0670"
+			(at 123.19 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 125.73 24.1299 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 129.54 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 129.54 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e7651fb9-f56a-4073-8fd3-bf225fb269ea")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/18c4723a-99f1-444f-a8ef-5f4ba599c63e/a62bff56-2196-4f04-b9ee-b1fb6b246241/88fc0aa4-f4c8-4047-a066-bf3e59ecb82d"
+					(reference "#PWR0670")
 					(unit 1)
 				)
 			)

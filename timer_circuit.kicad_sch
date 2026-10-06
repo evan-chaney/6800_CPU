@@ -404,6 +404,994 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "74xx:74HCT00"
+			(body_styles demorgan)
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "74HCT00"
+				(at 0 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "http://www.ti.com/lit/gpn/sn74hct00"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "quad 2-input NAND gate"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "HCTMOS nand 2-input"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "DIP*W7.62mm* SO14*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "74HCT00_1_1"
+				(arc
+					(start 0 3.81)
+					(mid 3.7934 0)
+					(end 0 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 3.81) (xy -3.81 3.81) (xy -3.81 -3.81) (xy 0 -3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin input line
+					(at -7.62 2.54 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 -2.54 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output inverted
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74HCT00_1_2"
+				(arc
+					(start -3.81 3.81)
+					(mid -2.589 0)
+					(end -3.81 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 3.81) (xy -0.635 3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 -3.81) (xy -0.635 -3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start 3.81 0)
+					(mid 2.1855 -2.584)
+					(end -0.6096 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start -0.6096 3.81)
+					(mid 2.1928 2.5924)
+					(end 3.81 0)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 3.81) (xy -3.81 3.81) (xy -3.81 3.81) (xy -3.556 3.4036) (xy -3.0226 2.2606) (xy -2.6924 1.0414)
+						(xy -2.6162 -0.254) (xy -2.7686 -1.4986) (xy -3.175 -2.7178) (xy -3.81 -3.81) (xy -3.81 -3.81)
+						(xy -0.635 -3.81)
+					)
+					(stroke
+						(width -25.4)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin input inverted
+					(at -7.62 2.54 0)
+					(length 4.318)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -7.62 -2.54 0)
+					(length 4.318)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74HCT00_2_1"
+				(arc
+					(start 0 3.81)
+					(mid 3.7934 0)
+					(end 0 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 3.81) (xy -3.81 3.81) (xy -3.81 -3.81) (xy 0 -3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin input line
+					(at -7.62 2.54 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 -2.54 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output inverted
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74HCT00_2_2"
+				(arc
+					(start -3.81 3.81)
+					(mid -2.589 0)
+					(end -3.81 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 3.81) (xy -0.635 3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 -3.81) (xy -0.635 -3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start 3.81 0)
+					(mid 2.1855 -2.584)
+					(end -0.6096 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start -0.6096 3.81)
+					(mid 2.1928 2.5924)
+					(end 3.81 0)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 3.81) (xy -3.81 3.81) (xy -3.81 3.81) (xy -3.556 3.4036) (xy -3.0226 2.2606) (xy -2.6924 1.0414)
+						(xy -2.6162 -0.254) (xy -2.7686 -1.4986) (xy -3.175 -2.7178) (xy -3.81 -3.81) (xy -3.81 -3.81)
+						(xy -0.635 -3.81)
+					)
+					(stroke
+						(width -25.4)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin input inverted
+					(at -7.62 2.54 0)
+					(length 4.318)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -7.62 -2.54 0)
+					(length 4.318)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74HCT00_3_1"
+				(arc
+					(start 0 3.81)
+					(mid 3.7934 0)
+					(end 0 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 3.81) (xy -3.81 3.81) (xy -3.81 -3.81) (xy 0 -3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin output inverted
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 2.54 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 -2.54 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74HCT00_3_2"
+				(arc
+					(start -3.81 3.81)
+					(mid -2.589 0)
+					(end -3.81 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 3.81) (xy -0.635 3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 -3.81) (xy -0.635 -3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start 3.81 0)
+					(mid 2.1855 -2.584)
+					(end -0.6096 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start -0.6096 3.81)
+					(mid 2.1928 2.5924)
+					(end 3.81 0)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 3.81) (xy -3.81 3.81) (xy -3.81 3.81) (xy -3.556 3.4036) (xy -3.0226 2.2606) (xy -2.6924 1.0414)
+						(xy -2.6162 -0.254) (xy -2.7686 -1.4986) (xy -3.175 -2.7178) (xy -3.81 -3.81) (xy -3.81 -3.81)
+						(xy -0.635 -3.81)
+					)
+					(stroke
+						(width -25.4)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin output line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -7.62 2.54 0)
+					(length 4.318)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -7.62 -2.54 0)
+					(length 4.318)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74HCT00_4_1"
+				(arc
+					(start 0 3.81)
+					(mid 3.7934 0)
+					(end 0 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 3.81) (xy -3.81 3.81) (xy -3.81 -3.81) (xy 0 -3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin output inverted
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 2.54 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 -2.54 0)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74HCT00_4_2"
+				(arc
+					(start -3.81 3.81)
+					(mid -2.589 0)
+					(end -3.81 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 3.81) (xy -0.635 3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 -3.81) (xy -0.635 -3.81)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start 3.81 0)
+					(mid 2.1855 -2.584)
+					(end -0.6096 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(arc
+					(start -0.6096 3.81)
+					(mid 2.1928 2.5924)
+					(end 3.81 0)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 3.81) (xy -3.81 3.81) (xy -3.81 3.81) (xy -3.556 3.4036) (xy -3.0226 2.2606) (xy -2.6924 1.0414)
+						(xy -2.6162 -0.254) (xy -2.7686 -1.4986) (xy -3.175 -2.7178) (xy -3.81 -3.81) (xy -3.81 -3.81)
+						(xy -0.635 -3.81)
+					)
+					(stroke
+						(width -25.4)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin output line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -7.62 2.54 0)
+					(length 4.318)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input inverted
+					(at -7.62 -2.54 0)
+					(length 4.318)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74HCT00_5_0"
+				(pin power_in line
+					(at 0 -12.7 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 12.7 270)
+					(length 5.08)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "74HCT00_5_1"
+				(rectangle
+					(start -5.08 7.62)
+					(end 5.08 -7.62)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "74xx:74HCT74"
 			(pin_names
 				(offset 1.016)
@@ -5127,6 +6115,16 @@
 		)
 		(uuid "07aba7a2-bce7-40f8-a446-3fb696f5605a")
 	)
+	(text "STEP"
+		(exclude_from_sim no)
+		(at 245.618 21.336 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "10cae057-454c-42b8-88a9-049b38fb4b02")
+	)
 	(text "verify footprint"
 		(exclude_from_sim no)
 		(at 175.006 28.702 0)
@@ -5136,6 +6134,16 @@
 			)
 		)
 		(uuid "7b2b5dd9-4af5-41df-a34f-0ef150c8accc")
+	)
+	(text "CLOCK"
+		(exclude_from_sim no)
+		(at 244.348 33.02 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "88e4068b-6a2e-49bb-be83-ca6bba539420")
 	)
 	(text "verify footprint"
 		(exclude_from_sim no)
@@ -5184,6 +6192,12 @@
 		(uuid "5f3cf85d-542b-4624-99fb-d0534fa1a08a")
 	)
 	(junction
+		(at 59.69 157.48)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "637eeca1-040c-4325-a782-90a652d8c0b2")
+	)
+	(junction
 		(at 193.04 90.17)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5220,12 +6234,8 @@
 		(uuid "37d7ff9f-78dc-414c-8c9e-c9b474916306")
 	)
 	(no_connect
-		(at 191.77 109.22)
-		(uuid "e5d2cee3-efb8-461a-ba3d-43b5009e2a72")
-	)
-	(no_connect
-		(at 248.92 110.49)
-		(uuid "f5a822b6-48f9-43d7-a1cd-8cee29782f0c")
+		(at 236.22 149.86)
+		(uuid "5c92424b-c29f-4f42-9d34-4004b36e7d92")
 	)
 	(no_connect
 		(at 58.42 107.95)
@@ -5273,6 +6283,16 @@
 	)
 	(wire
 		(pts
+			(xy 251.46 121.92) (xy 251.46 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1bd88415-dac2-4a5f-b164-0ff2ba13f68a")
+	)
+	(wire
+		(pts
 			(xy 144.78 50.8) (xy 144.78 55.88)
 		)
 		(stroke
@@ -5300,6 +6320,16 @@
 			(type default)
 		)
 		(uuid "22894722-6d9a-4d31-99a8-562ab750d89f")
+	)
+	(wire
+		(pts
+			(xy 251.46 116.84) (xy 251.46 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "25daf815-83cc-4bb6-96fc-7f302e41e207")
 	)
 	(wire
 		(pts
@@ -5333,6 +6363,16 @@
 	)
 	(wire
 		(pts
+			(xy 59.69 157.48) (xy 53.34 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2945b421-0182-4d2f-b32c-4fda7d5dfba5")
+	)
+	(wire
+		(pts
 			(xy 259.08 13.97) (xy 259.08 59.69)
 		)
 		(stroke
@@ -5363,16 +6403,6 @@
 	)
 	(wire
 		(pts
-			(xy 153.67 20.32) (xy 215.9 20.32)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "36dea4d4-bb8b-4588-8c8d-dfda0da990c7")
-	)
-	(wire
-		(pts
 			(xy 240.03 59.69) (xy 240.03 57.15)
 		)
 		(stroke
@@ -5400,6 +6430,16 @@
 			(type default)
 		)
 		(uuid "39514dd7-7aa3-413d-9112-d67318a94133")
+	)
+	(wire
+		(pts
+			(xy 167.64 34.29) (xy 167.64 39.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "41c85b8f-2824-4e3b-a3a0-674ec0468b24")
 	)
 	(wire
 		(pts
@@ -5523,16 +6563,6 @@
 	)
 	(wire
 		(pts
-			(xy 243.84 36.83) (xy 243.84 29.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "724e5083-94c5-4957-a98a-6d616ddc00b5")
-	)
-	(wire
-		(pts
 			(xy 45.72 77.47) (xy 39.37 77.47)
 		)
 		(stroke
@@ -5553,16 +6583,6 @@
 	)
 	(wire
 		(pts
-			(xy 243.84 29.21) (xy 238.76 29.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "77a55e57-8454-4cf0-84ac-0072db9d5682")
-	)
-	(wire
-		(pts
 			(xy 182.88 93.98) (xy 193.04 93.98)
 		)
 		(stroke
@@ -5580,16 +6600,6 @@
 			(type default)
 		)
 		(uuid "7a6aff66-4c16-4b33-95cb-bf8e32f508fd")
-	)
-	(wire
-		(pts
-			(xy 238.76 24.13) (xy 238.76 13.97)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7b2bb463-217c-4532-bfaa-d9750c3e7ec1")
 	)
 	(wire
 		(pts
@@ -5673,13 +6683,13 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 13.97) (xy 259.08 13.97)
+			(xy 53.34 152.4) (xy 53.34 157.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b3571713-acb3-406d-90b5-27621531ae00")
+		(uuid "b50aecf7-b837-422f-8cd6-9e5c09480772")
 	)
 	(wire
 		(pts
@@ -5700,6 +6710,16 @@
 			(type default)
 		)
 		(uuid "b56a68d4-1f02-4ec5-b3e6-0d1f0437f0a0")
+	)
+	(wire
+		(pts
+			(xy 254 116.84) (xy 251.46 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b6e450f0-299b-42ad-908f-182f815b01b1")
 	)
 	(wire
 		(pts
@@ -5753,6 +6773,16 @@
 	)
 	(wire
 		(pts
+			(xy 254 121.92) (xy 251.46 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cf1f3247-b9ef-4b1c-962a-9fa49c382d1d")
+	)
+	(wire
+		(pts
 			(xy 149.86 86.36) (xy 149.86 93.98)
 		)
 		(stroke
@@ -5800,16 +6830,6 @@
 			(type default)
 		)
 		(uuid "e6d5f675-7d50-42a6-9655-17c939ac15f2")
-	)
-	(wire
-		(pts
-			(xy 219.71 36.83) (xy 243.84 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e6e5fdae-7542-4dbb-b757-d42e7a631f2c")
 	)
 	(wire
 		(pts
@@ -5911,6 +6931,36 @@
 		)
 		(uuid "f6e8931a-5958-466f-bca8-260d2caf7947")
 	)
+	(label "UNGATED_CLOCK_BAR"
+		(at 102.87 29.21 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0257eac0-54c6-49e2-b4b2-edaa29b66c10")
+	)
+	(label "UNGATED_CLOCK"
+		(at 87.63 29.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "04e6b19b-59ba-4608-95b5-5ba84b136dbe")
+	)
+	(label "MODE_Q_BAR"
+		(at 236.22 132.08 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "12aea2e4-d5c3-4bbf-860f-650ef957a696")
+	)
 	(label "CAN_OUT"
 		(at 99.06 55.88 0)
 		(effects
@@ -5921,16 +6971,6 @@
 		)
 		(uuid "215042a5-0e0c-44ef-b747-6ab193bb1ae9")
 	)
-	(label "HALT"
-		(at 182.88 39.37 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "27e4c678-6223-47dc-9986-9ff8273fd09e")
-	)
 	(label "clockloopback"
 		(at 219.71 41.91 0)
 		(effects
@@ -5940,6 +6980,16 @@
 			(justify left bottom)
 		)
 		(uuid "2a770ecc-6391-4e75-a3c2-222e28d261c4")
+	)
+	(label "MODE_Q"
+		(at 236.22 116.84 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3ba66834-e384-4303-ab34-1f8024174fb0")
 	)
 	(label "1_1_speed"
 		(at 58.42 85.09 0)
@@ -5961,6 +7011,16 @@
 		)
 		(uuid "43d976fb-c277-4422-9e97-8a5b00f3af88")
 	)
+	(label "UNGATED_CLOCK"
+		(at 153.67 20.32 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4872cb1c-d6b9-4d07-8fb4-c6408833014e")
+	)
 	(label "HALT~"
 		(at 187.96 44.45 0)
 		(effects
@@ -5971,6 +7031,46 @@
 		)
 		(uuid "49aa0e80-89de-4799-a894-3feff9b18444")
 	)
+	(label "CLOCK_MODE_Selector_Output"
+		(at 215.9 20.32 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "50935735-91e0-4dc7-b262-f396b9563035")
+	)
+	(label "MODE_Q_BAR"
+		(at 215.9 113.03 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6b7d78e3-9f2d-4e27-9cf6-7964b5bb1c45")
+	)
+	(label "MODE_Q"
+		(at 215.9 107.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6c0a4390-5fe6-41f7-b3dd-7a2bfe5d2c96")
+	)
+	(label "RUN_CLOCK"
+		(at 219.71 36.83 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "73f6a8ac-5829-47f6-9568-7b2851134bad")
+	)
 	(label "1_16_speed"
 		(at 58.42 95.25 0)
 		(effects
@@ -5980,6 +7080,36 @@
 			(justify left bottom)
 		)
 		(uuid "80ae1990-f588-42bd-aba0-e09b3b466211")
+	)
+	(label "UNGATED_CLOCK"
+		(at 269.24 119.38 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "895ec0e2-a1e7-4718-b58a-8bc2324469a4")
+	)
+	(label "STEP_OUTPUT"
+		(at 236.22 127 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "94ffea61-5bb4-4374-9323-b846996f49f6")
+	)
+	(label "CLOCK_MODE_Selector_Output"
+		(at 200.66 107.95 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "97189fa4-e4f9-4ed3-81fc-536c367050b0")
 	)
 	(label "1_8_speed"
 		(at 85.09 96.52 180)
@@ -6011,6 +7141,36 @@
 		)
 		(uuid "a5c1b637-c7a5-4fd9-9821-d4759182a15c")
 	)
+	(label "STEP_OUTPUT"
+		(at 257.81 59.69 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b9853b7b-6ac3-4547-b332-cd77d4e485bf")
+	)
+	(label "UNGATED_CLOCK_BAR"
+		(at 167.64 41.91 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bc7bca27-094d-4a69-b5c7-8e60192abb39")
+	)
+	(label "clockloopback"
+		(at 200.66 110.49 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c18e5050-c774-431d-be80-c89bccab2a81")
+	)
 	(label "clock_chooser_output"
 		(at 165.1 66.04 270)
 		(effects
@@ -6020,6 +7180,26 @@
 			(justify right bottom)
 		)
 		(uuid "d033e041-f52a-4ead-9b54-e1d784af5f76")
+	)
+	(label "RUN_CLOCK"
+		(at 236.22 111.76 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d08bc592-b13d-436b-880d-3788d05c79b5")
+	)
+	(label "CLOCK_MODE_Selector_Output"
+		(at 251.46 77.47 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d335a88c-7a8a-46c6-85eb-97b90eee8581")
 	)
 	(label "1_8_speed"
 		(at 58.42 92.71 0)
@@ -6101,30 +7281,6 @@
 		)
 		(uuid "ef22f51b-3e2a-48ec-b881-94a6bec31107")
 	)
-	(global_label "CTRL_HALT_WAI"
-		(shape input)
-		(at 167.64 41.91 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "2dca4852-d9e9-4e75-ae40-41877193b17c")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 150.6243 41.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
 	(global_label "CLOCK"
 		(shape input)
 		(at 138.43 22.86 180)
@@ -6146,6 +7302,30 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+	)
+	(global_label "HALT"
+		(shape input)
+		(at 182.88 39.37 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "52c99878-618b-46ac-88a1-b9e8f92be73f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 190.28 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 	)
@@ -6173,6 +7353,30 @@
 			)
 		)
 	)
+	(global_label "INT_PENDING_BAR"
+		(shape input)
+		(at 152.4 31.75 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "668423f3-0db3-416e-8a1f-6e17fa8b6892")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 132.7233 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "RESET_BAR"
 		(shape input)
 		(at 212.09 46.99 0)
@@ -6194,6 +7398,30 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+	)
+	(global_label "CTRL_HALT_WAI"
+		(shape input)
+		(at 152.4 36.83 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9b0581a2-84a1-4297-9e5d-6a7f2dcfe752")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 135.3843 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 	)
@@ -6266,6 +7494,86 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_US")
+		(at 247.65 77.47 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "01cc738c-fd97-4709-8117-fd32ef0bec70")
+		(property "Reference" "R95"
+			(at 247.65 71.12 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k ohms"
+			(at 247.65 73.66 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
+			(at 247.904 76.454 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 247.65 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, US symbol"
+			(at 247.65 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "676aa2a8-6ece-4275-bfcc-59f181452e75")
+		)
+		(pin "2"
+			(uuid "667f57d0-b7d0-4084-8195-df28673be942")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "R95")
+					(unit 1)
+				)
 			)
 		)
 	)
@@ -6506,6 +7814,164 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 238.76 29.21 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "099fb994-d20a-4082-8da8-40b5119a5439")
+		(property "Reference" "#PWR0663"
+			(at 234.95 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 242.57 29.2099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 238.76 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 238.76 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 238.76 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d4e43706-0e11-4b1e-a905-dbf411195ec9")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "#PWR0663")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 243.84 77.47 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0d148679-4a24-480e-88c0-d740e2c4e8c3")
+		(property "Reference" "#PWR093"
+			(at 237.49 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 240.03 77.4699 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 243.84 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 243.84 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 243.84 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3d66d8d4-c0ea-4465-a487-b9e1dd94f91e")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "#PWR093")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "symbols_global:SW_Rotary_1x8_MP")
 		(at 92.71 93.98 180)
 		(unit 1)
@@ -6610,6 +8076,122 @@
 		)
 	)
 	(symbol
+		(lib_id "74xx:74HCT00")
+		(at 243.84 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0eda5661-d20e-469a-92e0-9907573a4c37")
+		(property "Reference" "U25"
+			(at 243.8317 105.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74HCT00"
+			(at 243.8317 107.95 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 243.84 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74hct00"
+			(at 243.84 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "quad 2-input NAND gate"
+			(at 243.84 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "0616b516-8bd1-4f71-a64c-18bd83bfbf99")
+		)
+		(pin "6"
+			(uuid "8b96ddc3-bf3b-4f75-a204-8bce1a153b29")
+		)
+		(pin "2"
+			(uuid "be1c8f01-c358-4356-bbaa-0cc3dea991ec")
+		)
+		(pin "5"
+			(uuid "097d56c4-60e3-4781-b8f4-d098cd4ae0d8")
+		)
+		(pin "12"
+			(uuid "db592ddf-d81b-4715-991f-964bd59ec06f")
+		)
+		(pin "7"
+			(uuid "9c5e0c0a-529b-43a2-9190-fd0d142c827f")
+		)
+		(pin "9"
+			(uuid "4fdd9f54-3e8e-4329-bc78-fe8167cf928c")
+		)
+		(pin "1"
+			(uuid "d2cde7e0-2949-4634-9125-2db2da005926")
+		)
+		(pin "8"
+			(uuid "4c57c750-26d5-47ed-b98d-a0aa60b604da")
+		)
+		(pin "10"
+			(uuid "caa43de3-1f0a-4832-add1-a0e6077a11cf")
+		)
+		(pin "14"
+			(uuid "24665284-9908-40ae-a3e9-d7fbcd552519")
+		)
+		(pin "4"
+			(uuid "48334fd7-382d-4228-807d-9324b48e9833")
+		)
+		(pin "11"
+			(uuid "1726e913-ab7e-4b68-b3be-9ec29be96701")
+		)
+		(pin "13"
+			(uuid "6f277298-d40e-43a3-9a49-230b431b5e5f")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "U25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 31.75 72.39 270)
 		(unit 1)
@@ -6684,6 +8266,124 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
 					(reference "#PWR0588")
 					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74HCT00")
+		(at 59.69 170.18 0)
+		(unit 5)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "1240a19b-8d63-46ec-9ebd-34ccb81b3970")
+		(property "Reference" "U25"
+			(at 66.04 168.9099 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "74HCT00"
+			(at 66.04 171.4499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 59.69 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74hct00"
+			(at 59.69 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "quad 2-input NAND gate"
+			(at 59.69 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "0616b516-8bd1-4f71-a64c-18bd83bfbf9a")
+		)
+		(pin "6"
+			(uuid "8b96ddc3-bf3b-4f75-a204-8bce1a153b2a")
+		)
+		(pin "2"
+			(uuid "be1c8f01-c358-4356-bbaa-0cc3dea991ed")
+		)
+		(pin "5"
+			(uuid "097d56c4-60e3-4781-b8f4-d098cd4ae0d9")
+		)
+		(pin "12"
+			(uuid "db592ddf-d81b-4715-991f-964bd59ec070")
+		)
+		(pin "7"
+			(uuid "9c5e0c0a-529b-43a2-9190-fd0d142c8280")
+		)
+		(pin "9"
+			(uuid "4fdd9f54-3e8e-4329-bc78-fe8167cf928d")
+		)
+		(pin "1"
+			(uuid "d2cde7e0-2949-4634-9125-2db2da005927")
+		)
+		(pin "8"
+			(uuid "4c57c750-26d5-47ed-b98d-a0aa60b604db")
+		)
+		(pin "10"
+			(uuid "caa43de3-1f0a-4832-add1-a0e6077a11d0")
+		)
+		(pin "14"
+			(uuid "24665284-9908-40ae-a3e9-d7fbcd55251a")
+		)
+		(pin "4"
+			(uuid "48334fd7-382d-4228-807d-9324b48e9834")
+		)
+		(pin "11"
+			(uuid "1726e913-ab7e-4b68-b3be-9ec29be96702")
+		)
+		(pin "13"
+			(uuid "6f277298-d40e-43a3-9a49-230b431b5e60")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "U25")
+					(unit 5)
 				)
 			)
 		)
@@ -7855,6 +9555,122 @@
 		)
 	)
 	(symbol
+		(lib_id "74xx:74HCT00")
+		(at 243.84 129.54 0)
+		(unit 2)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "457fca80-6a2b-4de7-9ff2-f38142126315")
+		(property "Reference" "U25"
+			(at 243.8317 120.65 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74HCT00"
+			(at 243.8317 123.19 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 243.84 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74hct00"
+			(at 243.84 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "quad 2-input NAND gate"
+			(at 243.84 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "0616b516-8bd1-4f71-a64c-18bd83bfbf9b")
+		)
+		(pin "6"
+			(uuid "8b96ddc3-bf3b-4f75-a204-8bce1a153b2b")
+		)
+		(pin "2"
+			(uuid "be1c8f01-c358-4356-bbaa-0cc3dea991ee")
+		)
+		(pin "5"
+			(uuid "097d56c4-60e3-4781-b8f4-d098cd4ae0da")
+		)
+		(pin "12"
+			(uuid "db592ddf-d81b-4715-991f-964bd59ec071")
+		)
+		(pin "7"
+			(uuid "9c5e0c0a-529b-43a2-9190-fd0d142c8281")
+		)
+		(pin "9"
+			(uuid "4fdd9f54-3e8e-4329-bc78-fe8167cf928e")
+		)
+		(pin "1"
+			(uuid "d2cde7e0-2949-4634-9125-2db2da005928")
+		)
+		(pin "8"
+			(uuid "4c57c750-26d5-47ed-b98d-a0aa60b604dc")
+		)
+		(pin "10"
+			(uuid "caa43de3-1f0a-4832-add1-a0e6077a11d1")
+		)
+		(pin "14"
+			(uuid "24665284-9908-40ae-a3e9-d7fbcd55251b")
+		)
+		(pin "4"
+			(uuid "48334fd7-382d-4228-807d-9324b48e9835")
+		)
+		(pin "11"
+			(uuid "1726e913-ab7e-4b68-b3be-9ec29be96703")
+		)
+		(pin "13"
+			(uuid "6f277298-d40e-43a3-9a49-230b431b5e61")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "U25")
+					(unit 2)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 193.04 82.55 180)
 		(unit 1)
@@ -8830,7 +10646,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS14")
-		(at 241.3 110.49 0)
+		(at 95.25 29.21 0)
 		(unit 6)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8841,7 +10657,7 @@
 		(fields_autoplaced yes)
 		(uuid "65827c2f-e11d-47ea-814f-8b7c40db1a25")
 		(property "Reference" "U4"
-			(at 241.3 101.6 0)
+			(at 95.25 20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8851,7 +10667,7 @@
 			)
 		)
 		(property "Value" "74HCT14"
-			(at 241.3 104.14 0)
+			(at 95.25 22.86 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8861,7 +10677,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 241.3 110.49 0)
+			(at 95.25 29.21 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8872,7 +10688,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS14"
-			(at 241.3 110.49 0)
+			(at 95.25 29.21 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8883,7 +10699,7 @@
 			)
 		)
 		(property "Description" "Hex inverter schmitt trigger"
-			(at 241.3 110.49 0)
+			(at 95.25 29.21 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9579,18 +11395,18 @@
 	)
 	(symbol
 		(lib_id "symbols_global:+5V")
-		(at 167.64 39.37 0)
+		(at 208.28 118.11 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board yes)
+		(on_board no)
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "826a4f7c-3afa-4765-97ba-af66f82c14f4")
-		(property "Reference" "#PWR0112"
-			(at 167.64 43.18 0)
+		(uuid "791e14e0-f200-402d-a61e-5ab4eda8a7c6")
+		(property "Reference" "#PWR091"
+			(at 208.28 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9601,7 +11417,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 167.64 34.29 0)
+			(at 208.28 123.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9611,7 +11427,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 167.64 39.37 0)
+			(at 208.28 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9622,7 +11438,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 167.64 39.37 0)
+			(at 208.28 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9633,7 +11449,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 167.64 39.37 0)
+			(at 208.28 118.11 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9644,13 +11460,131 @@
 			)
 		)
 		(pin "1"
-			(uuid "e09c8a9c-f33d-497a-b3b9-2a83326e6664")
+			(uuid "19e0da24-2bb2-4b83-bf5b-be87c2f7a905")
 		)
 		(instances
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
-					(reference "#PWR0112")
+					(reference "#PWR091")
 					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74HCT74")
+		(at 208.28 110.49 0)
+		(unit 2)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "86e66b25-e359-4746-ac06-449dafa1f233")
+		(property "Reference" "U111"
+			(at 210.4233 100.33 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "74HCT74"
+			(at 210.4233 102.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 208.28 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT74.pdf"
+			(at 208.28 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Dual D Flip-flop, Set & Reset"
+			(at 208.28 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "d9a5cef8-2c11-41bf-bd7b-4e27a292e09b")
+		)
+		(pin "11"
+			(uuid "c6ac7245-007e-47f2-80e9-e4b3bcb5b563")
+		)
+		(pin "3"
+			(uuid "a4c8fda2-95c1-4697-ad21-10137f5d4510")
+		)
+		(pin "6"
+			(uuid "0276995f-5a50-437d-a31e-640e12107453")
+		)
+		(pin "5"
+			(uuid "2e7721f5-cf4a-43f5-8980-fc55db5c0593")
+		)
+		(pin "1"
+			(uuid "0ed8d68b-1905-463d-8709-5ed53727acbb")
+		)
+		(pin "9"
+			(uuid "df00d031-27d6-4759-9ef1-f1d535bbe329")
+		)
+		(pin "12"
+			(uuid "e8da2ea8-1504-4c05-812f-628a3084850b")
+		)
+		(pin "13"
+			(uuid "3e1eccac-f9de-494d-9574-c06f7d0c9260")
+		)
+		(pin "7"
+			(uuid "4039c1d8-68b3-4baa-9fb7-27fb3f937832")
+		)
+		(pin "10"
+			(uuid "a5663387-c6d8-48a4-8aca-9cf9044f98dd")
+		)
+		(pin "14"
+			(uuid "a3d47310-9c41-4eec-b181-000c5f634eea")
+		)
+		(pin "8"
+			(uuid "8f16a49e-c012-4018-93d3-252f377b1813")
+		)
+		(pin "4"
+			(uuid "1442cb42-da5b-4ab7-bebd-2f1747560539")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "U111")
+					(unit 2)
 				)
 			)
 		)
@@ -9729,6 +11663,84 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
 					(reference "#PWR070")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 208.28 102.87 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board no)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "8f08b749-d2cf-4b86-83ea-6b628af0ab43")
+		(property "Reference" "#PWR079"
+			(at 208.28 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 208.28 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 208.28 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 208.28 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 208.28 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6e263c6e-6138-4495-bd54-925ac4f94d50")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "#PWR079")
 					(unit 1)
 				)
 			)
@@ -10129,6 +12141,85 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
 					(reference "C20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 238.76 24.13 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "9f042930-f354-4107-b036-38132c7aa144")
+		(property "Reference" "#PWR0662"
+			(at 245.11 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 242.57 24.1299 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 238.76 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 238.76 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 238.76 24.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5f6496e0-fcde-48c9-8521-3fe71d4dd382")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "#PWR0662")
 					(unit 1)
 				)
 			)
@@ -10614,6 +12705,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 220.98 147.32 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "bbf0180f-2ab2-468e-8c8b-9a470d7312d3")
+		(property "Reference" "#PWR0660"
+			(at 214.63 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 219.7101 149.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 220.98 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 220.98 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 220.98 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2d72a2b7-a2c7-40f6-bd04-d0faf3f2098e")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "#PWR0660")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R_US")
 		(at 50.8 40.64 270)
 		(unit 1)
@@ -10689,6 +12859,122 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
 					(reference "R53")
 					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xx:74HCT00")
+		(at 228.6 149.86 0)
+		(unit 4)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "c1d47dfc-c1c6-47e3-bbfe-66f3bd9c5492")
+		(property "Reference" "U25"
+			(at 228.5917 140.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74HCT00"
+			(at 228.5917 143.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 228.6 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74hct00"
+			(at 228.6 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "quad 2-input NAND gate"
+			(at 228.6 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "0616b516-8bd1-4f71-a64c-18bd83bfbf9c")
+		)
+		(pin "6"
+			(uuid "8b96ddc3-bf3b-4f75-a204-8bce1a153b2c")
+		)
+		(pin "2"
+			(uuid "be1c8f01-c358-4356-bbaa-0cc3dea991ef")
+		)
+		(pin "5"
+			(uuid "097d56c4-60e3-4781-b8f4-d098cd4ae0db")
+		)
+		(pin "12"
+			(uuid "db592ddf-d81b-4715-991f-964bd59ec072")
+		)
+		(pin "7"
+			(uuid "9c5e0c0a-529b-43a2-9190-fd0d142c8282")
+		)
+		(pin "9"
+			(uuid "4fdd9f54-3e8e-4329-bc78-fe8167cf928f")
+		)
+		(pin "1"
+			(uuid "d2cde7e0-2949-4634-9125-2db2da005929")
+		)
+		(pin "8"
+			(uuid "4c57c750-26d5-47ed-b98d-a0aa60b604dd")
+		)
+		(pin "10"
+			(uuid "caa43de3-1f0a-4832-add1-a0e6077a11d2")
+		)
+		(pin "14"
+			(uuid "24665284-9908-40ae-a3e9-d7fbcd55251c")
+		)
+		(pin "4"
+			(uuid "48334fd7-382d-4228-807d-9324b48e9836")
+		)
+		(pin "11"
+			(uuid "1726e913-ab7e-4b68-b3be-9ec29be96704")
+		)
+		(pin "13"
+			(uuid "6f277298-d40e-43a3-9a49-230b431b5e62")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "U25")
+					(unit 4)
 				)
 			)
 		)
@@ -11244,85 +13530,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 233.68 110.49 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "cb296687-8bf1-43f7-9aac-59490db1d1e6")
-		(property "Reference" "#PWR0143"
-			(at 227.33 110.49 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 229.87 110.4899 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 233.68 110.49 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 233.68 110.49 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 233.68 110.49 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3c753f5b-3c27-430c-a900-9599055249e0")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
-					(reference "#PWR0143")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "symbols_global:SW_SPDT")
 		(at 233.68 26.67 0)
 		(unit 1)
@@ -11643,6 +13850,122 @@
 		)
 	)
 	(symbol
+		(lib_id "74xx:74HCT00")
+		(at 261.62 119.38 0)
+		(unit 3)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d78f424a-263e-44b1-935a-5203fdb0bd54")
+		(property "Reference" "U25"
+			(at 261.6117 110.49 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74HCT00"
+			(at 261.6117 113.03 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
+			(at 261.62 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74hct00"
+			(at 261.62 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "quad 2-input NAND gate"
+			(at 261.62 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "3"
+			(uuid "0616b516-8bd1-4f71-a64c-18bd83bfbf9d")
+		)
+		(pin "6"
+			(uuid "8b96ddc3-bf3b-4f75-a204-8bce1a153b2d")
+		)
+		(pin "2"
+			(uuid "be1c8f01-c358-4356-bbaa-0cc3dea991f0")
+		)
+		(pin "5"
+			(uuid "097d56c4-60e3-4781-b8f4-d098cd4ae0dc")
+		)
+		(pin "12"
+			(uuid "db592ddf-d81b-4715-991f-964bd59ec073")
+		)
+		(pin "7"
+			(uuid "9c5e0c0a-529b-43a2-9190-fd0d142c8283")
+		)
+		(pin "9"
+			(uuid "4fdd9f54-3e8e-4329-bc78-fe8167cf9290")
+		)
+		(pin "1"
+			(uuid "d2cde7e0-2949-4634-9125-2db2da00592a")
+		)
+		(pin "8"
+			(uuid "4c57c750-26d5-47ed-b98d-a0aa60b604de")
+		)
+		(pin "10"
+			(uuid "caa43de3-1f0a-4832-add1-a0e6077a11d3")
+		)
+		(pin "14"
+			(uuid "24665284-9908-40ae-a3e9-d7fbcd55251d")
+		)
+		(pin "4"
+			(uuid "48334fd7-382d-4228-807d-9324b48e9837")
+		)
+		(pin "11"
+			(uuid "1726e913-ab7e-4b68-b3be-9ec29be96705")
+		)
+		(pin "13"
+			(uuid "6f277298-d40e-43a3-9a49-230b431b5e63")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "U25")
+					(unit 3)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "symbols_global:C")
 		(at 128.27 90.17 0)
 		(unit 1)
@@ -11719,85 +14042,6 @@
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
 					(reference "C1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 207.01 106.68 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "da488bfb-7097-458e-8bbf-a97a9398dda6")
-		(property "Reference" "#PWR0136"
-			(at 213.36 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 210.82 106.6799 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 207.01 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 207.01 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 207.01 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "6bf007d4-23eb-4c0f-b20b-084e05452bf2")
-		)
-		(instances
-			(project "6800_CPU"
-				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
-					(reference "#PWR0136")
 					(unit 1)
 				)
 			)
@@ -12000,8 +14244,87 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 220.98 152.4 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e1be0da7-0f72-4525-9ae6-66ad6b060710")
+		(property "Reference" "#PWR0661"
+			(at 214.63 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 219.7101 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 220.98 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 220.98 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 220.98 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0d0a944e-983b-4229-8b99-7f09751d214d")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "#PWR0661")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS08")
-		(at 199.39 109.22 180)
+		(at 160.02 34.29 0)
 		(unit 3)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12012,7 +14335,7 @@
 		(fields_autoplaced yes)
 		(uuid "e207087d-4435-4829-9869-5d977d19651f")
 		(property "Reference" "U34"
-			(at 199.3983 100.33 0)
+			(at 160.0117 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12022,7 +14345,7 @@
 			)
 		)
 		(property "Value" "74HCT08"
-			(at 199.3983 102.87 0)
+			(at 160.0117 27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12032,7 +14355,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
-			(at 199.39 109.22 0)
+			(at 160.02 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12043,7 +14366,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS08"
-			(at 199.39 109.22 0)
+			(at 160.02 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12054,7 +14377,7 @@
 			)
 		)
 		(property "Description" "Quad And2"
-			(at 199.39 109.22 0)
+			(at 160.02 34.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12111,6 +14434,84 @@
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
 					(reference "U34")
 					(unit 3)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 59.69 182.88 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e341b361-b682-4390-9b6c-a9abca66a6ed")
+		(property "Reference" "#PWR097"
+			(at 59.69 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 59.69 187.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 59.69 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 59.69 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 59.69 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "240cb9b2-78e6-4d7e-a250-a6517fc43046")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "#PWR097")
+					(unit 1)
 				)
 			)
 		)
@@ -12532,6 +14933,85 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 45.72 152.4 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f4cd349b-d63b-4eba-a8f3-8c92cf44fda5")
+		(property "Reference" "#PWR0659"
+			(at 39.37 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 44.4501 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 45.72 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 45.72 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2a3212f1-9505-4ef7-b643-e78cfd0721ca")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "#PWR0659")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:74LS08")
 		(at 154.94 147.32 0)
 		(unit 5)
@@ -12650,6 +15130,84 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols_global:+5V")
+		(at 59.69 157.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f7e28f46-7006-4907-825d-34cf46dff2a9")
+		(property "Reference" "#PWR096"
+			(at 59.69 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 59.69 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 59.69 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 59.69 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 59.69 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c8f4779a-a34a-48fe-930b-e2687aec8174")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "#PWR096")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 102.87 86.36 90)
 		(unit 1)
@@ -12729,8 +15287,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 207.01 111.76 90)
+		(lib_id "symbols_global:C")
+		(at 49.53 152.4 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12739,31 +15297,31 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "faf85442-c472-47b4-b64c-0a4b68d79148")
-		(property "Reference" "#PWR0142"
-			(at 213.36 111.76 0)
-			(hide yes)
+		(uuid "fb4faa13-b4df-4434-a373-43a6bd0b0101")
+		(property "Reference" "C152"
+			(at 50.8001 156.21 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "GND"
-			(at 210.82 111.7599 90)
+		(property "Value" "100nF"
+			(at 48.2601 156.21 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 207.01 111.76 0)
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+			(at 45.72 153.3652 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12774,7 +15332,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 207.01 111.76 0)
+			(at 49.53 152.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12784,8 +15342,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 207.01 111.76 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 49.53 152.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12796,12 +15354,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "53cc06a1-db65-43af-b4fe-89c154d624c2")
+			(uuid "f10bf5e1-aac4-454e-b00c-94337db21dc4")
+		)
+		(pin "2"
+			(uuid "2662106e-6b0b-4df5-8a9e-9033000e5fd2")
 		)
 		(instances
 			(project "6800_CPU"
 				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
-					(reference "#PWR0142")
+					(reference "C152")
 					(unit 1)
 				)
 			)
