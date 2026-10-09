@@ -7328,6 +7328,10 @@
 		(uuid "14106bb3-3c1f-4a68-99eb-ba7b6ed7acf1")
 	)
 	(no_connect
+		(at 116.84 67.31)
+		(uuid "1c408aa3-1269-481b-b7a2-44dda146505e")
+	)
+	(no_connect
 		(at 233.68 59.69)
 		(uuid "9f1b96e7-faf7-4773-8855-26d3b0a96377")
 	)
@@ -16818,7 +16822,7 @@
 				)
 			)
 		)
-		(property "Value" "100 Ohms"
+		(property "Value" "330 Ohms"
 			(at 83.82 143.51 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18677,7 +18681,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Module:WEMOS_S2_mini"
+		(property "Footprint" "Local Project:WEMOS_S2_mini"
 			(at 132.08 133.35 0)
 			(hide yes)
 			(show_name no)

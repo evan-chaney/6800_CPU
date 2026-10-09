@@ -2525,7 +2525,7 @@
 		(at 137.16 67.31)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "fe9e00ad-f66e-4552-bfc2-abd3ccd5c4e1")
+		(uuid "f60cd813-aa93-410c-b7e9-7b8feb9aeafa")
 	)
 	(no_connect
 		(at 148.59 179.07)
@@ -2543,7 +2543,7 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 67.31) (xy 137.16 67.31)
+			(xy 132.08 64.77) (xy 133.35 64.77)
 		)
 		(stroke
 			(width 0)
@@ -2560,6 +2560,36 @@
 			(type default)
 		)
 		(uuid "1e4e2610-8ed0-4c58-a002-9ae95de55a63")
+	)
+	(wire
+		(pts
+			(xy 124.46 64.77) (xy 123.19 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2a024746-6019-4968-961c-a8274e09ce46")
+	)
+	(wire
+		(pts
+			(xy 133.35 67.31) (xy 137.16 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2d17fdb6-0f1d-4ffe-9007-15053e465138")
+	)
+	(wire
+		(pts
+			(xy 137.16 62.23) (xy 137.16 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "567efcc5-ef7d-46e5-ba2a-85964c1c6ee4")
 	)
 	(wire
 		(pts
@@ -2670,6 +2700,16 @@
 			(type default)
 		)
 		(uuid "e8f5822c-7f98-4071-be86-c169aaac6891")
+	)
+	(wire
+		(pts
+			(xy 133.35 64.77) (xy 133.35 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f591c60f-7b47-4536-b4c0-92178bcef14a")
 	)
 	(global_label "CTRL_MEM_WE_BAR-CLOCKED"
 		(shape input)
@@ -4114,7 +4154,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 124.46 67.31 270)
+		(at 123.19 64.77 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4125,7 +4165,7 @@
 		(fields_autoplaced yes)
 		(uuid "a6a5d86d-e640-4076-aeea-9dd884d599b9")
 		(property "Reference" "#PWR0550"
-			(at 118.11 67.31 0)
+			(at 116.84 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4136,7 +4176,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 120.65 67.3099 90)
+			(at 119.38 64.7699 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4147,7 +4187,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 124.46 67.31 0)
+			(at 123.19 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4158,7 +4198,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 124.46 67.31 0)
+			(at 123.19 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4169,7 +4209,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 124.46 67.31 0)
+			(at 123.19 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4193,7 +4233,7 @@
 	)
 	(symbol
 		(lib_id "symbols_global:+5V")
-		(at 137.16 67.31 0)
+		(at 137.16 62.23 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4204,7 +4244,7 @@
 		(fields_autoplaced yes)
 		(uuid "aed2fb1d-d337-4021-a6bd-076316325b7b")
 		(property "Reference" "#PWR01"
-			(at 137.16 71.12 0)
+			(at 137.16 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4215,7 +4255,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 137.16 62.23 0)
+			(at 137.16 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4225,7 +4265,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 137.16 67.31 0)
+			(at 137.16 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4236,7 +4276,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 137.16 67.31 0)
+			(at 137.16 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4247,7 +4287,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 137.16 67.31 0)
+			(at 137.16 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4523,7 +4563,7 @@
 	)
 	(symbol
 		(lib_id "symbols_global:C")
-		(at 128.27 67.31 90)
+		(at 128.27 64.77 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4534,7 +4574,7 @@
 		(fields_autoplaced yes)
 		(uuid "c3f516a5-55c8-4961-aa90-3dc267408a74")
 		(property "Reference" "C114"
-			(at 128.27 59.69 90)
+			(at 128.27 57.15 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4544,7 +4584,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 128.27 62.23 90)
+			(at 128.27 59.69 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4554,7 +4594,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 132.08 66.3448 0)
+			(at 132.08 63.8048 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4565,7 +4605,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 128.27 67.31 0)
+			(at 128.27 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4576,7 +4616,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 128.27 67.31 0)
+			(at 128.27 64.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

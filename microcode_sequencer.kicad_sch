@@ -814,6 +814,16 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "Micrcode step counter?"
+		(exclude_from_sim no)
+		(at 104.648 24.384 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "b497c2f2-aa50-4211-89fe-25d28c5126d9")
+	)
 	(junction
 		(at 161.29 43.18)
 		(diameter 0)
