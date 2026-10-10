@@ -3298,7 +3298,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Local Project:DBV6_TEX"
+		(property "Footprint" "PCM_Package_TO_SOT_SMD_AKL:SOT-23-6_Handsoldering"
 			(at 58.42 41.91 0)
 			(hide yes)
 			(show_name no)
