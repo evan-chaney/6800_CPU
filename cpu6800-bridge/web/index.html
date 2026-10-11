@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6800 CPU</title>
+<link rel="stylesheet" href="xterm.css">
+<style>
+  :root { --bg:#14161a; --panel:#1d2026; --line:#2c3038; --text:#d8dce3; --dim:#7d8590;
+          --on:#3ddc84; --off:#3a3f48; --warn:#ffb347; --bad:#ff6b6b; --accent:#5aa9ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center;
+           padding:10px 14px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:10px; background:var(--off); color:var(--text); }
+  .pill.ok { background:#1f5a3a; } .pill.bad { background:#6a2626; } .pill.warn { background:#6a4b1c; }
+  main { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr); gap:12px; padding:12px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  section h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim);
+               margin:0 0 8px; font-weight:600; }
+  #term { height:420px; }
+  @media (max-width:900px) { #term { height:320px; } }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+  button, .filebtn { background:#2a2f38; color:var(--text); border:1px solid var(--line); border-radius:6px;
+           padding:7px 12px; font:inherit; cursor:pointer; }
+  button:hover, .filebtn:hover { border-color:var(--accent); }
+  button.danger { border-color:#7a3a3a; } button.active { background:#6a4b1c; border-color:var(--warn); }
+  input[type=file] { display:none; }
+  progress { width:160px; height:8px; }
+  .row { display:grid; grid-template-columns:72px 1fr; gap:4px 10px; align-items:center;
+         padding:7px 0; border-top:1px solid var(--line); }
+  .row:first-of-type { border-top:none; }
+  .label { color:var(--dim); font-size:12px; }
+  .leds { display:flex; flex-wrap:wrap; gap:3px; align-items:flex-end; }
+  .grp { display:flex; gap:3px; margin-right:8px; }
+  .bit { display:flex; flex-direction:column; align-items:center; gap:1px; }
+  .led { width:15px; height:15px; border-radius:50%; border:2px solid var(--off); background:transparent; }
+  .led.on { background:var(--on); border-color:var(--on); box-shadow:0 0 6px #3ddc8466; }
+  .led.fixed { opacity:.35; }
+  .bit small { font-size:9px; color:var(--dim); line-height:1; }
+  .val { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; }
+  .val b { font-size:15px; color:#fff; margin-right:8px; }
+  .val span { color:var(--dim); margin-right:8px; }
+  .regs { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:6px; }
+  .reg { background:#16181d; border:1px solid var(--line); border-radius:6px; padding:4px 6px; }
+  .reg .n { color:var(--dim); font-size:11px; } .reg .v { font-family:ui-monospace,monospace; font-size:15px; }
+  .note { color:var(--dim); font-size:12px; margin-top:6px; }
+  .step { font-family:ui-monospace,monospace; font-size:12px; color:#cfe3ff; }
+  .hidden { display:none !important; }
+  details { margin-top:8px; } summary { cursor:pointer; color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>6800 CPU</h1>
+  <span id="ws" class="pill bad">disconnected</span>
+  <span id="owner" class="pill">viewing</span>
+  <button id="take" class="hidden">Take control</button>
+  <span id="net" class="note"></span>
+</header>
+<main>
+  <section>
+    <h2>Terminal</h2>
+    <div id="term"></div>
+    <div class="controls">
+      <button id="brk" class="danger" title="Pulse NMI: break into the monitor">Break (NMI)</button>
+      <button id="irq" title="Hold IRQ low until pressed again">IRQ</button>
+      <label class="filebtn">Upload .s19<input id="file" type="file" accept=".s19,.srec,.mot,.s,.txt"></label>
+      <label><input id="autorun" type="checkbox" checked> run after load</label>
+      <progress id="prog" class="hidden" max="1" value="0"></progress>
+      <span id="loadmsg" class="note"></span>
+      <button id="abort" class="hidden">Abort</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="label">Link</div>
+      <div class="leds" id="link"></div>
+    </div>
+  </section>
+  <section>
+    <h2>Machine state</h2>
+    <div id="dash"></div>
+    <div class="note">Values are sampled snapshots: meaningful in single-step mode or while
+      the CPU is halted. At full speed they change about a million times a second.</div>
+    <details>
+      <summary>Bridge firmware update</summary>
+      <div class="controls">
+        <label class="filebtn">Choose .bin<input id="ota" type="file" accept=".bin"></label>
+        <span id="otamsg" class="note"></span>
+      </div>
+    </details>
+  </section>
+</main>
+<script src="xterm.js"></script>
+<script src="addon-fit.js"></script>
+<script src="tables.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

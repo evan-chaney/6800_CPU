@@ -1,0 +1,1340 @@
+                        ***********************************************************************
+                        * BOOT.ASM - boot ROM for the discrete-logic 6800
+                        *
+                        *   AT28C64B at $E000-$FFFF.  RAM $0000-$7FFF.  I/O at $8000.
+                        *   1. POST: each stage writes its number to the hex display first.
+                        *      A failure shows $En (n = stage) on the display, sends a one-line
+                        *      message on the serial port (best effort) and stops.
+                        *   2. Monitor over the serial port (ESP32 bridge), display shows $FF.
+                        *
+                        *   Build:  python3 build_rom.py      (generates posttab.inc, then assembles)
+                        *
+                        *   ESP32 bridge protocol (bytes the bridge must understand):
+                        *     $05 ENQ  -> reply $06 ACK          (POST stage 9, link check)
+                        *     $07 BEL  -> pull IRQ~ low           (POST stage A, IRQ test)
+                        *     $11 DC1  -> release IRQ~
+                        *   Everything else is plain ASCII terminal traffic.
+                        ***********************************************************************
+                        
+                        * ---- hardware --------------------------------------------------------
+                        SDATA   EQU     $8000           serial data (read = RX, write = TX)
+                        SSTAT   EQU     $8001           bit0 = RX byte ready, bit1 = TX empty
+                        DISP    EQU     $8002           2-digit hex display
+                        RAMEND  EQU     $8000           first address past RAM (-D RAMEND=... to shorten)
+                        
+                        * ---- workspace (top of RAM, above the stack) -------------------------
+                        STACK   EQU     $7F7F           monitor / POST stack ($7F00-$7F7F)
+                        USTACK  EQU     $7EFF           initial SP for programs started with G
+                        IRQV    EQU     $7F80           RAM vectors - user programs may change them
+                        SWIV    EQU     $7F82
+                        NMIV    EQU     $7F84
+                        SAVSP   EQU     $7F86           SP saved by SWI/NMI break (0 = none yet)
+                        GOADR   EQU     $7F88           S9 start address
+                        PTR     EQU     $7F8A
+                        MASK    EQU     $7F8C
+                        TMP     EQU     $7F8E
+                        CKSUM   EQU     $7F8F
+                        COUNT   EQU     $7F90
+                        SEROK   EQU     $7F91           1 = ESP32 answered ENQ
+                        IRQFLG  EQU     $7F92
+                        PAT     EQU     $7F93
+                        STAGE   EQU     $7F94
+                        ARES    EQU     $7F95
+                        BRES    EQU     $7F96
+                        CCRES   EQU     $7F97
+                        ADDR    EQU     $7F98
+                        ECHO    EQU     $7F9A
+                        ERRCNT  EQU     $7F9B
+                        TMP2    EQU     $7F9C
+                        STUB    EQU     $7FA0           8-byte scratch routine for table tests
+                        REGS    EQU     $7FA8           copy of the break frame: CC B A XH XL PCH PCL
+                        
+                        CR      EQU     $0D
+                        LF      EQU     $0A
+                        ENQ     EQU     $05
+                        ACK     EQU     $06
+                        BEL     EQU     $07
+                        DC1     EQU     $11
+                        
+E000                            ORG     $E000
+                        
+                        ***********************************************************************
+                        * STAGE 1 - registers and immediate ops, no RAM used
+                        ***********************************************************************
+E000  0F                RESET   SEI
+E001  86 01                     LDAA    #$01
+E003  B7 80 02                  STAA    DISP
+E006  86 55                     LDAA    #$55
+E008  81 55                     CMPA    #$55
+E00A  27 03 7E E0 9E            LBNE    FAIL1
+E00F  86 AA                     LDAA    #$AA
+E011  81 AA                     CMPA    #$AA
+E013  27 03 7E E0 9E            LBNE    FAIL1
+E018  16                        TAB
+E019  11                        CBA
+E01A  27 03 7E E0 9E            LBNE    FAIL1
+E01F  C1 AA                     CMPB    #$AA
+E021  27 03 7E E0 9E            LBNE    FAIL1
+E026  4F                        CLRA
+E027  27 03 7E E0 9E            LBNE    FAIL1
+E02C  8B 7F                     ADDA    #$7F
+E02E  8B 01                     ADDA    #$01            $80, V set
+E030  29 03 7E E0 9E            LBVC    FAIL1
+E035  2B 03 7E E0 9E            LBPL    FAIL1
+E03A  80 81                     SUBA    #$81            $FF, borrow
+E03C  25 03 7E E0 9E            LBCC    FAIL1
+E041  43                        COMA
+E042  27 03 7E E0 9E            LBNE    FAIL1
+E047  CE 12 34                  LDX     #$1234
+E04A  8C 12 34                  CPX     #$1234
+E04D  27 03 7E E0 9E            LBNE    FAIL1
+E052  08                        INX
+E053  8C 12 35                  CPX     #$1235
+E056  27 03 7E E0 9E            LBNE    FAIL1
+E05B  CE 00 FF                  LDX     #$00FF
+E05E  08                        INX                     carry into high byte
+E05F  8C 01 00                  CPX     #$0100
+E062  27 03 7E E0 9E            LBNE    FAIL1
+E067  09                        DEX
+E068  8C 00 FF                  CPX     #$00FF
+E06B  27 03 7E E0 9E            LBNE    FAIL1
+E070  CE 00 01                  LDX     #$0001
+E073  09                        DEX
+E074  27 03 7E E0 9E            LBNE    FAIL1           16-bit Z
+E079  CE 01 00                  LDX     #$0100
+E07C  09                        DEX                     $00FF: Z must be clear
+E07D  26 03 7E E0 9E            LBEQ    FAIL1
+E082  8E 43 21                  LDS     #$4321
+E085  30                        TSX
+E086  8C 43 22                  CPX     #$4322
+E089  27 03 7E E0 9E            LBNE    FAIL1
+E08E  CE 10 00                  LDX     #$1000
+E091  35                        TXS
+E092  30                        TSX
+E093  8C 10 00                  CPX     #$1000
+E096  27 03 7E E0 9E            LBNE    FAIL1
+E09B  7E E0 A5                  JMP     STG2
+                        
+E09E  86 E1             FAIL1   LDAA    #$E1
+E0A0  B7 80 02                  STAA    DISP
+E0A3  20 FE                     BRA     *
+                        
+                        ***********************************************************************
+                        * STAGE 2 - RAM.  No stack or subroutines (RAM is not trusted yet).
+                        ***********************************************************************
+E0A5  86 02             STG2    LDAA    #$02
+E0A7  B7 80 02                  STAA    DISP
+                        * data lines: walking 1 and walking 0 at $0000
+E0AA  86 01                     LDAA    #$01
+E0AC  97 00             WALK1   STAA    $0000
+E0AE  D6 00                     LDAB    $0000
+E0B0  11                        CBA
+E0B1  27 03 7E E0 C7            LBNE    FAIL2
+E0B6  43                        COMA
+E0B7  97 00                     STAA    $0000
+E0B9  D6 00                     LDAB    $0000
+E0BB  11                        CBA
+E0BC  27 03 7E E0 C7            LBNE    FAIL2
+E0C1  43                        COMA
+E0C2  48                        ASLA
+E0C3  26 E7                     BNE     WALK1
+E0C5  20 07                     BRA     ADDRT
+E0C7  86 E2             FAIL2   LDAA    #$E2
+E0C9  B7 80 02                  STAA    DISP
+E0CC  20 FE                     BRA     *
+                        
+                        * write $A5 at $0000, then $5A at each single-bit address; $0000 must survive
+E0CE  86 A5             ADDRT   LDAA    #$A5
+E0D0  97 00                     STAA    $0000
+E0D2  86 5A                     LDAA    #$5A
+E0D4  97 01                     STAA    $0001
+E0D6  97 02                     STAA    $0002
+E0D8  97 04                     STAA    $0004
+E0DA  97 08                     STAA    $0008
+E0DC  97 10                     STAA    $0010
+E0DE  97 20                     STAA    $0020
+E0E0  97 40                     STAA    $0040
+E0E2  97 80                     STAA    $0080
+E0E4  B7 01 00                  STAA    $0100
+E0E7  B7 02 00                  STAA    $0200
+E0EA  B7 04 00                  STAA    $0400
+E0ED  B7 08 00                  STAA    $0800
+E0F0  B7 10 00                  STAA    $1000
+E0F3  B7 20 00                  STAA    $2000
+E0F6  B7 40 00                  STAA    $4000
+E0F9  96 00                     LDAA    $0000
+E0FB  81 A5                     CMPA    #$A5
+E0FD  27 03 7E E0 C7            LBNE    FAIL2
+                        * march: up w0 / up r0,w1 / down r1,w0 / up r0
+E102  CE 00 00                  LDX     #$0000
+E105  4F                        CLRA
+E106  A7 00             M1      STAA    0,X
+E108  08                        INX
+E109  8C 80 00                  CPX     #RAMEND
+E10C  26 F8                     BNE     M1
+E10E  CE 00 00                  LDX     #$0000
+E111  C6 FF                     LDAB    #$FF
+E113  A6 00             M2      LDAA    0,X
+E115  27 03 7E E0 C7            LBNE    FAIL2
+E11A  E7 00                     STAB    0,X
+E11C  08                        INX
+E11D  8C 80 00                  CPX     #RAMEND
+E120  26 F1                     BNE     M2
+E122  CE 80 00                  LDX     #RAMEND
+E125  5F                        CLRB
+E126  09                M3      DEX
+E127  A6 00                     LDAA    0,X
+E129  81 FF                     CMPA    #$FF
+E12B  27 03 7E E0 C7            LBNE    FAIL2
+E130  E7 00                     STAB    0,X
+E132  8C 00 00                  CPX     #$0000
+E135  26 EF                     BNE     M3
+E137  CE 00 00                  LDX     #$0000
+E13A  A6 00             M4      LDAA    0,X
+E13C  27 03 7E E0 C7            LBNE    FAIL2
+E141  08                        INX
+E142  8C 80 00                  CPX     #RAMEND
+E145  26 F3                     BNE     M4
+                        
+                        ***********************************************************************
+                        * RAM is good: set up the stack, workspace and RAM vectors
+                        ***********************************************************************
+E147  8E 7F 7F                  LDS     #STACK
+E14A  CE E5 E9                  LDX     #BREAK
+E14D  FF 7F 82                  STX     SWIV
+E150  FF 7F 84                  STX     NMIV
+E153  CE E7 A3                  LDX     #IRQDEF
+E156  FF 7F 80                  STX     IRQV
+E159  4F                        CLRA
+E15A  B7 7F 91                  STAA    SEROK
+E15D  B7 7F 86                  STAA    SAVSP
+E160  B7 7F 87                  STAA    SAVSP+1
+E163  B7 7F 88                  STAA    GOADR
+E166  B7 7F 89                  STAA    GOADR+1
+                        
+                        ***********************************************************************
+                        * STAGE 3 - stack: PSH/PUL, TSX/TXS, INS/DES
+                        ***********************************************************************
+E169  86 03                     LDAA    #$03
+E16B  BD E6 6E                  JSR     SETSTG          (also the first JSR/RTS)
+E16E  86 55                     LDAA    #$55
+E170  36                        PSHA
+E171  86 AA                     LDAA    #$AA
+E173  36                        PSHA
+E174  30                        TSX
+E175  8C 7F 7E                  CPX     #STACK-1
+E178  27 03 7E E6 75            LBNE    FAIL
+E17D  A6 00                     LDAA    0,X
+E17F  81 AA                     CMPA    #$AA
+E181  27 03 7E E6 75            LBNE    FAIL
+E186  A6 01                     LDAA    1,X
+E188  81 55                     CMPA    #$55
+E18A  27 03 7E E6 75            LBNE    FAIL
+E18F  33                        PULB
+E190  C1 AA                     CMPB    #$AA
+E192  27 03 7E E6 75            LBNE    FAIL
+E197  32                        PULA
+E198  81 55                     CMPA    #$55
+E19A  27 03 7E E6 75            LBNE    FAIL
+E19F  34                        DES
+E1A0  34                        DES
+E1A1  30                        TSX
+E1A2  8C 7F 7E                  CPX     #STACK-1
+E1A5  27 03 7E E6 75            LBNE    FAIL
+E1AA  31                        INS
+E1AB  31                        INS
+E1AC  30                        TSX
+E1AD  8C 7F 80                  CPX     #STACK+1
+E1B0  27 03 7E E6 75            LBNE    FAIL
+                        
+                        ***********************************************************************
+                        * STAGE 4 - every conditional branch against all 16 NZVC patterns
+                        *   stub:  Bcc +3 / JMP BRNT / JMP BRTK
+                        ***********************************************************************
+E1B5  86 04                     LDAA    #$04
+E1B7  BD E6 6E                  JSR     SETSTG
+E1BA  86 03                     LDAA    #$03
+E1BC  B7 7F A1                  STAA    STUB+1
+E1BF  86 7E                     LDAA    #$7E
+E1C1  B7 7F A2                  STAA    STUB+2
+E1C4  B7 7F A5                  STAA    STUB+5
+E1C7  CE E1 FF                  LDX     #BRNT
+E1CA  FF 7F A3                  STX     STUB+3
+E1CD  CE E1 FB                  LDX     #BRTK
+E1D0  FF 7F A6                  STX     STUB+6
+E1D3  CE E8 8F                  LDX     #BRTAB
+E1D6  A6 00             BR1     LDAA    0,X
+E1D8  26 03 7E E2 1D            LBEQ    BRDONE
+E1DD  B7 7F A0                  STAA    STUB
+E1E0  A6 01                     LDAA    1,X
+E1E2  B7 7F 8C                  STAA    MASK
+E1E5  A6 02                     LDAA    2,X
+E1E7  B7 7F 8D                  STAA    MASK+1
+E1EA  FF 7F 8A                  STX     PTR
+E1ED  86 0F                     LDAA    #15
+E1EF  B7 7F 93                  STAA    PAT
+E1F2  B6 7F 93          BR2     LDAA    PAT
+E1F5  8A D0                     ORAA    #$D0            I stays set
+E1F7  06                        TAP
+E1F8  7E 7F A0                  JMP     STUB
+E1FB  C6 01             BRTK    LDAB    #1
+E1FD  20 02                     BRA     BR3
+E1FF  C6 00             BRNT    LDAB    #0
+E201  78 7F 8D          BR3     ASL     MASK+1
+E204  79 7F 8C                  ROL     MASK
+E207  86 00                     LDAA    #0              (CLRA would clear C)
+E209  49                        ROLA                    expected: 1 = taken
+E20A  11                        CBA
+E20B  27 03 7E E6 75            LBNE    FAIL
+E210  7A 7F 93                  DEC     PAT
+E213  2A DD                     BPL     BR2
+E215  FE 7F 8A                  LDX     PTR
+E218  08                        INX
+E219  08                        INX
+E21A  08                        INX
+E21B  20 B9                     BRA     BR1
+E21D                    BRDONE
+                        
+                        ***********************************************************************
+                        * STAGE 5 - ALU known answers (table generated from the reference model)
+                        *   entry: op, imm, A, B, CC, A', B', CC', CC mask
+                        *   stub:  op imm / JMP ALTAIL
+                        ***********************************************************************
+E21D  86 05                     LDAA    #$05
+E21F  BD E6 6E                  JSR     SETSTG
+E222  86 7E                     LDAA    #$7E
+E224  B7 7F A2                  STAA    STUB+2
+E227  CE E2 4E                  LDX     #ALTAIL
+E22A  FF 7F A3                  STX     STUB+3
+E22D  CE E8 BD                  LDX     #ALUTAB
+E230  A6 00             AL1     LDAA    0,X
+E232  26 03 7E E2 7F            LBEQ    ALDONE
+E237  B7 7F A0                  STAA    STUB
+E23A  A6 01                     LDAA    1,X
+E23C  B7 7F A1                  STAA    STUB+1
+E23F  FF 7F 8A                  STX     PTR
+E242  E6 03                     LDAB    3,X
+E244  A6 02                     LDAA    2,X
+E246  36                        PSHA
+E247  A6 04                     LDAA    4,X
+E249  06                        TAP
+E24A  32                        PULA                    PULA leaves the flags alone
+E24B  7E 7F A0                  JMP     STUB
+E24E  36                ALTAIL  PSHA
+E24F  07                        TPA
+E250  B7 7F 97                  STAA    CCRES
+E253  32                        PULA
+E254  B7 7F 95                  STAA    ARES
+E257  F7 7F 96                  STAB    BRES
+E25A  FE 7F 8A                  LDX     PTR
+E25D  A1 05                     CMPA    5,X
+E25F  27 03 7E E6 75            LBNE    FAIL
+E264  E1 06                     CMPB    6,X
+E266  27 03 7E E6 75            LBNE    FAIL
+E26B  B6 7F 97                  LDAA    CCRES
+E26E  A8 07                     EORA    7,X
+E270  A4 08                     ANDA    8,X
+E272  27 03 7E E6 75            LBNE    FAIL
+E277  C6 09                     LDAB    #9
+E279  08                AL2     INX
+E27A  5A                        DECB
+E27B  26 FC                     BNE     AL2
+E27D  20 B1                     BRA     AL1
+E27F                    ALDONE
+                        
+                        ***********************************************************************
+                        * STAGE 6 - memory addressing modes, EA carry, RMW on memory, 16-bit
+                        ***********************************************************************
+E27F  86 06                     LDAA    #$06
+E281  BD E6 6E                  JSR     SETSTG
+E284  CE 01 F0                  LDX     #$01F0
+E287  86 A5                     LDAA    #$A5
+E289  A7 FF                     STAA    $FF,X           $02EF: offset carries into the high byte
+E28B  F6 02 EF                  LDAB    $02EF
+E28E  11                        CBA
+E28F  27 03 7E E6 75            LBNE    FAIL
+E294  86 3C                     LDAA    #$3C
+E296  97 40                     STAA    $40             direct page
+E298  D6 40                     LDAB    $0040           extended, same byte
+E29A  C1 3C                     CMPB    #$3C
+E29C  27 03 7E E6 75            LBNE    FAIL
+E2A1  CE 00 40                  LDX     #$0040
+E2A4  6C 00                     INC     0,X
+E2A6  96 40                     LDAA    $40
+E2A8  81 3D                     CMPA    #$3D
+E2AA  27 03 7E E6 75            LBNE    FAIL
+E2AF  78 00 40                  ASL     $0040           extended RMW
+E2B2  96 40                     LDAA    <$40
+E2B4  81 7A                     CMPA    #$7A
+E2B6  27 03 7E E6 75            LBNE    FAIL
+E2BB  64 00                     LSR     0,X
+E2BD  96 40                     LDAA    $40
+E2BF  81 3D                     CMPA    #$3D
+E2C1  27 03 7E E6 75            LBNE    FAIL
+E2C6  60 00                     NEG     0,X
+E2C8  96 40                     LDAA    $40
+E2CA  81 C3                     CMPA    #$C3
+E2CC  27 03 7E E6 75            LBNE    FAIL
+E2D1  CE BE EF                  LDX     #$BEEF
+E2D4  DF FF                     STX     $00FF           16-bit store across the page edge
+E2D6  CE 00 00                  LDX     #0
+E2D9  DE FF                     LDX     $00FF
+E2DB  8C BE EF                  CPX     #$BEEF
+E2DE  27 03 7E E6 75            LBNE    FAIL
+E2E3  B6 01 00                  LDAA    $0100
+E2E6  81 EF                     CMPA    #$EF
+E2E8  27 03 7E E6 75            LBNE    FAIL
+E2ED  8E 12 34                  LDS     #$1234
+E2F0  9F 50                     STS     $50
+E2F2  8E 7F 7F                  LDS     #STACK
+E2F5  DE 50                     LDX     $50
+E2F7  8C 12 34                  CPX     #$1234
+E2FA  27 03 7E E6 75            LBNE    FAIL
+E2FF  CE FD F8                  LDX     #PGX1           page-crossing branches (see PGX1 near $FDF8)
+E302  6E 00                     JMP     0,X
+E304                    PGXRET
+                        
+                        ***********************************************************************
+                        * STAGE 7 - JSR ext/idx, BSR, RTS and their stacked return addresses
+                        ***********************************************************************
+E304  86 07                     LDAA    #$07
+E306  BD E6 6E                  JSR     SETSTG
+E309  5F                        CLRB
+E30A  BD E3 35                  JSR     SUBX
+E30D  8C E3 0D          RET1    CPX     #RET1
+E310  27 03 7E E6 75            LBNE    FAIL
+E315  CE E3 35                  LDX     #SUBX
+E318  AD 00                     JSR     0,X
+E31A  8C E3 1A          RET2    CPX     #RET2
+E31D  27 03 7E E6 75            LBNE    FAIL
+E322  8D 11                     BSR     SUBX
+E324  8C E3 24          RET3    CPX     #RET3
+E327  27 03 7E E6 75            LBNE    FAIL
+E32C  C1 03                     CMPB    #3
+E32E  27 03 7E E6 75            LBNE    FAIL
+E333  20 05                     BRA     STG8
+E335  5C                SUBX    INCB
+E336  30                        TSX
+E337  EE 00                     LDX     0,X             X = return address
+E339  39                        RTS
+                        
+                        ***********************************************************************
+                        * STAGE 8 - SWI / RTI through the RAM vector
+                        ***********************************************************************
+E33A  86 08             STG8    LDAA    #$08
+E33C  BD E6 6E                  JSR     SETSTG
+E33F  CE E3 78                  LDX     #PSWI
+E342  FF 7F 82                  STX     SWIV
+E345  C6 34                     LDAB    #$34
+E347  CE 56 78                  LDX     #$5678
+E34A  86 D5                     LDAA    #$D5
+E34C  06                        TAP
+E34D  86 12                     LDAA    #$12            CC now $D1 (I, C)
+E34F  3F                        SWI
+E350  36                SWIRET  PSHA
+E351  07                        TPA
+E352  81 D1                     CMPA    #$D1
+E354  27 03 7E E6 75            LBNE    FAIL
+E359  32                        PULA
+E35A  81 13                     CMPA    #$13            handler incremented the stacked A
+E35C  27 03 7E E6 75            LBNE    FAIL
+E361  C1 34                     CMPB    #$34
+E363  27 03 7E E6 75            LBNE    FAIL
+E368  8C 56 78                  CPX     #$5678
+E36B  27 03 7E E6 75            LBNE    FAIL
+E370  CE E5 E9                  LDX     #BREAK
+E373  FF 7F 82                  STX     SWIV
+E376  20 20                     BRA     STG9
+E378  07                PSWI    TPA
+E379  85 10                     BITA    #$10            I must be set inside the handler
+E37B  26 03 7E E6 75            LBEQ    FAIL
+E380  30                        TSX
+E381  A6 00                     LDAA    0,X
+E383  81 D1                     CMPA    #$D1            stacked CC
+E385  27 03 7E E6 75            LBNE    FAIL
+E38A  EE 05                     LDX     5,X
+E38C  8C E3 50                  CPX     #SWIRET         stacked PC
+E38F  27 03 7E E6 75            LBNE    FAIL
+E394  30                        TSX
+E395  6C 02                     INC     2,X
+E397  3B                        RTI
+                        
+                        ***********************************************************************
+                        * STAGE 9 - serial link to the ESP32 (not fatal: no ESP32 = no monitor I/O)
+                        ***********************************************************************
+E398  86 09             STG9    LDAA    #$09
+E39A  BD E6 6E                  JSR     SETSTG
+E39D  86 05                     LDAA    #ENQ
+E39F  BD E6 B4                  JSR     OUTCHT
+E3A2  25 0E                     BCS     S9NO
+E3A4  BD E6 DE                  JSR     INCHT
+E3A7  25 09                     BCS     S9NO
+E3A9  81 06                     CMPA    #ACK
+E3AB  26 05                     BNE     S9NO
+E3AD  86 01                     LDAA    #1
+E3AF  B7 7F 91                  STAA    SEROK
+E3B2                    S9NO
+                        
+                        ***********************************************************************
+                        * STAGE A - IRQ via the ESP32 (only if the link works)
+                        ***********************************************************************
+E3B2  86 0A                     LDAA    #$0A
+E3B4  BD E6 6E                  JSR     SETSTG
+E3B7  7D 7F 91                  TST     SEROK
+E3BA  27 47                     BEQ     POSTOK
+E3BC  7F 7F 92                  CLR     IRQFLG
+E3BF  CE E3 F3                  LDX     #PIRQ
+E3C2  FF 7F 80                  STX     IRQV
+E3C5  86 07                     LDAA    #BEL
+E3C7  BD E6 A7                  JSR     OUTCH
+E3CA  0E                        CLI
+E3CB  CE 00 00                  LDX     #0
+E3CE  7D 7F 92          SA1     TST     IRQFLG
+E3D1  26 17                     BNE     SA2
+E3D3  09                        DEX
+E3D4  26 F8                     BNE     SA1
+E3D6  0F                        SEI
+E3D7  CE E7 A3                  LDX     #IRQDEF
+E3DA  FF 7F 80                  STX     IRQV
+E3DD  CE E8 6A                  LDX     #MIRQ
+E3E0  BD E6 FD                  JSR     PSTR
+E3E3  86 EA                     LDAA    #$EA
+E3E5  B7 80 02                  STAA    DISP            leave EA showing, monitor still runs
+E3E8  20 1E                     BRA     MONINI
+E3EA  0F                SA2     SEI
+E3EB  CE E7 A3                  LDX     #IRQDEF
+E3EE  FF 7F 80                  STX     IRQV
+E3F1  20 10                     BRA     POSTOK
+E3F3  7C 7F 92          PIRQ    INC     IRQFLG
+E3F6  86 11                     LDAA    #DC1
+E3F8  BD E6 A7                  JSR     OUTCH           ESP32 releases IRQ~
+E3FB  30                        TSX
+E3FC  A6 00                     LDAA    0,X
+E3FE  8A 10                     ORAA    #$10            return with I set
+E400  A7 00                     STAA    0,X
+E402  3B                        RTI
+                        
+E403  86 FF             POSTOK  LDAA    #$FF
+E405  B7 80 02                  STAA    DISP
+E408  7D 7F 91          MONINI  TST     SEROK
+E40B  26 02                     BNE     MON0
+E40D  20 FE                     BRA     *               no serial link: nothing more to do
+E40F  CE E7 A4          MON0    LDX     #BANNER
+E412  BD E6 FD                  JSR     PSTR
+                        
+                        ***********************************************************************
+                        * MONITOR
+                        *   L          load S-records (S1 data, S9 end/start address); the display
+                        *              shows each record's high address byte, EE on a bad record,
+                        *              FF when the S9 record arrives
+                        *   G aaaa     call aaaa (RTS returns here); G<CR> uses the S9 address
+                        *   M aaaa     examine/deposit: hh = store, space = next, CR = done
+                        *   D aaaa     dump 128 bytes
+                        *   R          registers saved by the last SWI/NMI break
+                        *   C          continue after a break (RTI; edit REGS at $7FA8 with M first)
+                        *   ?          help
+                        ***********************************************************************
+E415  8E 7F 7F          MON     LDS     #STACK
+E418  86 01                     LDAA    #1
+E41A  B7 7F 9A                  STAA    ECHO
+E41D  CE E7 D2                  LDX     #PROMPT
+E420  BD E6 FD                  JSR     PSTR
+E423  BD E6 D3          MONK    JSR     INCH
+E426  81 0A                     CMPA    #LF
+E428  27 F9                     BEQ     MONK            ignore LF (CR LF line ends)
+E42A  7D 7F 9A                  TST     ECHO
+E42D  27 03                     BEQ     MONK1
+E42F  BD E6 A7                  JSR     OUTCH
+E432  81 3F             MONK1   CMPA    #'?'
+E434  27 31                     BEQ     CHELP
+E436  84 DF                     ANDA    #$DF            upper case
+E438  81 4C                     CMPA    #'L'
+E43A  26 03 7E E5 2A            LBEQ    CLOAD
+E43F  81 47                     CMPA    #'G'
+E441  27 2C                     BEQ     CGO
+E443  81 4D                     CMPA    #'M'
+E445  27 50                     BEQ     CMEM
+E447  81 44                     CMPA    #'D'
+E449  26 03 7E E4 CD            LBEQ    CDUMP
+E44E  81 52                     CMPA    #'R'
+E450  26 03 7E E4 F6            LBEQ    CREGS
+E455  81 43                     CMPA    #'C'
+E457  26 03 7E E4 FC            LBEQ    CCONT
+E45C  81 0D                     CMPA    #CR&$DF
+E45E  27 B5                     BEQ     MON
+E460  86 3F                     LDAA    #'?'
+E462  BD E6 A7                  JSR     OUTCH
+E465  20 AE                     BRA     MON
+E467  CE E7 D6          CHELP   LDX     #HELP
+E46A  BD E6 FD                  JSR     PSTR
+E46D  20 A6                     BRA     MON
+                        
+E46F  BD E6 F2          CGO     JSR     INCHX
+E472  81 0D                     CMPA    #CR
+E474  27 0B                     BEQ     CGO1
+E476  81 20                     CMPA    #' '
+E478  27 F5                     BEQ     CGO
+E47A  BD E7 7F                  JSR     GADRA
+E47D  25 10                     BCS     CERR
+E47F  20 03                     BRA     CGO2
+E481  FE 7F 88          CGO1    LDX     GOADR
+E484  BD E7 08          CGO2    JSR     CRLF
+E487  8E 7E FF                  LDS     #USTACK         user stack is separate so R/C after a break work
+E48A  AD 00                     JSR     0,X
+E48C  7E E4 15                  JMP     MON
+                        
+E48F  86 3F             CERR    LDAA    #'?'
+E491  BD E6 A7                  JSR     OUTCH
+E494  7E E4 15                  LBRA    MON
+                        
+E497  BD E7 78          CMEM    JSR     GETADR
+E49A  25 F3                     BCS     CERR
+E49C  FF 7F 98          ME1     STX     ADDR
+E49F  BD E7 08                  JSR     CRLF
+E4A2  BD E7 1C                  JSR     OUTADR
+E4A5  BD E7 12                  JSR     SPACE
+E4A8  FE 7F 98                  LDX     ADDR
+E4AB  A6 00                     LDAA    0,X
+E4AD  BD E7 25                  JSR     OUTHEX
+E4B0  BD E7 12                  JSR     SPACE
+E4B3  BD E6 F2                  JSR     INCHX
+E4B6  81 20                     CMPA    #' '
+E4B8  27 0D                     BEQ     ME2
+E4BA  BD E7 62                  JSR     GBYTEA
+E4BD  24 03 7E E4 15            LBCS    MON
+E4C2  FE 7F 98                  LDX     ADDR
+E4C5  A7 00                     STAA    0,X
+E4C7  FE 7F 98          ME2     LDX     ADDR
+E4CA  08                        INX
+E4CB  20 CF                     BRA     ME1
+                        
+E4CD  BD E7 78          CDUMP   JSR     GETADR
+E4D0  25 BD                     BCS     CERR
+E4D2  86 08                     LDAA    #8
+E4D4  B7 7F 90                  STAA    COUNT
+E4D7  FF 7F 98          DU1     STX     ADDR
+E4DA  BD E7 08                  JSR     CRLF
+E4DD  BD E7 1C                  JSR     OUTADR
+E4E0  C6 10                     LDAB    #16
+E4E2  BD E7 12          DU2     JSR     SPACE
+E4E5  A6 00                     LDAA    0,X
+E4E7  BD E7 25                  JSR     OUTHEX
+E4EA  08                        INX
+E4EB  5A                        DECB
+E4EC  26 F4                     BNE     DU2
+E4EE  7A 7F 90                  DEC     COUNT
+E4F1  26 E4                     BNE     DU1
+E4F3  7E E4 15                  JMP     MON
+                        
+E4F6  BD E6 1F          CREGS   JSR     SHOWRG
+E4F9  7E E4 15                  JMP     MON
+                        
+E4FC  FE 7F 86          CCONT   LDX     SAVSP           (M on $7FA8-$7FAE edits the registers first)
+E4FF  26 03 7E E4 8F            LBEQ    CERR
+E504  B6 7F A8                  LDAA    REGS+0
+E507  A7 01                     STAA    1,X
+E509  B6 7F A9                  LDAA    REGS+1
+E50C  A7 02                     STAA    2,X
+E50E  B6 7F AA                  LDAA    REGS+2
+E511  A7 03                     STAA    3,X
+E513  B6 7F AB                  LDAA    REGS+3
+E516  A7 04                     STAA    4,X
+E518  B6 7F AC                  LDAA    REGS+4
+E51B  A7 05                     STAA    5,X
+E51D  B6 7F AD                  LDAA    REGS+5
+E520  A7 06                     STAA    6,X
+E522  B6 7F AE                  LDAA    REGS+6
+E525  A7 07                     STAA    7,X
+E527  35                        TXS                     SP = SAVSP - 1
+E528  31                        INS                     SP = SAVSP
+E529  3B                        RTI
+                        
+                        * ---- S-record loader ---------------------------------------------------
+E52A  7F 7F 9A          CLOAD   CLR     ECHO
+E52D  7F 7F 9B                  CLR     ERRCNT
+E530  BD E6 D3          LD0     JSR     INCH
+E533  81 53                     CMPA    #'S'
+E535  26 F9                     BNE     LD0
+E537  BD E6 D3                  JSR     INCH
+E53A  81 31                     CMPA    #'1'
+E53C  27 06                     BEQ     LD1
+E53E  81 39                     CMPA    #'9'
+E540  27 5D                     BEQ     LD9
+E542  20 EC                     BRA     LD0             S0/S5 etc are skipped
+E544  7F 7F 8F          LD1     CLR     CKSUM
+E547  BD E5 DA                  JSR     GETBC
+E54A  25 44                     BCS     LDBAD
+E54C  80 03                     SUBA    #3
+E54E  B7 7F 90                  STAA    COUNT
+E551  BD E5 DA                  JSR     GETBC
+E554  25 3A                     BCS     LDBAD
+E556  B7 7F 98                  STAA    ADDR
+E559  B7 80 02                  STAA    DISP            load progress: display shows the record's high address byte
+E55C  BD E5 DA                  JSR     GETBC
+E55F  25 2F                     BCS     LDBAD
+E561  B7 7F 99                  STAA    ADDR+1
+E564  FE 7F 98                  LDX     ADDR
+E567  7D 7F 90          LDL     TST     COUNT
+E56A  27 11                     BEQ     LDCK
+E56C  BD E5 DA                  JSR     GETBC
+E56F  25 1F                     BCS     LDBAD
+E571  A7 00                     STAA    0,X
+E573  A1 00                     CMPA    0,X             read back (catches ROM / missing RAM)
+E575  26 19                     BNE     LDBAD
+E577  08                        INX
+E578  7A 7F 90                  DEC     COUNT
+E57B  20 EA                     BRA     LDL
+E57D  BD E5 DA          LDCK    JSR     GETBC
+E580  25 0E                     BCS     LDBAD
+E582  B6 7F 8F                  LDAA    CKSUM
+E585  81 FF                     CMPA    #$FF
+E587  26 07                     BNE     LDBAD
+E589  86 2E                     LDAA    #'.'
+E58B  BD E6 A7                  JSR     OUTCH
+E58E  20 A0                     BRA     LD0
+E590  7C 7F 9B          LDBAD   INC     ERRCNT
+E593  86 EE                     LDAA    #$EE            bad record: display EE until the next good one
+E595  B7 80 02                  STAA    DISP
+E598  86 3F                     LDAA    #'?'
+E59A  BD E6 A7                  JSR     OUTCH
+E59D  20 91                     BRA     LD0
+E59F  7F 7F 8F          LD9     CLR     CKSUM
+E5A2  BD E5 DA                  JSR     GETBC
+E5A5  BD E5 DA                  JSR     GETBC
+E5A8  B7 7F 88                  STAA    GOADR
+E5AB  BD E5 DA                  JSR     GETBC
+E5AE  B7 7F 89                  STAA    GOADR+1
+E5B1  BD E5 DA                  JSR     GETBC
+E5B4  86 FF                     LDAA    #$FF            load finished
+E5B6  B7 80 02                  STAA    DISP
+E5B9  CE E8 50                  LDX     #MLOADED
+E5BC  BD E6 FD                  JSR     PSTR
+E5BF  B6 7F 9B                  LDAA    ERRCNT
+E5C2  BD E7 25                  JSR     OUTHEX
+E5C5  CE E8 62                  LDX     #MSTART
+E5C8  BD E6 FD                  JSR     PSTR
+E5CB  B6 7F 88                  LDAA    GOADR
+E5CE  BD E7 25                  JSR     OUTHEX
+E5D1  B6 7F 89                  LDAA    GOADR+1
+E5D4  BD E7 25                  JSR     OUTHEX
+E5D7  7E E4 15                  JMP     MON
+                        
+                        * byte + running checksum
+E5DA  BD E7 5F          GETBC   JSR     GETBYT
+E5DD  25 09                     BCS     GBC9
+E5DF  36                        PSHA
+E5E0  BB 7F 8F                  ADDA    CKSUM
+E5E3  B7 7F 8F                  STAA    CKSUM
+E5E6  32                        PULA
+E5E7  0C                        CLC
+E5E8  39                GBC9    RTS
+                        
+                        ***********************************************************************
+                        * BREAK - default SWI and NMI handler: save SP, show registers, monitor
+                        ***********************************************************************
+E5E9  BF 7F 86          BREAK   STS     SAVSP
+E5EC  30                        TSX                     X -> frame (CC at 0,X)
+E5ED  A6 00                     LDAA    0,X
+E5EF  B7 7F A8                  STAA    REGS+0
+E5F2  A6 01                     LDAA    1,X
+E5F4  B7 7F A9                  STAA    REGS+1
+E5F7  A6 02                     LDAA    2,X
+E5F9  B7 7F AA                  STAA    REGS+2
+E5FC  A6 03                     LDAA    3,X
+E5FE  B7 7F AB                  STAA    REGS+3
+E601  A6 04                     LDAA    4,X
+E603  B7 7F AC                  STAA    REGS+4
+E606  A6 05                     LDAA    5,X
+E608  B7 7F AD                  STAA    REGS+5
+E60B  A6 06                     LDAA    6,X
+E60D  B7 7F AE                  STAA    REGS+6
+E610  8E 7F 7F                  LDS     #STACK
+E613  CE E8 1F                  LDX     #MBRK
+E616  BD E6 FD                  JSR     PSTR
+E619  BD E6 1F                  JSR     SHOWRG
+E61C  7E E4 15                  JMP     MON
+                        
+                        * frame at SAVSP+1: CC B A XH XL PCH PCL
+E61F  FE 7F 86          SHOWRG  LDX     SAVSP
+E622  26 06                     BNE     SR1
+E624  CE E8 41                  LDX     #MNOBRK
+E627  7E E6 FD                  JMP     PSTR
+E62A  CE E8 27          SR1     LDX     #MREGS
+E62D  BD E6 FD                  JSR     PSTR
+E630  CE 7F A8                  LDX     #REGS
+E633  A6 00                     LDAA    0,X             CC
+E635  BD E7 17                  JSR     OUTHSP
+E638  A6 01                     LDAA    1,X             B
+E63A  BD E7 17                  JSR     OUTHSP
+E63D  A6 02                     LDAA    2,X             A
+E63F  BD E7 17                  JSR     OUTHSP
+E642  A6 03                     LDAA    3,X             X
+E644  BD E7 25                  JSR     OUTHEX
+E647  A6 04                     LDAA    4,X
+E649  BD E7 17                  JSR     OUTHSP
+E64C  A6 05                     LDAA    5,X             PC
+E64E  BD E7 25                  JSR     OUTHEX
+E651  A6 06                     LDAA    6,X
+E653  BD E7 17                  JSR     OUTHSP
+E656  FE 7F 86                  LDX     SAVSP           SP before the break = SAVSP + 7
+E659  C6 07                     LDAB    #7
+E65B  08                SR2     INX
+E65C  5A                        DECB
+E65D  26 FC                     BNE     SR2
+E65F  FF 7F 9C                  STX     TMP2
+E662  B6 7F 9C                  LDAA    TMP2
+E665  BD E7 25                  JSR     OUTHEX
+E668  B6 7F 9D                  LDAA    TMP2+1
+E66B  7E E7 25                  JMP     OUTHEX
+                        
+                        ***********************************************************************
+                        * POST support
+                        ***********************************************************************
+E66E  B7 80 02          SETSTG  STAA    DISP
+E671  B7 7F 94                  STAA    STAGE
+E674  39                        RTS
+                        
+                        * failure in stage 3+ : display En, report on serial (best effort), stop
+E675  B6 7F 94          FAIL    LDAA    STAGE
+E678  8A E0                     ORAA    #$E0
+E67A  B7 80 02                  STAA    DISP
+E67D  CE E8 82                  LDX     #MFAIL
+E680  A6 00             FA1     LDAA    0,X
+E682  27 06                     BEQ     FA2
+E684  BD E6 B4                  JSR     OUTCHT
+E687  08                        INX
+E688  20 F6                     BRA     FA1
+E68A  B6 7F 94          FA2     LDAA    STAGE
+E68D  8A E0                     ORAA    #$E0
+E68F  B7 7F 8E                  STAA    TMP
+E692  44                        LSRA
+E693  44                        LSRA
+E694  44                        LSRA
+E695  44                        LSRA
+E696  BD E7 35                  JSR     HEXASC
+E699  BD E6 B4                  JSR     OUTCHT
+E69C  B6 7F 8E                  LDAA    TMP
+E69F  BD E7 35                  JSR     HEXASC
+E6A2  BD E6 B4                  JSR     OUTCHT
+E6A5  20 FE                     BRA     *
+                        
+                        ***********************************************************************
+                        * serial I/O
+                        ***********************************************************************
+E6A7  37                OUTCH   PSHB
+E6A8  F6 80 01          OC1     LDAB    SSTAT
+E6AB  C5 02                     BITB    #$02
+E6AD  27 F9                     BEQ     OC1
+E6AF  B7 80 00                  STAA    SDATA
+E6B2  33                        PULB
+E6B3  39                        RTS
+                        
+                        * OUTCH with timeout: C=1 if the transmitter never became ready
+E6B4  FF 7F 9C          OUTCHT  STX     TMP2
+E6B7  CE 00 00                  LDX     #0
+E6BA  36                OT1     PSHA
+E6BB  B6 80 01                  LDAA    SSTAT
+E6BE  85 02                     BITA    #$02
+E6C0  32                        PULA
+E6C1  26 08                     BNE     OT2
+E6C3  09                        DEX
+E6C4  26 F4                     BNE     OT1
+E6C6  FE 7F 9C                  LDX     TMP2
+E6C9  0D                        SEC
+E6CA  39                        RTS
+E6CB  B7 80 00          OT2     STAA    SDATA
+E6CE  FE 7F 9C                  LDX     TMP2
+E6D1  0C                        CLC
+E6D2  39                        RTS
+                        
+E6D3  B6 80 01          INCH    LDAA    SSTAT
+E6D6  85 01                     BITA    #$01
+E6D8  27 F9                     BEQ     INCH
+E6DA  B6 80 00                  LDAA    SDATA
+E6DD  39                        RTS
+                        
+                        * INCH with timeout (about 65536 polls): C=1 on timeout
+E6DE  CE 00 00          INCHT   LDX     #0
+E6E1  B6 80 01          IT1     LDAA    SSTAT
+E6E4  85 01                     BITA    #$01
+E6E6  26 05                     BNE     IT2
+E6E8  09                        DEX
+E6E9  26 F6                     BNE     IT1
+E6EB  0D                        SEC
+E6EC  39                        RTS
+E6ED  B6 80 00          IT2     LDAA    SDATA
+E6F0  0C                        CLC
+E6F1  39                        RTS
+                        
+E6F2  8D DF             INCHX   BSR     INCH            input, echoed when ECHO <> 0
+E6F4  7D 7F 9A                  TST     ECHO
+E6F7  27 03                     BEQ     IX9
+E6F9  BD E6 A7                  JSR     OUTCH
+E6FC  39                IX9     RTS
+                        
+E6FD  A6 00             PSTR    LDAA    0,X
+E6FF  27 06                     BEQ     PS9
+E701  BD E6 A7                  JSR     OUTCH
+E704  08                        INX
+E705  20 F6                     BRA     PSTR
+E707  39                PS9     RTS
+                        
+E708  86 0D             CRLF    LDAA    #CR
+E70A  BD E6 A7                  JSR     OUTCH
+E70D  86 0A                     LDAA    #LF
+E70F  7E E6 A7                  JMP     OUTCH
+                        
+E712  86 20             SPACE   LDAA    #' '
+E714  7E E6 A7                  JMP     OUTCH
+                        
+E717  BD E7 25          OUTHSP  JSR     OUTHEX
+E71A  20 F6                     BRA     SPACE
+                        
+E71C  B6 7F 98          OUTADR  LDAA    ADDR
+E71F  BD E7 25                  JSR     OUTHEX
+E722  B6 7F 99                  LDAA    ADDR+1
+                        
+E725  36                OUTHEX  PSHA
+E726  44                        LSRA
+E727  44                        LSRA
+E728  44                        LSRA
+E729  44                        LSRA
+E72A  8D 09                     BSR     HEXASC
+E72C  BD E6 A7                  JSR     OUTCH
+E72F  32                        PULA
+E730  8D 03                     BSR     HEXASC
+E732  7E E6 A7                  JMP     OUTCH
+                        
+E735  84 0F             HEXASC  ANDA    #$0F
+E737  8B 30                     ADDA    #'0'
+E739  81 3A                     CMPA    #'9'+1
+E73B  25 02                     BCS     HA9
+E73D  8B 07                     ADDA    #7
+E73F  39                HA9     RTS
+                        
+                        * hex input: C=1 if the character is not a hex digit
+E740  BD E6 F2          GETNIB  JSR     INCHX
+E743  80 30             GNIBA   SUBA    #'0'
+E745  25 16                     BCS     GN8
+E747  81 0A                     CMPA    #10
+E749  25 10                     BCS     GN9
+E74B  81 31                     CMPA    #$31            lower case a-f
+E74D  25 02                     BCS     GN1
+E74F  80 20                     SUBA    #$20
+E751  80 07             GN1     SUBA    #7
+E753  81 0A                     CMPA    #10
+E755  25 06                     BCS     GN8
+E757  81 10                     CMPA    #16
+E759  24 02                     BCC     GN8
+E75B  0C                GN9     CLC
+E75C  39                        RTS
+E75D  0D                GN8     SEC
+E75E  39                        RTS
+                        
+E75F  BD E6 F2          GETBYT  JSR     INCHX
+E762  BD E7 43          GBYTEA  JSR     GNIBA
+E765  25 10                     BCS     GB9
+E767  48                        ASLA
+E768  48                        ASLA
+E769  48                        ASLA
+E76A  48                        ASLA
+E76B  B7 7F 8E                  STAA    TMP
+E76E  BD E7 40                  JSR     GETNIB
+E771  25 04                     BCS     GB9
+E773  BA 7F 8E                  ORAA    TMP
+E776  0C                        CLC
+E777  39                GB9     RTS
+                        
+                        * 4 hex digits -> X (skips leading spaces), C=1 on error
+E778  BD E6 F2          GETADR  JSR     INCHX
+E77B  81 20                     CMPA    #' '
+E77D  27 F9                     BEQ     GETADR
+E77F  BD E7 62          GADRA   JSR     GBYTEA
+E782  25 0F                     BCS     GA9
+E784  B7 7F 98                  STAA    ADDR
+E787  BD E7 5F                  JSR     GETBYT
+E78A  25 07                     BCS     GA9
+E78C  B7 7F 99                  STAA    ADDR+1
+E78F  FE 7F 98                  LDX     ADDR
+E792  0C                        CLC
+E793  39                GA9     RTS
+                        
+                        ***********************************************************************
+                        * interrupt entry: jump through the RAM vectors (registers already stacked)
+                        ***********************************************************************
+E794  FE 7F 80          IRQENT  LDX     IRQV
+E797  6E 00                     JMP     0,X
+E799  FE 7F 82          SWIENT  LDX     SWIV
+E79C  6E 00                     JMP     0,X
+E79E  FE 7F 84          NMIENT  LDX     NMIV
+E7A1  6E 00                     JMP     0,X
+E7A3  3B                IRQDEF  RTI
+                        
+                        ***********************************************************************
+                        * strings
+                        ***********************************************************************
+E7A4  0D 0A             BANNER  FCB     CR,LF
+E7A6  36 38 30 30 20 44 49 53         FCC     "6800 DISCRETE CPU - MONITOR 1.0  (? = help)"
+E7D1  00                        FCB     0
+E7D2  0D 0A 3E 00       PROMPT  FCB     CR,LF,'>',0
+E7D6  0D 0A             HELP    FCB     CR,LF
+E7D8  4C 20 6C 6F 61 64 20 53         FCC     "L load S19   G aaaa go   M aaaa mem   D aaaa dump"
+E809  0D 0A                     FCB     CR,LF
+E80B  52 20 72 65 67 73 20 20         FCC     "R regs   C continue"
+E81E  00                        FCB     0
+E81F  0D 0A             MBRK    FCB     CR,LF
+E821  42 52 45 41 4B            FCC     "BREAK"
+E826  00                        FCB     0
+E827  0D 0A             MREGS   FCB     CR,LF
+E829  43 43 20 42 20 20 41 20         FCC     "CC B  A  X    PC   SP"
+E83E  0D 0A 00                  FCB     CR,LF,0
+E841  0D 0A             MNOBRK  FCB     CR,LF
+E843  4E 4F 20 42 52 45 41 4B         FCC     "NO BREAK YET"
+E84F  00                        FCB     0
+E850  0D 0A             MLOADED FCB     CR,LF
+E852  4C 4F 41 44 45 44 2C 20         FCC     "LOADED, ERRORS="
+E861  00                        FCB     0
+E862  20 53 54 41 52 54 3D MSTART  FCC     " START="
+E869  00                        FCB     0
+E86A  0D 0A             MIRQ    FCB     CR,LF
+E86C  50 4F 53 54 3A 20 49 52         FCC     "POST: IRQ TEST FAILED"
+E881  00                        FCB     0
+E882  0D 0A             MFAIL   FCB     CR,LF
+E884  50 4F 53 54 20 46 41 49         FCC     "POST FAIL "
+E88E  00                        FCB     0
+                        
+                        ***********************************************************************
+                        * generated tables (branch masks, ALU known answers)
+                        ***********************************************************************
+                        * generated by build_rom.py - do not edit
+                        
+E88F                    BRTAB
+E88F  20 FF FF                  FCB     $20,$FF,$FF
+E892  22 05 05                  FCB     $22,$05,$05
+E895  23 FA FA                  FCB     $23,$FA,$FA
+E898  24 55 55                  FCB     $24,$55,$55
+E89B  25 AA AA                  FCB     $25,$AA,$AA
+E89E  26 0F 0F                  FCB     $26,$0F,$0F
+E8A1  27 F0 F0                  FCB     $27,$F0,$F0
+E8A4  28 33 33                  FCB     $28,$33,$33
+E8A7  29 CC CC                  FCB     $29,$CC,$CC
+E8AA  2A 00 FF                  FCB     $2A,$00,$FF
+E8AD  2B FF 00                  FCB     $2B,$FF,$00
+E8B0  2C CC 33                  FCB     $2C,$CC,$33
+E8B3  2D 33 CC                  FCB     $2D,$33,$CC
+E8B6  2E 0C 03                  FCB     $2E,$0C,$03
+E8B9  2F F3 FC                  FCB     $2F,$F3,$FC
+E8BC  00                        FCB     0
+                        
+                        * op, imm, A, B, CC, A', B', CC', mask
+E8BD                    ALUTAB
+E8BD  8B 01 7F 25 D0 80 25 FA         FCB     $8B,$01,$7F,$25,$D0,$80,$25,$FA,$3F
+E8C6  8B 01 80 DA D1 81 DA D8         FCB     $8B,$01,$80,$DA,$D1,$81,$DA,$D8,$3F
+E8CF  8B 01 00 5A D0 01 5A D0         FCB     $8B,$01,$00,$5A,$D0,$01,$5A,$D0,$3F
+E8D8  8B FF FF A5 D1 FE A5 F9         FCB     $8B,$FF,$FF,$A5,$D1,$FE,$A5,$F9,$3F
+E8E1  8B 01 0F 55 D0 10 55 F0         FCB     $8B,$01,$0F,$55,$D0,$10,$55,$F0,$3F
+E8EA  8B 18 CD 97 D0 E5 97 F8         FCB     $8B,$18,$CD,$97,$D0,$E5,$97,$F8,$3F
+E8F3  89 01 7F 25 D0 80 25 FA         FCB     $89,$01,$7F,$25,$D0,$80,$25,$FA,$3F
+E8FC  89 01 80 DA D1 82 DA D8         FCB     $89,$01,$80,$DA,$D1,$82,$DA,$D8,$3F
+E905  89 01 00 5A D0 01 5A D0         FCB     $89,$01,$00,$5A,$D0,$01,$5A,$D0,$3F
+E90E  89 FF FF A5 D1 FF A5 F9         FCB     $89,$FF,$FF,$A5,$D1,$FF,$A5,$F9,$3F
+E917  89 01 0F 55 D0 10 55 F0         FCB     $89,$01,$0F,$55,$D0,$10,$55,$F0,$3F
+E920  89 2B A8 F2 D1 D4 F2 F8         FCB     $89,$2B,$A8,$F2,$D1,$D4,$F2,$F8,$3F
+E929  80 01 7F 25 D0 7E 25 D0         FCB     $80,$01,$7F,$25,$D0,$7E,$25,$D0,$3F
+E932  80 01 80 DA D1 7F DA D2         FCB     $80,$01,$80,$DA,$D1,$7F,$DA,$D2,$3F
+E93B  80 01 00 5A D0 FF 5A D9         FCB     $80,$01,$00,$5A,$D0,$FF,$5A,$D9,$3F
+E944  80 FF FF A5 D1 00 A5 D4         FCB     $80,$FF,$FF,$A5,$D1,$00,$A5,$D4,$3F
+E94D  80 01 0F 55 D0 0E 55 D0         FCB     $80,$01,$0F,$55,$D0,$0E,$55,$D0,$3F
+E956  80 46 18 42 D0 D2 42 D9         FCB     $80,$46,$18,$42,$D0,$D2,$42,$D9,$3F
+E95F  82 01 7F 25 D0 7E 25 D0         FCB     $82,$01,$7F,$25,$D0,$7E,$25,$D0,$3F
+E968  82 01 80 DA D1 7E DA D2         FCB     $82,$01,$80,$DA,$D1,$7E,$DA,$D2,$3F
+E971  82 01 00 5A D0 FF 5A D9         FCB     $82,$01,$00,$5A,$D0,$FF,$5A,$D9,$3F
+E97A  82 FF FF A5 D1 FF A5 D9         FCB     $82,$FF,$FF,$A5,$D1,$FF,$A5,$D9,$3F
+E983  82 01 0F 55 D0 0E 55 D0         FCB     $82,$01,$0F,$55,$D0,$0E,$55,$D0,$3F
+E98C  82 F7 C6 9C D1 CE 9C D9         FCB     $82,$F7,$C6,$9C,$D1,$CE,$9C,$D9,$3F
+E995  81 01 7F 25 D0 7F 25 D0         FCB     $81,$01,$7F,$25,$D0,$7F,$25,$D0,$3F
+E99E  81 01 80 DA D1 80 DA D2         FCB     $81,$01,$80,$DA,$D1,$80,$DA,$D2,$3F
+E9A7  81 01 00 5A D0 00 5A D9         FCB     $81,$01,$00,$5A,$D0,$00,$5A,$D9,$3F
+E9B0  81 FF FF A5 D1 FF A5 D4         FCB     $81,$FF,$FF,$A5,$D1,$FF,$A5,$D4,$3F
+E9B9  81 01 0F 55 D0 0F 55 D0         FCB     $81,$01,$0F,$55,$D0,$0F,$55,$D0,$3F
+E9C2  81 7A 2B 71 D0 2B 71 D9         FCB     $81,$7A,$2B,$71,$D0,$2B,$71,$D9,$3F
+E9CB  84 01 7F 25 D0 01 25 D0         FCB     $84,$01,$7F,$25,$D0,$01,$25,$D0,$3F
+E9D4  84 01 80 DA D1 00 DA D5         FCB     $84,$01,$80,$DA,$D1,$00,$DA,$D5,$3F
+E9DD  84 01 00 5A D0 00 5A D4         FCB     $84,$01,$00,$5A,$D0,$00,$5A,$D4,$3F
+E9E6  84 FF FF A5 D1 FF A5 D9         FCB     $84,$FF,$FF,$A5,$D1,$FF,$A5,$D9,$3F
+E9EF  84 01 0F 55 D0 01 55 D0         FCB     $84,$01,$0F,$55,$D0,$01,$55,$D0,$3F
+E9F8  84 83 40 1A D1 00 1A D5         FCB     $84,$83,$40,$1A,$D1,$00,$1A,$D5,$3F
+EA01  85 01 7F 25 D0 7F 25 D0         FCB     $85,$01,$7F,$25,$D0,$7F,$25,$D0,$3F
+EA0A  85 01 80 DA D1 80 DA D5         FCB     $85,$01,$80,$DA,$D1,$80,$DA,$D5,$3F
+EA13  85 01 00 5A D0 00 5A D4         FCB     $85,$01,$00,$5A,$D0,$00,$5A,$D4,$3F
+EA1C  85 FF FF A5 D1 FF A5 D9         FCB     $85,$FF,$FF,$A5,$D1,$FF,$A5,$D9,$3F
+EA25  85 01 0F 55 D0 0F 55 D0         FCB     $85,$01,$0F,$55,$D0,$0F,$55,$D0,$3F
+EA2E  85 41 78 22 D0 78 22 D0         FCB     $85,$41,$78,$22,$D0,$78,$22,$D0,$3F
+EA37  88 01 7F 25 D0 7E 25 D0         FCB     $88,$01,$7F,$25,$D0,$7E,$25,$D0,$3F
+EA40  88 01 80 DA D1 81 DA D9         FCB     $88,$01,$80,$DA,$D1,$81,$DA,$D9,$3F
+EA49  88 01 00 5A D0 01 5A D0         FCB     $88,$01,$00,$5A,$D0,$01,$5A,$D0,$3F
+EA52  88 FF FF A5 D1 00 A5 D5         FCB     $88,$FF,$FF,$A5,$D1,$00,$A5,$D5,$3F
+EA5B  88 01 0F 55 D0 0E 55 D0         FCB     $88,$01,$0F,$55,$D0,$0E,$55,$D0,$3F
+EA64  88 5E 80 DA D1 DE DA D9         FCB     $88,$5E,$80,$DA,$D1,$DE,$DA,$D9,$3F
+EA6D  8A 01 7F 25 D0 7F 25 D0         FCB     $8A,$01,$7F,$25,$D0,$7F,$25,$D0,$3F
+EA76  8A 01 80 DA D1 81 DA D9         FCB     $8A,$01,$80,$DA,$D1,$81,$DA,$D9,$3F
+EA7F  8A 01 00 5A D0 01 5A D0         FCB     $8A,$01,$00,$5A,$D0,$01,$5A,$D0,$3F
+EA88  8A FF FF A5 D1 FF A5 D9         FCB     $8A,$FF,$FF,$A5,$D1,$FF,$A5,$D9,$3F
+EA91  8A 01 0F 55 D0 0F 55 D0         FCB     $8A,$01,$0F,$55,$D0,$0F,$55,$D0,$3F
+EA9A  8A 6E 5F 05 D1 7F 05 D1         FCB     $8A,$6E,$5F,$05,$D1,$7F,$05,$D1,$3F
+EAA3  86 01 7F 25 D0 01 25 D0         FCB     $86,$01,$7F,$25,$D0,$01,$25,$D0,$3F
+EAAC  86 01 80 DA D1 01 DA D1         FCB     $86,$01,$80,$DA,$D1,$01,$DA,$D1,$3F
+EAB5  86 01 00 5A D0 01 5A D0         FCB     $86,$01,$00,$5A,$D0,$01,$5A,$D0,$3F
+EABE  86 FF FF A5 D1 FF A5 D9         FCB     $86,$FF,$FF,$A5,$D1,$FF,$A5,$D9,$3F
+EAC7  86 01 0F 55 D0 01 55 D0         FCB     $86,$01,$0F,$55,$D0,$01,$55,$D0,$3F
+EAD0  86 A1 16 4C D0 A1 4C D8         FCB     $86,$A1,$16,$4C,$D0,$A1,$4C,$D8,$3F
+EAD9  CB 01 7F 25 D0 7F 26 D0         FCB     $CB,$01,$7F,$25,$D0,$7F,$26,$D0,$3F
+EAE2  CB 01 80 DA D1 80 DB D8         FCB     $CB,$01,$80,$DA,$D1,$80,$DB,$D8,$3F
+EAEB  CB 01 00 5A D0 00 5B D0         FCB     $CB,$01,$00,$5A,$D0,$00,$5B,$D0,$3F
+EAF4  CB FF FF A5 D1 FF A4 F9         FCB     $CB,$FF,$FF,$A5,$D1,$FF,$A4,$F9,$3F
+EAFD  CB 01 0F 55 D0 0F 56 D0         FCB     $CB,$01,$0F,$55,$D0,$0F,$56,$D0,$3F
+EB06  CB 0F A0 FA D1 A0 09 F1         FCB     $CB,$0F,$A0,$FA,$D1,$A0,$09,$F1,$3F
+EB0F  C9 01 7F 25 D0 7F 26 D0         FCB     $C9,$01,$7F,$25,$D0,$7F,$26,$D0,$3F
+EB18  C9 01 80 DA D1 80 DC D8         FCB     $C9,$01,$80,$DA,$D1,$80,$DC,$D8,$3F
+EB21  C9 01 00 5A D0 00 5B D0         FCB     $C9,$01,$00,$5A,$D0,$00,$5B,$D0,$3F
+EB2A  C9 FF FF A5 D1 FF A5 F9         FCB     $C9,$FF,$FF,$A5,$D1,$FF,$A5,$F9,$3F
+EB33  C9 01 0F 55 D0 0F 56 D0         FCB     $C9,$01,$0F,$55,$D0,$0F,$56,$D0,$3F
+EB3C  C9 2C 05 5F D1 05 8C FA         FCB     $C9,$2C,$05,$5F,$D1,$05,$8C,$FA,$3F
+EB45  C0 01 7F 25 D0 7F 24 D0         FCB     $C0,$01,$7F,$25,$D0,$7F,$24,$D0,$3F
+EB4E  C0 01 80 DA D1 80 D9 D8         FCB     $C0,$01,$80,$DA,$D1,$80,$D9,$D8,$3F
+EB57  C0 01 00 5A D0 00 59 D0         FCB     $C0,$01,$00,$5A,$D0,$00,$59,$D0,$3F
+EB60  C0 FF FF A5 D1 FF A6 D9         FCB     $C0,$FF,$FF,$A5,$D1,$FF,$A6,$D9,$3F
+EB69  C0 01 0F 55 D0 0F 54 D0         FCB     $C0,$01,$0F,$55,$D0,$0F,$54,$D0,$3F
+EB72  C0 AC 49 13 D1 49 67 D1         FCB     $C0,$AC,$49,$13,$D1,$49,$67,$D1,$3F
+EB7B  C2 01 7F 25 D0 7F 24 D0         FCB     $C2,$01,$7F,$25,$D0,$7F,$24,$D0,$3F
+EB84  C2 01 80 DA D1 80 D8 D8         FCB     $C2,$01,$80,$DA,$D1,$80,$D8,$D8,$3F
+EB8D  C2 01 00 5A D0 00 59 D0         FCB     $C2,$01,$00,$5A,$D0,$00,$59,$D0,$3F
+EB96  C2 FF FF A5 D1 FF A5 D9         FCB     $C2,$FF,$FF,$A5,$D1,$FF,$A5,$D9,$3F
+EB9F  C2 01 0F 55 D0 0F 54 D0         FCB     $C2,$01,$0F,$55,$D0,$0F,$54,$D0,$3F
+EBA8  C2 13 81 DB D1 81 C7 D8         FCB     $C2,$13,$81,$DB,$D1,$81,$C7,$D8,$3F
+EBB1  C1 01 7F 25 D0 7F 25 D0         FCB     $C1,$01,$7F,$25,$D0,$7F,$25,$D0,$3F
+EBBA  C1 01 80 DA D1 80 DA D8         FCB     $C1,$01,$80,$DA,$D1,$80,$DA,$D8,$3F
+EBC3  C1 01 00 5A D0 00 5A D0         FCB     $C1,$01,$00,$5A,$D0,$00,$5A,$D0,$3F
+EBCC  C1 FF FF A5 D1 FF A5 D9         FCB     $C1,$FF,$FF,$A5,$D1,$FF,$A5,$D9,$3F
+EBD5  C1 01 0F 55 D0 0F 55 D0         FCB     $C1,$01,$0F,$55,$D0,$0F,$55,$D0,$3F
+EBDE  C1 B8 18 42 D0 18 42 DB         FCB     $C1,$B8,$18,$42,$D0,$18,$42,$DB,$3F
+EBE7  C4 01 7F 25 D0 7F 01 D0         FCB     $C4,$01,$7F,$25,$D0,$7F,$01,$D0,$3F
+EBF0  C4 01 80 DA D1 80 00 D5         FCB     $C4,$01,$80,$DA,$D1,$80,$00,$D5,$3F
+EBF9  C4 01 00 5A D0 00 00 D4         FCB     $C4,$01,$00,$5A,$D0,$00,$00,$D4,$3F
+EC02  C4 FF FF A5 D1 FF A5 D9         FCB     $C4,$FF,$FF,$A5,$D1,$FF,$A5,$D9,$3F
+EC0B  C4 01 0F 55 D0 0F 01 D0         FCB     $C4,$01,$0F,$55,$D0,$0F,$01,$D0,$3F
+EC14  C4 A7 61 3B D1 61 23 D1         FCB     $C4,$A7,$61,$3B,$D1,$61,$23,$D1,$3F
+EC1D  CA 01 7F 25 D0 7F 25 D0         FCB     $CA,$01,$7F,$25,$D0,$7F,$25,$D0,$3F
+EC26  CA 01 80 DA D1 80 DB D9         FCB     $CA,$01,$80,$DA,$D1,$80,$DB,$D9,$3F
+EC2F  CA 01 00 5A D0 00 5B D0         FCB     $CA,$01,$00,$5A,$D0,$00,$5B,$D0,$3F
+EC38  CA FF FF A5 D1 FF FF D9         FCB     $CA,$FF,$FF,$A5,$D1,$FF,$FF,$D9,$3F
+EC41  CA 01 0F 55 D0 0F 55 D0         FCB     $CA,$01,$0F,$55,$D0,$0F,$55,$D0,$3F
+EC4A  CA E9 96 CC D0 96 ED D8         FCB     $CA,$E9,$96,$CC,$D0,$96,$ED,$D8,$3F
+EC53  C8 01 7F 25 D0 7F 24 D0         FCB     $C8,$01,$7F,$25,$D0,$7F,$24,$D0,$3F
+EC5C  C8 01 80 DA D1 80 DB D9         FCB     $C8,$01,$80,$DA,$D1,$80,$DB,$D9,$3F
+EC65  C8 01 00 5A D0 00 5B D0         FCB     $C8,$01,$00,$5A,$D0,$00,$5B,$D0,$3F
+EC6E  C8 FF FF A5 D1 FF 5A D1         FCB     $C8,$FF,$FF,$A5,$D1,$FF,$5A,$D1,$3F
+EC77  C8 01 0F 55 D0 0F 54 D0         FCB     $C8,$01,$0F,$55,$D0,$0F,$54,$D0,$3F
+EC80  C8 C7 0D 57 D1 0D 90 D9         FCB     $C8,$C7,$0D,$57,$D1,$0D,$90,$D9,$3F
+EC89  1B 01 00 03 D0 03 03 D0         FCB     $1B,$01,$00,$03,$D0,$03,$03,$D0,$3F
+EC92  1B 01 01 0A DF 0B 0A D0         FCB     $1B,$01,$01,$0A,$DF,$0B,$0A,$D0,$3F
+EC9B  1B 01 7F 7C D1 FB 7C FA         FCB     $1B,$01,$7F,$7C,$D1,$FB,$7C,$FA,$3F
+ECA4  1B 01 80 83 DE 03 83 D3         FCB     $1B,$01,$80,$83,$DE,$03,$83,$D3,$3F
+ECAD  1B 01 FF FC D5 FB FC F9         FCB     $1B,$01,$FF,$FC,$D5,$FB,$FC,$F9,$3F
+ECB6  10 01 00 03 D0 FD 03 D9         FCB     $10,$01,$00,$03,$D0,$FD,$03,$D9,$3F
+ECBF  10 01 01 0A DF F7 0A D9         FCB     $10,$01,$01,$0A,$DF,$F7,$0A,$D9,$3F
+ECC8  10 01 7F 7C D1 03 7C D0         FCB     $10,$01,$7F,$7C,$D1,$03,$7C,$D0,$3F
+ECD1  10 01 80 83 DE FD 83 D9         FCB     $10,$01,$80,$83,$DE,$FD,$83,$D9,$3F
+ECDA  10 01 FF FC D5 03 FC D0         FCB     $10,$01,$FF,$FC,$D5,$03,$FC,$D0,$3F
+ECE3  11 01 00 03 D0 00 03 D9         FCB     $11,$01,$00,$03,$D0,$00,$03,$D9,$3F
+ECEC  11 01 01 0A DF 01 0A D9         FCB     $11,$01,$01,$0A,$DF,$01,$0A,$D9,$3F
+ECF5  11 01 7F 7C D1 7F 7C D0         FCB     $11,$01,$7F,$7C,$D1,$7F,$7C,$D0,$3F
+ECFE  11 01 80 83 DE 80 83 D9         FCB     $11,$01,$80,$83,$DE,$80,$83,$D9,$3F
+ED07  11 01 FF FC D5 FF FC D0         FCB     $11,$01,$FF,$FC,$D5,$FF,$FC,$D0,$3F
+ED10  16 01 00 03 D0 00 00 D4         FCB     $16,$01,$00,$03,$D0,$00,$00,$D4,$3F
+ED19  16 01 01 0A DF 01 01 D1         FCB     $16,$01,$01,$0A,$DF,$01,$01,$D1,$3F
+ED22  16 01 7F 7C D1 7F 7F D1         FCB     $16,$01,$7F,$7C,$D1,$7F,$7F,$D1,$3F
+ED2B  16 01 80 83 DE 80 80 D8         FCB     $16,$01,$80,$83,$DE,$80,$80,$D8,$3F
+ED34  16 01 FF FC D5 FF FF D9         FCB     $16,$01,$FF,$FC,$D5,$FF,$FF,$D9,$3F
+ED3D  17 01 00 03 D0 03 03 D0         FCB     $17,$01,$00,$03,$D0,$03,$03,$D0,$3F
+ED46  17 01 01 0A DF 0A 0A D1         FCB     $17,$01,$01,$0A,$DF,$0A,$0A,$D1,$3F
+ED4F  17 01 7F 7C D1 7C 7C D1         FCB     $17,$01,$7F,$7C,$D1,$7C,$7C,$D1,$3F
+ED58  17 01 80 83 DE 83 83 D8         FCB     $17,$01,$80,$83,$DE,$83,$83,$D8,$3F
+ED61  17 01 FF FC D5 FC FC D9         FCB     $17,$01,$FF,$FC,$D5,$FC,$FC,$D9,$3F
+ED6A  19 01 00 03 D0 00 03 D4         FCB     $19,$01,$00,$03,$D0,$00,$03,$D4,$3D
+ED73  19 01 00 03 D1 60 03 D1         FCB     $19,$01,$00,$03,$D1,$60,$03,$D1,$3D
+ED7C  19 01 00 03 F0 06 03 F0         FCB     $19,$01,$00,$03,$F0,$06,$03,$F0,$3D
+ED85  19 01 00 03 F1 66 03 F1         FCB     $19,$01,$00,$03,$F1,$66,$03,$F1,$3D
+ED8E  19 01 01 0A D0 01 0A D0         FCB     $19,$01,$01,$0A,$D0,$01,$0A,$D0,$3D
+ED97  19 01 01 0A D1 61 0A D1         FCB     $19,$01,$01,$0A,$D1,$61,$0A,$D1,$3D
+EDA0  19 01 01 0A F0 07 0A F0         FCB     $19,$01,$01,$0A,$F0,$07,$0A,$F0,$3D
+EDA9  19 01 01 0A F1 67 0A F1         FCB     $19,$01,$01,$0A,$F1,$67,$0A,$F1,$3D
+EDB2  19 01 7F 7C D0 85 7C D8         FCB     $19,$01,$7F,$7C,$D0,$85,$7C,$D8,$3D
+EDBB  19 01 7F 7C D1 E5 7C D9         FCB     $19,$01,$7F,$7C,$D1,$E5,$7C,$D9,$3D
+EDC4  19 01 7F 7C F0 85 7C F8         FCB     $19,$01,$7F,$7C,$F0,$85,$7C,$F8,$3D
+EDCD  19 01 7F 7C F1 E5 7C F9         FCB     $19,$01,$7F,$7C,$F1,$E5,$7C,$F9,$3D
+EDD6  19 01 80 83 D0 80 83 D8         FCB     $19,$01,$80,$83,$D0,$80,$83,$D8,$3D
+EDDF  19 01 80 83 D1 E0 83 D9         FCB     $19,$01,$80,$83,$D1,$E0,$83,$D9,$3D
+EDE8  19 01 80 83 F0 86 83 F8         FCB     $19,$01,$80,$83,$F0,$86,$83,$F8,$3D
+EDF1  19 01 80 83 F1 E6 83 F9         FCB     $19,$01,$80,$83,$F1,$E6,$83,$F9,$3D
+EDFA  19 01 81 8A D0 81 8A D8         FCB     $19,$01,$81,$8A,$D0,$81,$8A,$D8,$3D
+EE03  19 01 81 8A D1 E1 8A D9         FCB     $19,$01,$81,$8A,$D1,$E1,$8A,$D9,$3D
+EE0C  19 01 81 8A F0 87 8A F8         FCB     $19,$01,$81,$8A,$F0,$87,$8A,$F8,$3D
+EE15  19 01 81 8A F1 E7 8A F9         FCB     $19,$01,$81,$8A,$F1,$E7,$8A,$F9,$3D
+EE1E  19 01 FE F5 D0 64 F5 D1         FCB     $19,$01,$FE,$F5,$D0,$64,$F5,$D1,$3D
+EE27  19 01 FE F5 D1 64 F5 D1         FCB     $19,$01,$FE,$F5,$D1,$64,$F5,$D1,$3D
+EE30  19 01 FE F5 F0 64 F5 F1         FCB     $19,$01,$FE,$F5,$F0,$64,$F5,$F1,$3D
+EE39  19 01 FE F5 F1 64 F5 F1         FCB     $19,$01,$FE,$F5,$F1,$64,$F5,$F1,$3D
+EE42  19 01 FF FC D0 65 FC D1         FCB     $19,$01,$FF,$FC,$D0,$65,$FC,$D1,$3D
+EE4B  19 01 FF FC D1 65 FC D1         FCB     $19,$01,$FF,$FC,$D1,$65,$FC,$D1,$3D
+EE54  19 01 FF FC F0 65 FC F1         FCB     $19,$01,$FF,$FC,$F0,$65,$FC,$F1,$3D
+EE5D  19 01 FF FC F1 65 FC F1         FCB     $19,$01,$FF,$FC,$F1,$65,$FC,$F1,$3D
+EE66  19 01 0F 6C D0 15 6C D0         FCB     $19,$01,$0F,$6C,$D0,$15,$6C,$D0,$3D
+EE6F  19 01 0F 6C D1 75 6C D1         FCB     $19,$01,$0F,$6C,$D1,$75,$6C,$D1,$3D
+EE78  19 01 0F 6C F0 15 6C F0         FCB     $19,$01,$0F,$6C,$F0,$15,$6C,$F0,$3D
+EE81  19 01 0F 6C F1 75 6C F1         FCB     $19,$01,$0F,$6C,$F1,$75,$6C,$F1,$3D
+EE8A  19 01 10 73 D0 10 73 D0         FCB     $19,$01,$10,$73,$D0,$10,$73,$D0,$3D
+EE93  19 01 10 73 D1 70 73 D1         FCB     $19,$01,$10,$73,$D1,$70,$73,$D1,$3D
+EE9C  19 01 10 73 F0 16 73 F0         FCB     $19,$01,$10,$73,$F0,$16,$73,$F0,$3D
+EEA5  19 01 10 73 F1 76 73 F1         FCB     $19,$01,$10,$73,$F1,$76,$73,$F1,$3D
+EEAE  19 01 99 32 D0 99 32 D8         FCB     $19,$01,$99,$32,$D0,$99,$32,$D8,$3D
+EEB7  19 01 99 32 D1 F9 32 D9         FCB     $19,$01,$99,$32,$D1,$F9,$32,$D9,$3D
+EEC0  19 01 99 32 F0 9F 32 F8         FCB     $19,$01,$99,$32,$F0,$9F,$32,$F8,$3D
+EEC9  19 01 99 32 F1 FF 32 F9         FCB     $19,$01,$99,$32,$F1,$FF,$32,$F9,$3D
+EED2  19 01 9A 39 D0 00 39 D5         FCB     $19,$01,$9A,$39,$D0,$00,$39,$D5,$3D
+EEDB  19 01 9A 39 D1 00 39 D5         FCB     $19,$01,$9A,$39,$D1,$00,$39,$D5,$3D
+EEE4  19 01 9A 39 F0 00 39 F5         FCB     $19,$01,$9A,$39,$F0,$00,$39,$F5,$3D
+EEED  19 01 9A 39 F1 00 39 F5         FCB     $19,$01,$9A,$39,$F1,$00,$39,$F5,$3D
+EEF6  19 01 55 56 D0 55 56 D0         FCB     $19,$01,$55,$56,$D0,$55,$56,$D0,$3D
+EEFF  19 01 55 56 D1 B5 56 D9         FCB     $19,$01,$55,$56,$D1,$B5,$56,$D9,$3D
+EF08  19 01 55 56 F0 5B 56 F0         FCB     $19,$01,$55,$56,$F0,$5B,$56,$F0,$3D
+EF11  19 01 55 56 F1 BB 56 F9         FCB     $19,$01,$55,$56,$F1,$BB,$56,$F9,$3D
+EF1A  19 01 AA A9 D0 10 A9 D1         FCB     $19,$01,$AA,$A9,$D0,$10,$A9,$D1,$3D
+EF23  19 01 AA A9 D1 10 A9 D1         FCB     $19,$01,$AA,$A9,$D1,$10,$A9,$D1,$3D
+EF2C  19 01 AA A9 F0 10 A9 F1         FCB     $19,$01,$AA,$A9,$F0,$10,$A9,$F1,$3D
+EF35  19 01 AA A9 F1 10 A9 F1         FCB     $19,$01,$AA,$A9,$F1,$10,$A9,$F1,$3D
+EF3E  40 01 00 03 D0 00 03 D4         FCB     $40,$01,$00,$03,$D0,$00,$03,$D4,$3F
+EF47  40 01 01 0A DF FF 0A D9         FCB     $40,$01,$01,$0A,$DF,$FF,$0A,$D9,$3F
+EF50  40 01 7F 7C D1 81 7C D9         FCB     $40,$01,$7F,$7C,$D1,$81,$7C,$D9,$3F
+EF59  40 01 80 83 DE 80 83 DB         FCB     $40,$01,$80,$83,$DE,$80,$83,$DB,$3F
+EF62  40 01 FF FC D5 01 FC D1         FCB     $40,$01,$FF,$FC,$D5,$01,$FC,$D1,$3F
+EF6B  43 01 00 03 D0 FF 03 D9         FCB     $43,$01,$00,$03,$D0,$FF,$03,$D9,$3F
+EF74  43 01 01 0A DF FE 0A D9         FCB     $43,$01,$01,$0A,$DF,$FE,$0A,$D9,$3F
+EF7D  43 01 7F 7C D1 80 7C D9         FCB     $43,$01,$7F,$7C,$D1,$80,$7C,$D9,$3F
+EF86  43 01 80 83 DE 7F 83 D1         FCB     $43,$01,$80,$83,$DE,$7F,$83,$D1,$3F
+EF8F  43 01 FF FC D5 00 FC D5         FCB     $43,$01,$FF,$FC,$D5,$00,$FC,$D5,$3F
+EF98  4C 01 00 03 D0 01 03 D0         FCB     $4C,$01,$00,$03,$D0,$01,$03,$D0,$3F
+EFA1  4C 01 01 0A DF 02 0A D1         FCB     $4C,$01,$01,$0A,$DF,$02,$0A,$D1,$3F
+EFAA  4C 01 7F 7C D1 80 7C DB         FCB     $4C,$01,$7F,$7C,$D1,$80,$7C,$DB,$3F
+EFB3  4C 01 80 83 DE 81 83 D8         FCB     $4C,$01,$80,$83,$DE,$81,$83,$D8,$3F
+EFBC  4C 01 FF FC D5 00 FC D5         FCB     $4C,$01,$FF,$FC,$D5,$00,$FC,$D5,$3F
+EFC5  4A 01 00 03 D0 FF 03 D8         FCB     $4A,$01,$00,$03,$D0,$FF,$03,$D8,$3F
+EFCE  4A 01 01 0A DF 00 0A D5         FCB     $4A,$01,$01,$0A,$DF,$00,$0A,$D5,$3F
+EFD7  4A 01 7F 7C D1 7E 7C D1         FCB     $4A,$01,$7F,$7C,$D1,$7E,$7C,$D1,$3F
+EFE0  4A 01 80 83 DE 7F 83 D2         FCB     $4A,$01,$80,$83,$DE,$7F,$83,$D2,$3F
+EFE9  4A 01 FF FC D5 FE FC D9         FCB     $4A,$01,$FF,$FC,$D5,$FE,$FC,$D9,$3F
+EFF2  4D 01 00 03 D0 00 03 D4         FCB     $4D,$01,$00,$03,$D0,$00,$03,$D4,$3F
+EFFB  4D 01 01 0A DF 01 0A D0         FCB     $4D,$01,$01,$0A,$DF,$01,$0A,$D0,$3F
+F004  4D 01 7F 7C D1 7F 7C D0         FCB     $4D,$01,$7F,$7C,$D1,$7F,$7C,$D0,$3F
+F00D  4D 01 80 83 DE 80 83 D8         FCB     $4D,$01,$80,$83,$DE,$80,$83,$D8,$3F
+F016  4D 01 FF FC D5 FF FC D8         FCB     $4D,$01,$FF,$FC,$D5,$FF,$FC,$D8,$3F
+F01F  4F 01 00 03 D0 00 03 D4         FCB     $4F,$01,$00,$03,$D0,$00,$03,$D4,$3F
+F028  4F 01 01 0A DF 00 0A D4         FCB     $4F,$01,$01,$0A,$DF,$00,$0A,$D4,$3F
+F031  4F 01 7F 7C D1 00 7C D4         FCB     $4F,$01,$7F,$7C,$D1,$00,$7C,$D4,$3F
+F03A  4F 01 80 83 DE 00 83 D4         FCB     $4F,$01,$80,$83,$DE,$00,$83,$D4,$3F
+F043  4F 01 FF FC D5 00 FC D4         FCB     $4F,$01,$FF,$FC,$D5,$00,$FC,$D4,$3F
+F04C  48 01 00 03 D0 00 03 D4         FCB     $48,$01,$00,$03,$D0,$00,$03,$D4,$3F
+F055  48 01 01 0A DF 02 0A D0         FCB     $48,$01,$01,$0A,$DF,$02,$0A,$D0,$3F
+F05E  48 01 7F 7C D1 FE 7C DA         FCB     $48,$01,$7F,$7C,$D1,$FE,$7C,$DA,$3F
+F067  48 01 80 83 DE 00 83 D7         FCB     $48,$01,$80,$83,$DE,$00,$83,$D7,$3F
+F070  48 01 FF FC D5 FE FC D9         FCB     $48,$01,$FF,$FC,$D5,$FE,$FC,$D9,$3F
+F079  47 01 00 03 D0 00 03 D4         FCB     $47,$01,$00,$03,$D0,$00,$03,$D4,$3F
+F082  47 01 01 0A DF 00 0A D7         FCB     $47,$01,$01,$0A,$DF,$00,$0A,$D7,$3F
+F08B  47 01 7F 7C D1 3F 7C D3         FCB     $47,$01,$7F,$7C,$D1,$3F,$7C,$D3,$3F
+F094  47 01 80 83 DE C0 83 DA         FCB     $47,$01,$80,$83,$DE,$C0,$83,$DA,$3F
+F09D  47 01 FF FC D5 FF FC D9         FCB     $47,$01,$FF,$FC,$D5,$FF,$FC,$D9,$3F
+F0A6  44 01 00 03 D0 00 03 D4         FCB     $44,$01,$00,$03,$D0,$00,$03,$D4,$3F
+F0AF  44 01 01 0A DF 00 0A D7         FCB     $44,$01,$01,$0A,$DF,$00,$0A,$D7,$3F
+F0B8  44 01 7F 7C D1 3F 7C D3         FCB     $44,$01,$7F,$7C,$D1,$3F,$7C,$D3,$3F
+F0C1  44 01 80 83 DE 40 83 D0         FCB     $44,$01,$80,$83,$DE,$40,$83,$D0,$3F
+F0CA  44 01 FF FC D5 7F FC D3         FCB     $44,$01,$FF,$FC,$D5,$7F,$FC,$D3,$3F
+F0D3  49 01 00 03 D0 00 03 D4         FCB     $49,$01,$00,$03,$D0,$00,$03,$D4,$3F
+F0DC  49 01 01 0A DF 03 0A D0         FCB     $49,$01,$01,$0A,$DF,$03,$0A,$D0,$3F
+F0E5  49 01 7F 7C D1 FF 7C DA         FCB     $49,$01,$7F,$7C,$D1,$FF,$7C,$DA,$3F
+F0EE  49 01 80 83 DE 00 83 D7         FCB     $49,$01,$80,$83,$DE,$00,$83,$D7,$3F
+F0F7  49 01 FF FC D5 FF FC D9         FCB     $49,$01,$FF,$FC,$D5,$FF,$FC,$D9,$3F
+F100  46 01 00 03 D0 00 03 D4         FCB     $46,$01,$00,$03,$D0,$00,$03,$D4,$3F
+F109  46 01 01 0A DF 80 0A D9         FCB     $46,$01,$01,$0A,$DF,$80,$0A,$D9,$3F
+F112  46 01 7F 7C D1 BF 7C D9         FCB     $46,$01,$7F,$7C,$D1,$BF,$7C,$D9,$3F
+F11B  46 01 80 83 DE 40 83 D0         FCB     $46,$01,$80,$83,$DE,$40,$83,$D0,$3F
+F124  46 01 FF FC D5 FF FC D9         FCB     $46,$01,$FF,$FC,$D5,$FF,$FC,$D9,$3F
+F12D  50 01 00 03 D0 00 FD D9         FCB     $50,$01,$00,$03,$D0,$00,$FD,$D9,$3F
+F136  50 01 01 0A DF 01 F6 D9         FCB     $50,$01,$01,$0A,$DF,$01,$F6,$D9,$3F
+F13F  50 01 7F 7C D1 7F 84 D9         FCB     $50,$01,$7F,$7C,$D1,$7F,$84,$D9,$3F
+F148  50 01 80 83 DE 80 7D D1         FCB     $50,$01,$80,$83,$DE,$80,$7D,$D1,$3F
+F151  50 01 FF FC D5 FF 04 D1         FCB     $50,$01,$FF,$FC,$D5,$FF,$04,$D1,$3F
+F15A  5C 01 00 03 D0 00 04 D0         FCB     $5C,$01,$00,$03,$D0,$00,$04,$D0,$3F
+F163  5C 01 01 0A DF 01 0B D1         FCB     $5C,$01,$01,$0A,$DF,$01,$0B,$D1,$3F
+F16C  5C 01 7F 7C D1 7F 7D D1         FCB     $5C,$01,$7F,$7C,$D1,$7F,$7D,$D1,$3F
+F175  5C 01 80 83 DE 80 84 D8         FCB     $5C,$01,$80,$83,$DE,$80,$84,$D8,$3F
+F17E  5C 01 FF FC D5 FF FD D9         FCB     $5C,$01,$FF,$FC,$D5,$FF,$FD,$D9,$3F
+F187  5A 01 00 03 D0 00 02 D0         FCB     $5A,$01,$00,$03,$D0,$00,$02,$D0,$3F
+F190  5A 01 01 0A DF 01 09 D1         FCB     $5A,$01,$01,$0A,$DF,$01,$09,$D1,$3F
+F199  5A 01 7F 7C D1 7F 7B D1         FCB     $5A,$01,$7F,$7C,$D1,$7F,$7B,$D1,$3F
+F1A2  5A 01 80 83 DE 80 82 D8         FCB     $5A,$01,$80,$83,$DE,$80,$82,$D8,$3F
+F1AB  5A 01 FF FC D5 FF FB D9         FCB     $5A,$01,$FF,$FC,$D5,$FF,$FB,$D9,$3F
+F1B4  54 01 00 03 D0 00 01 D3         FCB     $54,$01,$00,$03,$D0,$00,$01,$D3,$3F
+F1BD  54 01 01 0A DF 01 05 D0         FCB     $54,$01,$01,$0A,$DF,$01,$05,$D0,$3F
+F1C6  54 01 7F 7C D1 7F 3E D0         FCB     $54,$01,$7F,$7C,$D1,$7F,$3E,$D0,$3F
+F1CF  54 01 80 83 DE 80 41 D3         FCB     $54,$01,$80,$83,$DE,$80,$41,$D3,$3F
+F1D8  54 01 FF FC D5 FF 7E D0         FCB     $54,$01,$FF,$FC,$D5,$FF,$7E,$D0,$3F
+F1E1  56 01 00 03 D0 00 01 D3         FCB     $56,$01,$00,$03,$D0,$00,$01,$D3,$3F
+F1EA  56 01 01 0A DF 01 85 DA         FCB     $56,$01,$01,$0A,$DF,$01,$85,$DA,$3F
+F1F3  56 01 7F 7C D1 7F BE DA         FCB     $56,$01,$7F,$7C,$D1,$7F,$BE,$DA,$3F
+F1FC  56 01 80 83 DE 80 41 D3         FCB     $56,$01,$80,$83,$DE,$80,$41,$D3,$3F
+F205  56 01 FF FC D5 FF FE DA         FCB     $56,$01,$FF,$FC,$D5,$FF,$FE,$DA,$3F
+F20E  0C 01 00 03 D0 00 03 D0         FCB     $0C,$01,$00,$03,$D0,$00,$03,$D0,$3F
+F217  0C 01 01 0A DF 01 0A DE         FCB     $0C,$01,$01,$0A,$DF,$01,$0A,$DE,$3F
+F220  0C 01 7F 7C D1 7F 7C D0         FCB     $0C,$01,$7F,$7C,$D1,$7F,$7C,$D0,$3F
+F229  0C 01 80 83 DE 80 83 DE         FCB     $0C,$01,$80,$83,$DE,$80,$83,$DE,$3F
+F232  0C 01 FF FC D5 FF FC D4         FCB     $0C,$01,$FF,$FC,$D5,$FF,$FC,$D4,$3F
+F23B  0D 01 00 03 D0 00 03 D1         FCB     $0D,$01,$00,$03,$D0,$00,$03,$D1,$3F
+F244  0D 01 01 0A DF 01 0A DF         FCB     $0D,$01,$01,$0A,$DF,$01,$0A,$DF,$3F
+F24D  0D 01 7F 7C D1 7F 7C D1         FCB     $0D,$01,$7F,$7C,$D1,$7F,$7C,$D1,$3F
+F256  0D 01 80 83 DE 80 83 DF         FCB     $0D,$01,$80,$83,$DE,$80,$83,$DF,$3F
+F25F  0D 01 FF FC D5 FF FC D5         FCB     $0D,$01,$FF,$FC,$D5,$FF,$FC,$D5,$3F
+F268  0A 01 00 03 D0 00 03 D0         FCB     $0A,$01,$00,$03,$D0,$00,$03,$D0,$3F
+F271  0A 01 01 0A DF 01 0A DD         FCB     $0A,$01,$01,$0A,$DF,$01,$0A,$DD,$3F
+F27A  0A 01 7F 7C D1 7F 7C D1         FCB     $0A,$01,$7F,$7C,$D1,$7F,$7C,$D1,$3F
+F283  0A 01 80 83 DE 80 83 DC         FCB     $0A,$01,$80,$83,$DE,$80,$83,$DC,$3F
+F28C  0A 01 FF FC D5 FF FC D5         FCB     $0A,$01,$FF,$FC,$D5,$FF,$FC,$D5,$3F
+F295  0B 01 00 03 D0 00 03 D2         FCB     $0B,$01,$00,$03,$D0,$00,$03,$D2,$3F
+F29E  0B 01 01 0A DF 01 0A DF         FCB     $0B,$01,$01,$0A,$DF,$01,$0A,$DF,$3F
+F2A7  0B 01 7F 7C D1 7F 7C D3         FCB     $0B,$01,$7F,$7C,$D1,$7F,$7C,$D3,$3F
+F2B0  0B 01 80 83 DE 80 83 DE         FCB     $0B,$01,$80,$83,$DE,$80,$83,$DE,$3F
+F2B9  0B 01 FF FC D5 FF FC D7         FCB     $0B,$01,$FF,$FC,$D5,$FF,$FC,$D7,$3F
+F2C2  07 01 00 03 D0 D0 03 D0         FCB     $07,$01,$00,$03,$D0,$D0,$03,$D0,$3F
+F2CB  07 01 01 0A DF DF 0A DF         FCB     $07,$01,$01,$0A,$DF,$DF,$0A,$DF,$3F
+F2D4  07 01 7F 7C D1 D1 7C D1         FCB     $07,$01,$7F,$7C,$D1,$D1,$7C,$D1,$3F
+F2DD  07 01 80 83 DE DE 83 DE         FCB     $07,$01,$80,$83,$DE,$DE,$83,$DE,$3F
+F2E6  07 01 FF FC D5 D5 FC D5         FCB     $07,$01,$FF,$FC,$D5,$D5,$FC,$D5,$3F
+F2EF  00                        FCB     0
+                        
+                        ***********************************************************************
+                        * page-crossing branches, placed so both branches cross a page edge
+                        ***********************************************************************
+FDF8                            ORG     $FDF8
+FDF8  20 10             PGX1    BRA     PGX2            $FDF8 -> $FE0A  forward across $FE00
+FDFA  7E E3 04          PGX3    JMP     PGXRET
+FE0A                            ORG     $FE0A
+FE0A  20 EE             PGX2    BRA     PGX3            $FE0A -> $FDFA  backward across $FE00
+                        
+                        ***********************************************************************
+                        * vectors
+                        ***********************************************************************
+FFF8                            ORG     $FFF8
+FFF8  E7 94                     FDB     IRQENT
+FFFA  E7 99                     FDB     SWIENT
+FFFC  E7 9E                     FDB     NMIENT
+FFFE  E0 00                     FDB     RESET
+0000                            END
