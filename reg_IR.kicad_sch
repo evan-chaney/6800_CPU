@@ -5350,7 +5350,7 @@
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board no)
+		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
@@ -5524,7 +5524,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 142.24 48.26 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5682,7 +5682,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "1uF X7R 25V"
 			(at 57.15 109.22 90)
 			(show_name no)
 			(do_not_autoplace no)

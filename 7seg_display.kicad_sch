@@ -3410,7 +3410,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 62.23 143.51 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4074,7 +4074,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 121.92 99.06 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4989,7 +4989,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-20_W7.62mm"
+		(property "Footprint" "Package_DIP:DIP-20_W7.62mm_Socket_LongPads"
 			(at 129.54 140.716 0)
 			(hide yes)
 			(show_name no)
@@ -5013,6 +5013,17 @@
 		)
 		(property "Description" "High-performance EE PLD, PAL Device Emulation / PAL Replacement, DIP-20"
 			(at 129.54 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ATF16V8B-15PU"
+			(at 129.54 121.92 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5838,7 +5849,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-20_W7.62mm"
+		(property "Footprint" "Package_DIP:DIP-20_W7.62mm_Socket_LongPads"
 			(at 69.85 185.166 0)
 			(hide yes)
 			(show_name no)
@@ -5862,6 +5873,17 @@
 		)
 		(property "Description" "High-performance EE PLD, PAL Device Emulation / PAL Replacement, DIP-20"
 			(at 69.85 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ATF16V8B-15PU"
+			(at 69.85 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6684,7 +6706,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q"
+		(property "Footprint" "Local Project:EG1206A_EWI"
 			(at 217.17 119.38 0)
 			(hide yes)
 			(show_name no)

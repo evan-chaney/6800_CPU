@@ -3142,7 +3142,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 119.38 106.68 90)
 			(show_name no)
 			(do_not_autoplace no)

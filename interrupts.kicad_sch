@@ -9573,7 +9573,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 267.97 78.74 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9732,7 +9732,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 95.25 132.08 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10440,7 +10440,7 @@
 				)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 71.12 34.29 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11185,7 +11185,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 17.78 134.6199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11345,7 +11345,7 @@
 				)
 			)
 		)
-		(property "Value" "100 ohms"
+		(property "Value" "100 Ohms"
 			(at 87.63 62.23 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12052,7 +12052,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 80.01 158.75 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12727,7 +12727,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H4.3mm"
+		(property "Footprint" "Local Project:SW4_TL1100EF160Q_EWI"
 			(at 78.74 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -12797,7 +12797,7 @@
 				)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 72.39 107.95 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14319,7 +14319,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF X7R"
+		(property "Value" "1uF X7R 25V"
 			(at 87.884 34.036 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14666,7 +14666,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 67.31 128.27 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15507,7 +15507,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 34.29 176.5299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15783,7 +15783,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 20.32 80.0099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15864,7 +15864,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 120.65 151.13 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17062,7 +17062,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 41.91 96.52 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17849,7 +17849,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 233.68 132.08 90)
 			(show_name no)
 			(do_not_autoplace no)

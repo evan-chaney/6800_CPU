@@ -6714,7 +6714,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 113.03 161.2899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6875,7 +6875,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10k Ohms"
 			(at 156.21 80.0099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7079,7 +7079,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 151.13 146.0499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7355,7 +7355,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 142.24 69.85 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7567,7 +7567,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Local Project:28P6_ATM"
+		(property "Footprint" "Package_DIP:DIP-28_W15.24mm_Socket_LongPads"
 			(at 96.52 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -7937,7 +7937,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board no)
 		(in_pos_files yes)
 		(dnp no)

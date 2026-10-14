@@ -3859,7 +3859,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10k Ohms"
 			(at 177.8 109.22 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4331,7 +4331,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 85.09 153.67 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4583,7 +4583,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 128.27 59.69 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5211,7 +5211,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 186.69 140.97 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5448,7 +5448,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "10k Ohms"
 			(at 165.1 116.84 90)
 			(show_name no)
 			(do_not_autoplace no)

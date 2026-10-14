@@ -2986,12 +2986,6 @@
 		(uuid "73116bd9-9ac5-47fa-a506-5c7bdc4a9280")
 	)
 	(junction
-		(at 92.71 66.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "96e3d779-0c21-4415-8675-3db6f1110cfb")
-	)
-	(junction
 		(at 161.29 62.23)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3132,16 +3126,6 @@
 			(type default)
 		)
 		(uuid "9514480f-a73e-41d1-b7c4-16f8369c3778")
-	)
-	(wire
-		(pts
-			(xy 87.63 66.04) (xy 92.71 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a2f9feab-9623-42ce-ba43-a1b6655017a6")
 	)
 	(wire
 		(pts
@@ -5632,7 +5616,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q"
+		(property "Footprint" "Local Project:1101A2CQEA"
 			(at 102.87 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -10135,7 +10119,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"
 			(at 172.72 58.42 0)
 			(hide yes)
 			(show_name no)

@@ -7521,16 +7521,6 @@
 		)
 		(uuid "8b75c02f-1276-41e2-966f-4c578a331b72")
 	)
-	(text "change to NLA9306??"
-		(exclude_from_sim no)
-		(at 186.69 115.824 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "8f42aa7e-1738-441b-8b3f-38cb95da1828")
-	)
 	(text "I2C Pullups"
 		(exclude_from_sim no)
 		(at 227.33 136.144 0)
@@ -11964,7 +11954,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H4.3mm"
+		(property "Footprint" "Local Project:SW4_TL1100EF160Q_EWI"
 			(at 69.85 15.24 0)
 			(hide yes)
 			(show_name no)
@@ -12961,7 +12951,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 199.39 93.98 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14814,7 +14804,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "PCA9306"
+		(property "Value" "NLA9306"
 			(at 188.8333 125.73 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14825,7 +14815,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm"
+		(property "Footprint" "Package_SO:TSSOP-8_4.4x3mm_P0.65mm"
 			(at 176.53 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -15275,7 +15265,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 260.35 72.39 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15867,7 +15857,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "1uF X7R 25V"
 			(at 46.99 85.09 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16089,7 +16079,7 @@
 		(body_style 1)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board no)
+		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
@@ -16750,7 +16740,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 104.14 13.97 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17478,7 +17468,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "1uF X7R 25V"
 			(at 13.97 6.35 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19245,7 +19235,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 144.78 127 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19816,7 +19806,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 176.53 92.71 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19896,7 +19886,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 215.9 26.67 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20055,7 +20045,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 46.99 96.52 90)
 			(show_name no)
 			(do_not_autoplace no)

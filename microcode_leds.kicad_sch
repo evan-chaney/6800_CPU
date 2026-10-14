@@ -1076,7 +1076,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 130.81 67.31 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1247,7 +1247,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 74.93 77.47 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1327,7 +1327,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 106.68 88.9 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1407,7 +1407,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 130.81 77.47 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1487,7 +1487,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 106.68 77.47 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1567,7 +1567,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 167.64 77.47 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1647,7 +1647,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 74.93 57.15 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1727,7 +1727,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 130.81 46.99 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1807,7 +1807,7 @@
 				)
 			)
 		)
-		(property "Value" "1k omhs"
+		(property "Value" "1k Ohms"
 			(at 74.93 46.99 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1887,7 +1887,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 106.68 57.15 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2058,7 +2058,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 74.93 100.33 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2229,7 +2229,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 167.64 46.99 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2400,7 +2400,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 74.93 88.9 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2571,7 +2571,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 130.81 88.9 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2742,7 +2742,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 106.68 100.33 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2822,7 +2822,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 167.64 57.15 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3084,7 +3084,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 167.64 100.33 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3164,7 +3164,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 167.64 88.9 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3244,7 +3244,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 167.64 67.31 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3324,7 +3324,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 106.68 46.99 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3677,7 +3677,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 130.81 57.15 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4303,7 +4303,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 106.68 67.31 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4474,7 +4474,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 74.93 67.31 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4736,7 +4736,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 130.81 100.33 90)
 			(show_name no)
 			(do_not_autoplace no)

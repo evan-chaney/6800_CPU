@@ -6197,7 +6197,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 151.13 52.07 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7308,7 +7308,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 220.98 100.33 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7388,7 +7388,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 68.58 124.46 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8908,7 +8908,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 111.76 48.26 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9538,7 +9538,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 134.62 125.73 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9697,7 +9697,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 44.45 52.07 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9972,7 +9972,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 267.97 36.83 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10210,7 +10210,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 130.81 90.17 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10414,7 +10414,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 181.61 100.33 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11389,7 +11389,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 231.14 48.26 90)
 			(show_name no)
 			(do_not_autoplace no)

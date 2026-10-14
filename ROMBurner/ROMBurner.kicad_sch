@@ -2785,7 +2785,7 @@
 	)
 	(text "I/O to EEPROM, multiple footprints"
 		(exclude_from_sim no)
-		(at 164.846 31.496 0)
+		(at 173.99 30.988 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4248,7 +4248,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PCM_Resistor_THT_AKL:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"
+		(property "Footprint" "PCM_Resistor_THT_AKL:R_Axial_DIN0207_L6.3mm_D2.5mm_P12.70mm_Horizontal"
 			(at 68.58 169.672 0)
 			(hide yes)
 			(show_name no)
@@ -4620,7 +4620,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PCM_Resistor_THT_AKL:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"
+		(property "Footprint" "PCM_Resistor_THT_AKL:R_Axial_DIN0207_L6.3mm_D2.5mm_P12.70mm_Horizontal"
 			(at 68.58 179.832 0)
 			(hide yes)
 			(show_name no)
@@ -4711,7 +4711,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PCM_Resistor_THT_AKL:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"
+		(property "Footprint" "PCM_Resistor_THT_AKL:R_Axial_DIN0207_L6.3mm_D2.5mm_P12.70mm_Horizontal"
 			(at 68.58 156.972 0)
 			(hide yes)
 			(show_name no)
@@ -5104,7 +5104,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp yes)
@@ -5621,7 +5621,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D10.0mm_P3.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm"
 			(at 85.3948 31.75 0)
 			(hide yes)
 			(show_name no)

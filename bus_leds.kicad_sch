@@ -2995,6 +2995,30 @@
 			)
 		)
 	)
+	(global_label "DATA_LED_POWER_SW"
+		(shape input)
+		(at 99.06 123.19 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d229ee76-f5b1-4623-a36f-6a83d1319d27")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 99.06 100.3083 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
 	(global_label "CCR_N"
 		(shape input)
 		(at 148.59 21.59 0)
@@ -3051,7 +3075,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q"
+		(property "Footprint" "Local Project:EG1206A_EWI"
 			(at 88.9 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -4455,7 +4479,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1k Ohms"
 			(at 105.537 22.86 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4839,7 +4863,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q"
+		(property "Footprint" "Local Project:EG1206A_EWI"
 			(at 86.36 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5082,7 +5106,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1k Ohms"
 			(at 109.347 101.6 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5364,7 +5388,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q"
+		(property "Footprint" "Local Project:EG1206A_EWI"
 			(at 76.2 50.8 0)
 			(hide yes)
 			(show_name no)

@@ -1151,7 +1151,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 105.41 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1702,7 +1702,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 90.17 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1860,7 +1860,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 175.26 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1942,7 +1942,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 76.2 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2259,7 +2259,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 161.29 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2417,7 +2417,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 147.32 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2577,7 +2577,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 133.35 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2659,7 +2659,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 119.38 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)

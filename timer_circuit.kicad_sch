@@ -5024,6 +5024,289 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Switch:SW_SPST_LED"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SW_SPST_LED"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Single Pole Single Throw (SPST) switch with LED, generic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "switch SPST LED OFF-ON"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SW_SPST_LED_0_0"
+				(polyline
+					(pts
+						(xy -2.54 0) (xy 2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.413 -1.524) (xy -2.413 -2.159) (xy -1.778 -2.159)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.413 -2.159) (xy -1.143 -0.889)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.143 -1.524) (xy -1.143 -2.159) (xy -0.508 -2.159)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.143 -2.159) (xy 0.127 -0.889)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 1.27) (xy -0.635 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 0) (xy 1.27 1.27) (xy 1.27 -1.27) (xy -0.635 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "SW_SPST_LED_0_1"
+				(circle
+					(center -2.032 2.54)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 2.794) (xy 2.032 4.318)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 2.54)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 2.54 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SW_SPST_LED_1_1"
+				(rectangle
+					(start -3.175 5.08)
+					(end 3.175 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Timer:SE555P"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -6814,16 +7097,6 @@
 	)
 	(wire
 		(pts
-			(xy 259.08 13.97) (xy 259.08 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2d56571c-e817-4f64-8f96-f70823c4ab3d")
-	)
-	(wire
-		(pts
 			(xy 46.99 40.64) (xy 40.64 40.64)
 		)
 		(stroke
@@ -6984,16 +7257,6 @@
 	)
 	(wire
 		(pts
-			(xy 257.81 59.69) (xy 259.08 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5eb42cd0-bd2a-4c8c-915c-b52c2eb1e6ee")
-	)
-	(wire
-		(pts
 			(xy 142.24 50.8) (xy 144.78 50.8)
 		)
 		(stroke
@@ -7031,6 +7294,16 @@
 			(type default)
 		)
 		(uuid "6101c49c-1c5a-463a-9779-c808ebb0cf0d")
+	)
+	(wire
+		(pts
+			(xy 237.49 74.93) (xy 233.68 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "65595262-3f53-4a83-8a71-1d269bfefa86")
 	)
 	(wire
 		(pts
@@ -7074,6 +7347,16 @@
 	)
 	(wire
 		(pts
+			(xy 251.46 74.93) (xy 251.46 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "83d24d4e-99e0-4a9a-9cdd-d3c2ac011aaa")
+	)
+	(wire
+		(pts
 			(xy 187.96 125.73) (xy 187.96 130.81)
 		)
 		(stroke
@@ -7084,7 +7367,7 @@
 	)
 	(wire
 		(pts
-			(xy 233.68 57.15) (xy 233.68 68.58)
+			(xy 233.68 57.15) (xy 233.68 72.39)
 		)
 		(stroke
 			(width 0)
@@ -7234,6 +7517,16 @@
 	)
 	(wire
 		(pts
+			(xy 223.52 68.58) (xy 223.52 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c95f6d5b-19a9-4d00-b59e-6104754ea4cc")
+	)
+	(wire
+		(pts
 			(xy 210.82 57.15) (xy 214.63 57.15)
 		)
 		(stroke
@@ -7271,6 +7564,16 @@
 			(type default)
 		)
 		(uuid "d925f6e3-b9ac-4cf6-a2b4-8d7a954a491e")
+	)
+	(wire
+		(pts
+			(xy 245.11 74.93) (xy 251.46 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "da86449a-d0b2-4d26-a97e-65e96b5c6e5f")
 	)
 	(wire
 		(pts
@@ -7471,6 +7774,16 @@
 			(justify right bottom)
 		)
 		(uuid "12aea2e4-d5c3-4bbf-860f-650ef957a696")
+	)
+	(label "MODE_Q_BAR"
+		(at 251.46 68.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1388d6a7-bc47-4b92-956c-34e22ad5a158")
 	)
 	(label "CAN_OUT"
 		(at 99.06 55.88 0)
@@ -7713,7 +8026,7 @@
 		(uuid "d08bc592-b13d-436b-880d-3788d05c79b5")
 	)
 	(label "CLOCK_MODE_Selector_Output"
-		(at 251.46 77.47 0)
+		(at 255.27 83.82 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7970,6 +8283,30 @@
 			)
 		)
 	)
+	(global_label "DATA_LED_POWER_SW"
+		(shape input)
+		(at 223.52 74.93 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d4b18cd4-05c6-42fe-a5b9-2404155fda42")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 200.6383 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
 	(global_label "CLOCK"
 		(shape input)
 		(at 45.72 135.89 180)
@@ -8044,7 +8381,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_US")
-		(at 247.65 77.47 90)
+		(at 251.46 83.82 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8055,7 +8392,7 @@
 		(fields_autoplaced yes)
 		(uuid "01cc738c-fd97-4709-8117-fd32ef0bec70")
 		(property "Reference" "R95"
-			(at 247.65 71.12 90)
+			(at 251.46 77.47 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8064,8 +8401,8 @@
 				)
 			)
 		)
-		(property "Value" "10k ohms"
-			(at 247.65 73.66 90)
+		(property "Value" "10k Ohms"
+			(at 251.46 80.01 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8075,7 +8412,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
-			(at 247.904 76.454 90)
+			(at 251.714 82.804 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8086,7 +8423,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 247.65 77.47 0)
+			(at 251.46 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8097,7 +8434,7 @@
 			)
 		)
 		(property "Description" "Resistor, US symbol"
-			(at 247.65 77.47 0)
+			(at 251.46 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8519,7 +8856,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 243.84 77.47 270)
+		(at 247.65 83.82 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8530,7 +8867,7 @@
 		(fields_autoplaced yes)
 		(uuid "0d148679-4a24-480e-88c0-d740e2c4e8c3")
 		(property "Reference" "#PWR093"
-			(at 237.49 77.47 0)
+			(at 241.3 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8541,7 +8878,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 240.03 77.4699 90)
+			(at 243.84 83.8199 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8552,7 +8889,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 243.84 77.47 0)
+			(at 247.65 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8563,7 +8900,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 243.84 77.47 0)
+			(at 247.65 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8574,7 +8911,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 243.84 77.47 0)
+			(at 247.65 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9435,8 +9772,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Switch:SW_Push")
-		(at 228.6 68.58 0)
+		(lib_id "Switch:SW_SPST_LED")
+		(at 228.6 74.93 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9447,7 +9784,7 @@
 		(fields_autoplaced yes)
 		(uuid "2736e62e-99e1-42be-b616-4a5b90a42fc0")
 		(property "Reference" "SW3"
-			(at 228.6 60.96 0)
+			(at 228.6 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9457,7 +9794,7 @@
 			)
 		)
 		(property "Value" "SW_Step"
-			(at 228.6 63.5 0)
+			(at 228.6 67.31 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9466,8 +9803,8 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H4.3mm"
-			(at 228.6 63.5 0)
+		(property "Footprint" "Local Project:TL1240RQ1JCLR"
+			(at 228.6 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9478,7 +9815,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 228.6 63.5 0)
+			(at 228.6 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9488,8 +9825,8 @@
 				)
 			)
 		)
-		(property "Description" "Push button switch, generic, two pins"
-			(at 228.6 68.58 0)
+		(property "Description" "Single Pole Single Throw (SPST) switch with LED, generic"
+			(at 228.6 74.93 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9504,6 +9841,12 @@
 		)
 		(pin "2"
 			(uuid "5124ddc5-88d6-4c2a-b117-cdaf9d4f3ce6")
+		)
+		(pin "4"
+			(uuid "84753a74-f394-4cf8-932c-3422939741c4")
+		)
+		(pin "3"
+			(uuid "0918598b-56f1-4c43-a68e-2a1a8cd884ea")
 		)
 		(instances
 			(project "6800_CPU"
@@ -9772,7 +10115,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 143.5101 133.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9933,7 +10276,7 @@
 				)
 			)
 		)
-		(property "Value" "100k ohms"
+		(property "Value" "100k Ohms"
 			(at 124.46 105.41 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10718,7 +11061,7 @@
 				)
 			)
 		)
-		(property "Value" "1k ohms"
+		(property "Value" "1k Ohms"
 			(at 121.92 54.61 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11769,7 +12112,7 @@
 				)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 218.44 53.34 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12639,7 +12982,7 @@
 				)
 			)
 		)
-		(property "Value" "10k ohms"
+		(property "Value" "10k Ohms"
 			(at 184.15 86.36 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12798,7 +13141,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 34.2901 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12880,7 +13223,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "1uF X7R 25V"
 			(at 237.49 54.6099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13278,7 +13621,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 90.1701 137.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13438,7 +13781,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 182.8801 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13598,7 +13941,7 @@
 				)
 			)
 		)
-		(property "Value" "330 ohms"
+		(property "Value" "330 Ohms"
 			(at 50.8 36.83 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14196,7 +14539,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H4.3mm"
+		(property "Footprint" "Local Project:SW4_TL1100EF160Q_EWI"
 			(at 167.64 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -14354,7 +14697,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q"
+		(property "Footprint" "Local Project:EG1206A_EWI"
 			(at 233.68 26.67 0)
 			(hide yes)
 			(show_name no)
@@ -15037,6 +15380,86 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_US")
+		(at 241.3 74.93 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "df603e0e-9004-4e1e-b149-95e33cf23cb0")
+		(property "Reference" "R96"
+			(at 241.3 68.58 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k Ohms"
+			(at 241.3 71.12 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"
+			(at 241.554 73.914 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 241.3 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, US symbol"
+			(at 241.3 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6c6d525d-dac4-4f46-b496-79eaae300295")
+		)
+		(pin "2"
+			(uuid "883bc9db-f52d-4908-b9a6-0679a8bd7724")
+		)
+		(instances
+			(project "6800_CPU"
+				(path "/0d361dd7-57ff-4c1b-8189-b89f78354ca4/633adc3b-534c-4ea4-a0be-25aa89390de5"
+					(reference "R96")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 220.98 152.4 270)
 		(unit 1)
@@ -15429,7 +15852,7 @@
 				)
 			)
 		)
-		(property "Value" "100 ohms"
+		(property "Value" "100 Ohms"
 			(at 158.75 96.52 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15667,7 +16090,7 @@
 				)
 			)
 		)
-		(property "Value" "100 ohms"
+		(property "Value" "100 Ohms"
 			(at 219.71 64.77 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16023,7 +16446,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "100nF X7R 25V"
 			(at 48.2601 156.21 0)
 			(show_name no)
 			(do_not_autoplace no)
