@@ -1,7 +1,7 @@
 # sim6800 — microstep simulator of the discrete 6800 board
 
 A Python model of the 74HCT 6800 board **as drawn in the KiCad schematics**, one microstep at a
-time, driven by the burned microcode images. A lockstep harness runs it against the Fuzix
+time, driven by the microcode images in `6800_microcode_bootrom/u6800/out/`. A lockstep harness runs it against the Fuzix
 Compiler Kit's 6800 emulator and stops at the first instruction where they disagree.
 
 | Doc | What |
@@ -39,9 +39,9 @@ S-record file (`.s19`, with a `.sym` beside it if you have one). Common options:
 
 | Option | Effect |
 |---|---|
-| `--board-reset` | Run the reset microcode as drawn. Default is an **ideal reset** (PC from `$FFFE`, I set), because the reset sequence stops on D-14/D-01 |
+| `--ideal-reset` | Skip the reset microcode: PC from `$FFFE`, I set. Default: run it from `RESET_BAR`, as the board does |
 | `--lenient` | Bus contention, floating bus and the D-01 loop become warnings instead of errors (floating reads `$FF`) |
-| `--ucode DIR` | Use other `ucode_rom0..5.bin` images, e.g. a microcode prototype |
+| `--ucode DIR` | Use other `ucode_rom0..5.bin` images, e.g. a microcode variant |
 | `--rx TEXT` | Bytes the ESP32 stub delivers on `$8000` |
 | `--resync` | (`compare`) after a divergence, copy the reference state into the simulator and keep going, listing every failing instruction |
 
@@ -77,22 +77,22 @@ signal names.
 * **Display:** the U96 latch (J13 raw byte) and both digits evaluated from `HEXSEG/hexseg.jed`
   through the board's GAL→LED wiring, which reproduces D-15.
 
-## Microcode prototypes
+## Microcode variants
 
-`sim6800/proto.py` builds ROM images with the workarounds from the fix-path verdicts in
-`DISCREPANCIES.md`, from a private copy of `ucode_gen.py` (the repo's generator and images are
-not touched):
+Since 2026-12-05 `ucode_gen.py`'s `CFG` describes the board as drawn and applies the
+workarounds for D-01, D-03, D-04, D-05 and D-14; `LEGACY_CFG` reproduces the images from
+before, byte for byte. `sim6800/variants.py` builds any setting from a private copy of the
+generator (the repo's module and `out/` are not touched):
 
 ```
-python3 -m sim6800.proto -o /tmp/ucode [--fix D04 --fix D03 ...] [--listing]
-bin/sim6800 compare --ucode /tmp/ucode --board-reset programs/branches.asm
-SIM6800_UCODE=/tmp/ucode SIM6800_EXPECT_PASS=1 pytest
+python3 -m sim6800.variants -o /tmp/ucode --preset legacy        # or legacy+D05, ... or --set KEY=VALUE
+bin/sim6800 compare --ucode /tmp/ucode --ideal-reset programs/daa.asm
+SIM6800_UCODE=/tmp/ucode pytest
 ```
 
-Fixes: `D04` (shift V config), `D03` (LSR/ASR carry), `D05` (DAA carry), `D01` (no MAR readback
-on the PC side, plus the D-14 byte flip), `D01W` (16-bit loads/stores/CPX). `tests/test_proto.py`
-runs every program with all of them, from both resets, plus DAA on all inputs and the boot ROM
-(`SIM6800_SLOW=1` for its whole POST).
+`tests/test_variants.py` checks that the repo images are the default build, that every program
+passes from both resets, that the legacy images still fail where `DISCREPANCIES.md` says, DAA on
+all 1024 inputs, and the boot ROM in lockstep (`SIM6800_SLOW=1` for its whole POST).
 
 ## Reference quirks handled
 
@@ -109,7 +109,7 @@ sim6800/core/       microcode.py (decode), alu.py, machine.py, memory.py, displa
 sim6800/loaders/    srec.py, asm.py (asm6800 in-process: bytes, symbols, source map)
 sim6800/ref/        emu.py (runs board6800, parses its JSON lines)
 sim6800/harness/    lockstep.py, disasm.py, report.py
-sim6800/proto.py    microcode workaround prototypes (private copy of ucode_gen)
+sim6800/variants.py microcode images for other ucode_gen.CFG settings
 sim6800/cli.py      bin/sim6800 wrapper
 programs/           test programs (asm6800 syntax); gen_matrix.py writes alu_matrix/rmw.asm
 tests/              pytest
@@ -117,10 +117,9 @@ tests/              pytest
 
 ## Test programs
 
-Each program sets SP and ends with `WAI`, which stops the reference. They don't end with
-`BRA *`, because every taken branch diverges as drawn (D-01). Programs that fail today on a
-logged discrepancy are listed in `tests/test_programs.py` (`KNOWN`). They report as xfail only
-while the first failure stays at the recorded opcode, so a microcode fix that makes one pass
-fails the suite until the entry is removed. `SIM6800_UCODE=DIR` runs the program tests on other
-images (a microcode prototype), and `SIM6800_EXPECT_PASS=1` treats every program as expected
-to pass.
+Each program sets SP and ends with `WAI`, which stops the reference (they were written when
+every taken branch still diverged, so none relies on `BRA *`). All of them pass on the repo
+images. If a program is expected to fail on some images, list it in `tests/test_programs.py`
+(`KNOWN`): it then reports as xfail only while the first failure stays at the recorded opcode.
+`SIM6800_UCODE=DIR` runs the program tests on other images, and `SIM6800_EXPECT_PASS=1` ignores
+`KNOWN`.

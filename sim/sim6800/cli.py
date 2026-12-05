@@ -1,11 +1,11 @@
 """sim6800 command line.
 
-  sim6800 run      PROG [-n N] [--board-reset] [--lenient] [--trace] [--rx TEXT]
+  sim6800 run      PROG [-n N] [--ideal-reset] [--lenient] [--trace] [--rx TEXT]
   sim6800 step     PROG [-n N] ...          one microstep per line (StepRecord.format)
   sim6800 break    PROG ADDR|LABEL [...]    run until PC reaches the address, print state
   sim6800 compare  PROG [--resync] [...]    lockstep against the reference emulator
 
-Common options: --ucode DIR (other ROM images, e.g. a microcode prototype), --board-reset,
+Common options: --ucode DIR (other ROM images, e.g. a microcode variant), --ideal-reset,
 --lenient, --rx TEXT.
 
 PROG is an asm6800 source (.asm, assembled in-process) or an S-record file (.s19, with an
@@ -34,10 +34,10 @@ def _machine(args, prog):
         m.mem.load(a, [b])
     if args.rx:
         m.mem.rx_add(args.rx.encode())
-    if args.board_reset:
-        m.reset()
-    else:
+    if args.ideal_reset:
         m.reset_ideal()
+    else:
+        m.reset()
     return m
 
 
@@ -120,7 +120,7 @@ def cmd_break(args, prog):
 
 
 def cmd_compare(args, prog):
-    ls = Lockstep(prog, reset='board' if args.board_reset else 'ideal', lenient=args.lenient,
+    ls = Lockstep(prog, reset='ideal' if args.ideal_reset else 'board', lenient=args.lenient,
                   rx=args.rx, max_instr=args.n, allow_undocumented=args.allow_undocumented,
                   microcode=_microcode(args), resync=args.resync)
     res = ls.run()
@@ -144,8 +144,8 @@ def main(argv=None):
         p.add_argument('prog')
         p.add_argument('-n', type=int, default=n_default,
                        help=f'instruction (microstep for "step") limit (default {n_default})')
-        p.add_argument('--board-reset', action='store_true',
-                       help='run the reset microcode as drawn (default: ideal reset, PC from $FFFE)')
+        p.add_argument('--ideal-reset', action='store_true',
+                       help='skip the reset microcode: PC from $FFFE, I set (default: run it)')
         p.add_argument('--lenient', action='store_true',
                        help='bus contention, floating bus and loops become warnings')
         p.add_argument('--rx', help='bytes the ESP32 stub delivers on $8000')

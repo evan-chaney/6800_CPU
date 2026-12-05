@@ -1,4 +1,4 @@
-"""Every program in sim/programs through the lockstep harness (ideal reset).
+"""Every program in sim/programs through the lockstep harness (board reset).
 
 Programs that fail on the current ROM images because of a logged discrepancy are reported as
 xfail, but only when the first failure is at the recorded opcode. A program that starts passing
@@ -12,17 +12,9 @@ import pytest
 
 from conftest import SIM, needs_reference
 
-# program -> (first failing opcode, discrepancies that cause it)
-KNOWN = {
-    'branches.asm': (0x20, 'D-01 (MAR readback = SP), D-14'),
-    'daa.asm': (0x19, 'D-05 (DAA clears C)'),
-    'edges.asm': (0xDF, 'D-01 (MAR+1 loop in 16-bit DIR)'),
-    'rmw.asm': (0x44, 'D-03, D-04 (LSRA: shift C tap and V)'),
-    'index.asm': (0xDF, 'D-01 (MAR+1 loop in 16-bit DIR/EXT/IDX)'),
-    'shifts.asm': (0x47, 'D-03, D-04 (shift C tap and V)'),
-    'stack.asm': (0xBD, 'D-14 (PC loads byte-swapped), D-01 (JSR IDX, BSR)'),
-    'swi_rti.asm': (0x3F, 'D-01 (vector low byte via MAR+1), D-14 (RTI)'),
-}
+# program -> (first failing opcode, cause) for programs expected to fail on the repo images.
+# Empty since the 2026-12-05 microcode; tests/test_variants.py keeps the legacy failures.
+KNOWN = {}
 
 PROGRAMS = sorted(os.path.basename(p) for p in glob.glob(os.path.join(SIM, 'programs', '*.asm')))
 

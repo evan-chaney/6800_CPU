@@ -10,7 +10,7 @@ import hashlib
 import os
 import subprocess
 
-from .. import paths, proto
+from .. import paths, variants
 from ..core.microcode import Microcode
 from .disasm import _m6800
 from .lockstep import UNDEFINED_FLAGS, Lockstep, load_program
@@ -78,9 +78,8 @@ def build_report(ucode_dir=None, slow=False):
     w(f'Generated {datetime.date.today().isoformat()} at commit `{head}` by '
       '`python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.\n')
     w('Simulator: the board as drawn (`sim/sim6800`), microcode from '
-      f'`{os.path.relpath(ucode_dir or paths.UCODE_OUT, paths.REPO)}`, **ideal reset** '
-      '(PC from `$FFFE`, I set), because the reset microcode itself stops on D-14/D-01 '
-      '(`sim6800 run --board-reset` shows it). Reference: Fuzix Compiler Kit 6800 core in '
+      f'`{os.path.relpath(ucode_dir or paths.UCODE_OUT, paths.REPO)}`, **board reset** (the '
+      'reset microcode runs, from `RESET_BAR`). Reference: Fuzix Compiler Kit 6800 core in '
       '`tools/build/bin/board6800`. Compared after every instruction: PC, A, B, X, SP, CCR '
       '(less undefined flags) and the memory writes.\n')
 
@@ -164,7 +163,7 @@ def build_report(ucode_dir=None, slow=False):
     with open(paths.BOOT_BIN, 'rb') as f:
         w(f'| `boot.bin` | `{hashlib.sha256(f.read()).hexdigest()}` |')
     w('')
-    out += proto_section(progs, slow)
+    out += variants_section(progs, slow)
     vers = os.path.join(paths.REPO, 'tools', 'build', 'VERSIONS')
     if os.path.exists(vers):
         w('## Reference toolchain\n')
@@ -183,63 +182,57 @@ def _block_name(m, b):
     return mn if mode in ('INH', 'REL') else f'{mn} {mode}'
 
 
-def proto_section(progs, slow=False):
-    """Results of the microcode workaround prototypes (sim6800.proto)."""
+def variants_section(progs, slow=False):
+    """The repo images against the legacy images and single-fix variants."""
     m = _m6800()
     out = []
     w = out.append
-    w('## Prototype microcode workarounds\n')
-    w('`sim6800.proto` applies the fix-path verdicts of `DISCREPANCIES.md` to a private copy of '
-      '`ucode_gen.py` (the repo\'s generator and images are untouched) and the same simulator '
-      'runs the result. `python3 -m sim6800.proto -o DIR` writes the images; '
-      '`sim6800 compare --ucode DIR` or `SIM6800_UCODE=DIR pytest` runs them.\n')
-    sets = [('as drawn', None), ('D04', ('D04',)), ('D04+D03', ('D04', 'D03')),
-            ('D05', ('D05',)), ('D01 (+D-14)', ('D01',)), ('D01W', ('D01W',)),
-            ('**all**', proto.ALL_FIXES)]
+    w('## Microcode variants\n')
+    w('Since 2026-12-05 `ucode_gen.CFG` describes the board as drawn and applies the D-01, '
+      'D-03, D-04, D-05 and D-14 workarounds; `LEGACY_CFG` reproduces the images from before '
+      '(byte for byte, `tests/test_roms.py`). `sim6800.variants` builds any setting from a '
+      'private copy of the generator: `python3 -m sim6800.variants -o DIR --preset legacy`, '
+      'then `sim6800 compare --ucode DIR`.\n')
+    pre = variants.presets()
+    sets = [('legacy', pre['legacy']), ('legacy + D04', pre['legacy+D04']),
+            ('legacy + D04 + D03', pre['legacy+D04+D03']), ('legacy + D05', pre['legacy+D05']),
+            ('legacy + D01 + D14', pre['legacy+D01+D14']), ('**repo images**', None)]
     names = [os.path.basename(p)[:-4] for p in progs]
-    w('First divergence per program (strict, ideal reset); `ok` = full match.\n')
+    w('First divergence per program (strict, ideal reset, since the legacy reset sequence '
+      'itself fails); `ok` = full match.\n')
     w('| Images | ' + ' | '.join(names) + ' |')
     w('|---|' + '---|' * len(names))
-    fixed = None
-    for label, fx in sets:
-        uc = Microcode.from_dir() if fx is None else Microcode(proto.build_images(fx)[1])
-        if fx == proto.ALL_FIXES:
-            fixed = uc
+    for label, cfg in sets:
+        uc = Microcode.from_dir() if cfg is None else Microcode(variants.build_images(cfg)[1])
         cells = []
         for p in progs:
-            r = Lockstep(load_program(p), microcode=uc).run()
+            r = Lockstep(load_program(p), reset='ideal', microcode=uc).run()
             cells.append('ok' if r.ok else
                          f'{m.OPCODES.get(r.failed_opcode, ("?",))[0]} ({r.status})')
         w(f'| {label} | ' + ' | '.join(cells) + ' |')
     w('')
     boot = Lockstep(load_program(os.path.join(paths.UCODE_DIR, 'boot.asm')), reset='board',
-                    microcode=fixed, max_instr=800000 if slow else 20000).run()
-    w(f'Boot ROM with all fixes, **board reset** (the reset microcode as drawn), lockstep: '
-      f'{boot.report.splitlines()[0]}. ' +
+                    microcode=Microcode.from_dir(), max_instr=800000 if slow else 20000).run()
+    w(f'Boot ROM on the repo images, board reset, lockstep: {boot.report.splitlines()[0]}. ' +
       ('This covers the whole POST until it stops for want of an ESP32 link reply.'
        if slow else 'Run `python3 -m sim6800.harness.report --slow` for the full POST '
        '(about 734,000 instructions).') + '\n')
-    w('DAA with all fixes matches `ref6800.py` (the 6800 correction logic) on all 1024 '
+    w('DAA on the repo images matches `ref6800.py` (the 6800 correction logic) on all 1024 '
       '(A, H, C) inputs, including the 640 outside Motorola\'s table '
-      '(`tests/test_proto.py`).\n')
-    base = proto.load_generator('ucode_gen_base').build()
-    blocks = proto.build_images(proto.ALL_FIXES)[0]
+      '(`tests/test_variants.py`).\n')
+    base = variants.build_images(pre['legacy'])[0]
+    blocks = variants.build_images({})[0]
     groups = {}
     for b in sorted(blocks):
         if len(blocks[b]) != len(base[b]):
             groups.setdefault((len(base[b]), len(blocks[b])), []).append(_block_name(m, b))
-    w('Microsteps per instruction that change (including the 2 fetch steps):\n')
+    w('Microsteps per instruction, legacy → repo images (including the 2 fetch steps):\n')
     w('| Before → after | Instructions |')
     w('|---|---|')
     for (o, n), bs in sorted(groups.items(), key=lambda kv: (kv[0][1] - kv[0][0], kv[0][0])):
         w(f'| {o} → {n} ({n - o:+d}) | {", ".join(bs)} |')
     longest = max(len(s) for s in blocks.values())
-    w(f'\nLongest block after the fixes: {longest} steps (limit 32).\n')
-    w('| Prototype image | SHA-256 |')
-    w('|---|---|')
-    for i, img in enumerate(proto.build_images(proto.ALL_FIXES)[1]):
-        w(f'| `ucode_rom{i}.bin` | `{hashlib.sha256(bytes(img)).hexdigest()}` |')
-    w('')
+    w(f'\nLongest block: {longest} steps (limit 32).\n')
     return out
 
 

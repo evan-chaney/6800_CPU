@@ -1,8 +1,11 @@
 # Discrepancies log
 
 Each entry lists the sources that disagree, where to find them, what each says, and the
-effect. **Nothing here has been fixed.** The simulator will model the board **as drawn in the
-schematic**. Script and `usim.py` behaviour is reported only for comparison.
+effect. The simulator models the board **as drawn in the schematic**. No hardware has been
+changed. **Since 2026-12-05 the microcode works around D-01, D-02, D-03, D-04, D-05 and D-14**
+(`ucode_gen.CFG`, see "Applied" at the end); the entries below describe the hardware and what the
+legacy images did. Script and `usim.py` behaviour is reported only for comparison (`usim.py` now
+follows the same CFG switches).
 
 Severity: **Critical** = breaks basic operation (reset/fetch/jumps). **High** = wrong results
 for some instructions. **Medium** = wrong in corner cases, or blocks a milestone requirement.
@@ -10,12 +13,12 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 
 | ID | Severity | Summary | Blocks progress? | Fix path (verdict 2026-12-05) |
 |---|---|---|---|---|
-| D-14 | Critical | PC load byte select is inverted (BYTE_SEL=1 loads PC low byte) | No (simulator reproduces it) | Microcode, after D-01 |
-| D-01 | Critical | MAR→bus buffers read the MAR *mux output*, not the MAR register | No (simulator reproduces it) | Microcode workaround |
-| D-02 | High | EA_CARRY flop is clocked every step; branch page-crossing carry is lost | No | Microcode (branch reorder, comes with D-01) |
-| D-03 | High | Shifter carry-out tap (U9A) is swapped relative to shift direction | No | Microcode (bodge wire optional) |
-| D-04 | High | Shift-V XOR uses stored C; script `CFG['SHIFT_V_C']='ALU_C'` claims otherwise | No | Microcode config (board intentional) |
-| D-05 | **High** (was Medium) | DAA: C flag has no "OR old C" path; C is cleared on every decimal carry | No | Microcode (unverified sequence), software fallback |
+| D-14 | Critical | PC load byte select is inverted (BYTE_SEL=1 loads PC low byte) | No | **Worked around in microcode** (2026-12-05) |
+| D-01 | Critical | MAR→bus buffers read the MAR *mux output*, not the MAR register | No | **Worked around in microcode** (2026-12-05) |
+| D-02 | High | EA_CARRY flop is clocked every step; branch page-crossing carry is lost | No | **Worked around in microcode** (branch reorder) |
+| D-03 | High | Shifter carry-out tap (U9A) is swapped relative to shift direction | No | **Worked around in microcode** (bodge wire optional) |
+| D-04 | High | Shift-V XOR uses stored C; script `CFG['SHIFT_V_C']='ALU_C'` claims otherwise | No | **Config set to the board** (`SHIFT_V_C='CCR_C'`) |
+| D-05 | **High** (was Medium) | DAA: C flag has no "OR old C" path; C is cleared on every decimal carry | No | **Worked around in microcode** (DAA +3 steps) |
 | D-15 | Medium | Hexseg GAL pin order ≠ board wiring: digits are scrambled, segment a never lights | No (simulator reproduces it); please confirm | PLD reprogram (deferred: confirm on board) |
 | D-16 | Low | Both 7-segment digits are mounted upside down; low nibble is on the left | No | Deferred: confirm on board |
 | D-10 | ~~Medium~~ Resolved | Hexseg GAL source added in `f9e5dd5` | — | — |
@@ -264,17 +267,23 @@ Hardware facts these verdicts rely on (netlist):
 Net: no board rework is required. The two-pin swap on U9A (D-03) remains an optional
 alternative to the code fix.
 
-### Prototype status (2026-12-05)
+### Applied (2026-12-05)
 
-All of the microcode workarounds above are now prototyped in `sim/sim6800/proto.py`, which
-patches a **private copy** of `ucode_gen.py` (the repo's generator and ROM images are
-unchanged). They were proven on the board-as-drawn simulator in lockstep with the reference:
+All of the microcode workarounds above were first prototyped on a private copy of
+`ucode_gen.py`, proven on the board-as-drawn simulator, and then (your option 2) ported into
+`ucode_gen.py` as `CFG` switches set to the board: `SHIFT_V_C='CCR_C'` (D-04),
+`SHIFT_C_TAP='SWAPPED'` (D-03), `MAR_READBACK='MUX'` (D-01, D-02), `PC_LOAD_BYTE_SWAP=True`
+(D-14), `DAA_C_OR=False` (D-05). `out/` was regenerated. The port is byte-identical to the
+proven prototype, and `LEGACY_CFG` reproduces the old images byte for byte. Evidence:
 
-* all 12 test programs match with ideal and with board reset (`tests/test_proto.py`); each fix
-  on its own fixes exactly its target programs (`REPORT.md`, "Prototype microcode workarounds");
+* all 12 test programs match with ideal and with board reset (`tests/test_variants.py`); each
+  fix on its own fixes exactly its target programs (`REPORT.md`, "Microcode variants");
 * the boot ROM runs from a real board reset through the whole POST (733,786 instructions) in
   lockstep;
-* DAA matches `ref6800.py` on all 1024 (A, H, C) inputs.
+* DAA matches `ref6800.py` on all 1024 (A, H, C) inputs;
+* `equiv.py 200` (the repo's `usim.py`, now following the same switches, against `ref6800.py`)
+  passes all 196 opcodes, and `system.py micro` boots through every POST stage (including the
+  IRQ test with its mock ESP32) into the monitor and runs its scripted session.
 
 Differences from the sketches above, found while building them:
 
@@ -291,8 +300,7 @@ Differences from the sketches above, found while building them:
 | D-01 CPX EXT | no re-read needed: MAR+1 is formed right after the high operand is read, while R still holds the address high byte | +1 (sketch said ~+3) |
 | D-14 | `encode()` flips BYTE_SEL on every bus→PC step, asserting no other BYTE_SEL user in it | 0 |
 
-Longest block after all fixes: still 22 (WAI). Nothing here has been applied to `ucode_gen.py`
-or burned; that is your call.
+Longest block after all fixes: still 22 (WAI). The new images have **not been burned** yet.
 
 ## Superseded notes (from your known-issue list)
 

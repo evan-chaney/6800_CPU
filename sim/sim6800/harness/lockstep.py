@@ -87,7 +87,7 @@ def _ccr_str(v):
 
 
 class Lockstep:
-    def __init__(self, program, reset='ideal', lenient=False, rx=None, max_instr=100000,
+    def __init__(self, program, reset='board', lenient=False, rx=None, max_instr=100000,
                  allow_undocumented=False, microcode=None, resync=False):
         """resync: after a divergence, copy the reference state into the simulator and go
         on, so every instruction gets a verdict (the report still shows the first one)."""
