@@ -136139,6 +136139,18 @@
 			(justify left bottom)
 		)
 	)
+	(gr_text "12V DC 1.5 A Min\n24V DC 2A Max"
+		(at 256.794 23.622 0)
+		(layer "F.SilkS")
+		(uuid "9ed97df6-e218-4f9f-9cad-5ed16d490932")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
 	(gr_text "OFF  ON"
 		(at 303.5808 69.4436 0)
 		(layer "F.SilkS")
