@@ -9,7 +9,8 @@ encodes them, checks timing/contention rules, and writes one image per ROM.
 Sources of truth
   * Bit positions:     "6800 CTRL Signal Registry" Google Sheet (SIGNALS below).
   * Code tables:       board as reviewed 2026-10-03 (SRC_0 -> A1 fix applied).
-  * Anything not yet confirmed on the board is a switch in CFG.
+  * Board details are switches in CFG. Since 2026-12-05 they follow the schematic
+    (sim/DISCREPANCIES.md); LEGACY_CFG reproduces the images from before.
 
 Usage:  python3 ucode_gen.py [outdir]
 """
@@ -29,10 +30,27 @@ CFG = {
     # the normal fetch prologue.
     'RESET_HOLDS_IR': True,
     # Second input of U59B (shift V = DATA_7 xor this):
-    #   'ALU_C'  - U9 pin 7, the new carry (as built)
-    #   'CCR_C'  - the stored C flag (saves 2 steps on each ROR)
-    'SHIFT_V_C': 'ALU_C',
+    #   'ALU_C'  - U9 pin 7, the new carry
+    #   'CCR_C'  - the stored C flag (as built: U59B pin 4 = CCR_C; saves 2 steps on each ROR)
+    'SHIFT_V_C': 'CCR_C',
+    # The switches below describe the board as drawn (sim/DISCREPANCIES.md D-01..D-05, D-14).
+    # Each workaround was proven on the microstep simulator in sim/ before it was enabled.
+    # LEGACY_CFG lists the values the images had before 2026-12-05.
+    # U9A shift carry tap: 'SWAPPED' (as built: mode 01 taps Q0, mode 10 taps Q7, D-03), so
+    # LSR/ASR take C from the adder; 'SHIFTED_OUT' = the bit leaving the '299.
+    'SHIFT_C_TAP': 'SWAPPED',
+    # MAR -> bus buffers U60/U61: 'MUX' (as built: they read the MAR source mux, D-01), so no
+    # step reads the MAR back; 'REG' = they read the MAR register.
+    'MAR_READBACK': 'MUX',
+    # PC load byte select (U84C/D): True (as built: BYTE_SEL = 1 loads PC.L, D-14), so every
+    # bus->PC step flips BYTE_SEL in encode().
+    'PC_LOAD_BYTE_SWAP': True,
+    # DAA carry (U31B): False (as built: C = adder carry only, D-05), so DAA forms C from
+    # 3 x correction; True = C = old C OR carry.
+    'DAA_C_OR': False,
 }
+LEGACY_CFG = dict(SHIFT_V_C='ALU_C', SHIFT_C_TAP='SHIFTED_OUT', MAR_READBACK='REG',
+                  PC_LOAD_BYTE_SWAP=False, DAA_C_OR=True)
 
 # =========================================================================
 # CONTROL WORD - (logical name, ROM, bit, active_low, registry name)
@@ -177,6 +195,8 @@ def encode(s):
     v['HALT_WAI'] = int(bool(s.get('halt')))
     v['NMI_CLR'] = int(bool(s.get('nmiclr')))
     v['UEND'] = int(bool(s.get('end')))
+    if CFG['PC_LOAD_BYTE_SWAP'] and s.get('dst') == 'PC':
+        v['BYTE_SEL'] ^= 1           # D-14: U84C/D load PC.L when BYTE_SEL = 1
     word = [0] * NROMS
     for n, (_, rom, bit, al, _) in SIG.items():
         if v[n] ^ al:
@@ -264,6 +284,11 @@ def check_step(s, where):
         E('BR_COND only gates PC loads')
     if s.get('vecb0') and not (src == 'VEC' and s.get('byte') == 'L'):
         E('VEC_B0 only meaningful on VEC low byte')
+    if CFG['PC_LOAD_BYTE_SWAP'] and s.get('dst') == 'PC' and (
+            src in BYTE_USERS_SRC or s.get('mar') in ('ALU', 'DATA')):
+        E('PC load flips BYTE_SEL: no other BYTE_SEL user allowed in the step')
+    if CFG['MAR_READBACK'] == 'MUX' and src == 'MAR':
+        E('MAR readback taps the MAR mux (D-01): never read the MAR')
 
 def fmt(s):
     p = []
@@ -395,6 +420,15 @@ def rmw(op, tgt):
     if CFG['SHIFT_V_C'] == 'CCR_C':
         # V = DATA_7 xor stored C: load C in the shift step, V in the write-back step
         # (the '299 must be in a shift mode there so U9 picks U59B; the extra shift is harmless)
+        if op in ('LSR', 'ASR') and CFG['SHIFT_C_TAP'] == 'SWAPPED':
+            # U9A taps the bit that stays (D-03): C from the adder (m&1 + $FF) in HOLD mode
+            fill = '0' if op == 'LSR' else 'Q7'
+            return pre + [st(src=src, shift='LOAD', alu='AND', b='01', res=True, note='R<-m&1'),
+                          st(shift='RIGHT', fill=fill),
+                          st(src='ALU', alu='ADD', b='FF', sel='ALU', ld={'C'},
+                             note='C<-m&1 (adder)'),
+                          wb('SHIFT', dict(shift='RIGHT', fill=fill, ld={'V'},
+                                           note='V = N xor new C'))]
         if op in ('LSR', 'ASR'):
             fill = '0' if op == 'LSR' else 'Q7'
             return pre + [st(src=src, shift='LOAD'),
@@ -436,6 +470,33 @@ def rel_target():
             st(src='ALU', temp=True),
             st(src='PC', byte='H', alu='ADD', b='TEMP', mar='ALU', note='+EA_CARRY')]
 
+def rel_head():
+    """MAR_READBACK = 'MUX': MAR at the offset, PC past it. Leaves TEMP = offset,
+    R = PC.H + sign. (EA_CARRY is clocked every step, D-02, so the high add must directly
+    follow the low add: see rel_tail.)"""
+    return [next_byte(),
+            st(src='MEM', alu='AND', b='SEXT', res=True),
+            st(src='ALU', alu='OR', b='SEXT', res=True, note='R<-sign byte'),
+            st(src='ALU', temp=True, note='TEMP<-sign'),
+            st(src='PC', byte='H', alu='ADD', b='TEMP', res=True, note='R<-PC.H+sign'),
+            st(src='MEM', temp=True, note='TEMP<-offset (MAR unchanged)')]
+
+def rel_tail(br):
+    return [st(src='PC', byte='L', alu='ADD', b='TEMP', mar='ALU',
+               note='carry of PC.L+off -> EA_CARRY (MAR.L dummy)'),
+            st(src='ALU', byte='H', alu='ADD', b='00', mar='ALU', res=True,
+               note='R<-R+EA (MAR.H dummy, makes EA_HI)'),
+            st(src='ALU', dst='PC', byte='H', br=br),
+            st(src='PC', byte='L', alu='ADD', b='TEMP', res=True),
+            st(src='ALU', dst='PC', byte='L', br=br, end=True)]
+
+def idx_target_hi():
+    """MAR_READBACK = 'MUX': ea(IDX) with R = target hi; TEMP = offset."""
+    return [next_byte(),
+            st(src='MEM', temp=True),
+            st(src='X', byte='L', alu='ADD', b='TEMP', mar='ALU', note='carry'),
+            st(src='X', byte='H', alu='ADD', b='00', mar='ALU', res=True, note='R<-X.H+EA')]
+
 def mar_to_pc(br=False):
     return [st(src='MAR', byte='H', dst='PC', br=br),
             st(src='MAR', byte='L', dst='PC', br=br, end=True)]
@@ -466,7 +527,15 @@ def vector_fetch(nmi_clr=False):
     """VEC is read only in the first two steps.  NMI_CLR (interrupt entry and WAI only,
     never SWI or reset) sits in the step that latches VEC.L into MAR: the vector choice is
     captured at that step's mid-step edge and the clear follows during CLOCK low.  The low
-    vector byte address is then MAR.L + 1 (vectors are even, no carry), not VEC again."""
+    vector byte address is then MAR.L + 1 (vectors are even, no carry), not VEC again.
+    With MAR_READBACK = 'MUX' that +1 is computed into R from VEC.L in the same step."""
+    if CFG['MAR_READBACK'] == 'MUX':
+        return [st(src='VEC', byte='H', mar='DATA', sel='SET', ld={'I'}),
+                st(src='VEC', byte='L', mar='DATA', nmiclr=nmi_clr, alu='ADD', b='01',
+                   res=True, note='R<-VEC.L+1 (VEC may change after NMI_CLR)'),
+                st(src='MEM', dst='PC', byte='H'),
+                st(src='ALU', mar='DATA', byte='L', note='MAR.L<-R'),
+                st(src='MEM', dst='PC', byte='L', end=True)]
     return [st(src='VEC', byte='H', mar='DATA', sel='SET', ld={'I'}),
             st(src='VEC', byte='L', mar='DATA', nmiclr=nmi_clr),
             st(src='MEM', dst='PC', byte='H'),
@@ -488,16 +557,64 @@ def z16_lo(step):
         return mg(step, dict(sel='ZACC', ld={'NZ'}))
     return step       # without Option A, Z reflects the high byte only
 
+def addr16(mode):
+    """MAR_READBACK = 'MUX': steps leaving MAR = EA, and the steps that later make
+    MAR = EA + 1. DIR: '299 = EA lo. EXT: '299 = EA lo, R = EA hi. The '299 loads from the
+    phase-B bus, so it can't share the MEM->MAR.L step (the bus then reads the new address)."""
+    if mode == DIR:
+        return ([next_byte(),
+                 st(src='MEM', shift='LOAD', note='Q<-EA lo'),
+                 st(src='SHIFT', mar='DATA', byte='L'),
+                 st(src='A', alu='AND', b='00', mar='ALU', byte='H', note='MAR.H<-0')],
+                [st(src='SHIFT', alu='ADD', b='01', mar='ALU', byte='L'),
+                 st(src='VEC', byte='H', alu='ADD', b='01', mar='ALU',
+                    note='MAR.H <- $FF+1+EA = EA')])
+    if mode == EXT:
+        return ([next_byte(),
+                 st(src='MEM', temp=True),
+                 next_byte(),
+                 st(src='MEM', shift='LOAD', note='Q<-EA lo'),
+                 st(src='SHIFT', mar='DATA', byte='L'),
+                 st(src='VEC', byte='H', alu='AND', b='TEMP', mar='ALU', res=True,
+                    note='MAR.H, R <- EA hi')],
+                [st(src='SHIFT', alu='ADD', b='01', mar='ALU', byte='L'),
+                 st(src='ALU', byte='H', alu='ADD', b='00', mar='ALU', note='MAR.H <- R+EA')])
+    raise ValueError(mode)
+
+def idx_again(dec=True):
+    """MAR <- X + offset again (TEMP = offset) after an X_INC; X_DEC restores X."""
+    return [st(src='X', byte='L', alu='ADD', b='TEMP', mar='ALU'),
+            st(src='X', byte='H', alu='ADD', b='00', mar='ALU',
+               cnt={'X_DEC'} if dec else set(), note='+EA_CARRY')]
+
 def ld16(reg, mode):
     hi = st(src='MEM', dst=reg, byte='H', sel='ALU', ld={'NZ'})
     lo = z16_lo(st(src='MEM', dst=reg, byte='L', end=True))
     if mode == IMM16:
         return [mg(next_byte(), VCLR), hi, next_byte(), lo]
+    if CFG['MAR_READBACK'] == 'MUX':
+        if mode == IDX and reg == 'X':      # X is overwritten: park the high byte in the '299
+            return first(ea(IDX), VCLR) + [
+                st(src='MEM', shift='LOAD', sel='ALU', ld={'NZ'}, cnt={'X_INC'}, note='Q<-hi'),
+                *idx_again(dec=False),
+                {**z16_lo(st(src='MEM', dst='X', byte='L')), 'end': False},
+                st(src='SHIFT', dst='X', byte='H', end=True)]
+        if mode == IDX:
+            return first(ea(IDX), VCLR) + [mg(hi, dict(cnt={'X_INC'}))] + idx_again() + [lo]
+        a, inc = addr16(mode)
+        return first(a, VCLR) + [hi] + inc + [lo]
     return first(ea(mode), VCLR) + [hi] + mar_inc() + [lo]
 
 def st16(reg, mode):
     hi = st(src=reg, byte='H', we=True, sel='ALU', ld={'NZ'})
     lo = z16_lo(st(src=reg, byte='L', we=True, end=True))
+    if CFG['MAR_READBACK'] == 'MUX':
+        if mode == IDX and reg == 'X':      # X is on the bus while RAM latches: count apart
+            return first(ea(IDX), VCLR) + [hi, st(cnt={'X_INC'})] + idx_again() + [lo]
+        if mode == IDX:
+            return first(ea(IDX), VCLR) + [mg(hi, dict(cnt={'X_INC'}))] + idx_again() + [lo]
+        a, inc = addr16(mode)
+        return first(a, VCLR) + [hi] + inc + [lo]
     return first(ea(mode), VCLR) + [hi] + mar_inc() + [lo]
 
 def cpx(mode):
@@ -509,6 +626,12 @@ def cpx(mode):
           z16_lo(st(src='ALU', end=True))]
     if mode == IMM16:
         return [next_byte()] + hi + [next_byte()] + lo
+    if CFG['MAR_READBACK'] == 'MUX':
+        if mode == IDX:     # TEMP must keep the offset: high operand via the '299
+            return ea(IDX) + [st(src='MEM', shift='LOAD', cnt={'X_INC'}, note='Q<-hi')] + \
+                idx_again() + [st(src='SHIFT', temp=True)] + hi[1:] + lo
+        a, inc = addr16(mode)
+        return a + hi[:1] + inc + hi[1:] + lo
     return ea(mode) + hi + mar_inc() + lo
 
 def inx_dex(cnt):
@@ -539,13 +662,26 @@ def body_for(op):
                     st(mar='PC', src='VEC', byte='H', alu='AND', b='TEMP', res=True),
                     st(src='MEM', dst='PC', byte='L'),
                     st(src='ALU', dst='PC', byte='H', end=True)]
+        if CFG['MAR_READBACK'] == 'MUX':
+            return idx_target_hi() + [st(src='ALU', dst='PC', byte='H'),
+                                      st(src='X', byte='L', alu='ADD', b='TEMP', res=True),
+                                      st(src='ALU', dst='PC', byte='L', end=True)]
         return ea(IDX) + mar_to_pc()
     if mn == 'JSR':
         if mode == EXT:
             return [next_byte(), st(src='MEM', temp=True), next_byte(),
                     st(src='MEM', alu='OR', b='00', res=True)] + jsr_tail()
+        if CFG['MAR_READBACK'] == 'MUX':
+            return idx_target_hi() + [
+                st(src='ALU', shift='LOAD', note='Q<-target hi'),
+                st(src='X', byte='L', alu='ADD', b='TEMP', res=True, note='R<-target lo'),
+                st(src='SHIFT', temp=True, note='TEMP<-target hi')] + jsr_tail()
         return ea(IDX) + [st(src='MAR', byte='H', temp=True),
                           st(src='MAR', byte='L', alu='OR', b='00', res=True)] + jsr_tail()
+    if mode == REL and CFG['MAR_READBACK'] == 'MUX':
+        if mn == 'BSR':
+            return rel_head() + push('PC', 'L') + push('PC', 'H') + rel_tail(False)
+        return rel_head() + rel_tail(True)
     if mode == REL:
         if mn == 'BSR':
             t = rel_target()
@@ -576,6 +712,15 @@ def body_for(op):
         if wb: last['dst'] = 'A'
         return [st(src='B', temp=True),
                 st(src='A', alu=alu, inv=inv, b='TEMP', res=True, sel='ALU', ld=fl), last]
+    if mn == 'DAA' and not CFG['DAA_C_OR']:
+        # C = old C OR carry equals "correction >= $60"; 3 x correction carries exactly then.
+        return [st(src='A', temp=True, alu='ADD', b='DAA', res=True, note='TEMP<-A, R<-A+corr'),
+                st(src='ALU', dst='A', sel='ALU', ld={'NZ'}, alu='ADD', inv=1, b='TEMP',
+                   res=True, note='A<-R (N,Z); R<-R-TEMP = corr'),
+                st(src='ALU', temp=True, note='TEMP<-corr'),
+                st(src='ALU', alu='ADD', b='TEMP', res=True, note='R<-2*corr'),
+                st(src='ALU', alu='ADD', b='TEMP', sel='ALU', ld={'C'}, end=True,
+                   note='C <- carry(3*corr) = corr>=$60')]
     if mn == 'DAA':
         return [st(src='A', alu='ADD', b='DAA', res=True, sel='ALU', ld={'C'}),
                 st(src='ALU', dst='A', sel='ALU', ld={'NZ'}, end=True)]
