@@ -16,8 +16,10 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 | D-03 | High | Shifter carry-out tap (U9A) is swapped relative to shift direction | No |
 | D-04 | High | Shift-V XOR uses stored C; script `CFG['SHIFT_V_C']='ALU_C'` claims otherwise | No |
 | D-05 | Medium | DAA: C flag has no "OR old C" path; usim assumes it does | No |
-| D-10 | Medium | Hexseg GAL source (CUPL/JEDEC) not in repo | **Yes, for the display requirement** (needs your input) |
-| D-11 | Medium | ESP32 firmware expander map ≠ schematic (NMI drive on a '74 output) | No (outside the CPU simulator) |
+| D-15 | Medium | Hexseg GAL pin order ≠ board wiring: digits are scrambled, segment a never lights | No (simulator reproduces it); please confirm |
+| D-16 | Low | Both 7-segment digits are mounted upside down; low nibble is on the left | No |
+| D-10 | ~~Medium~~ Resolved | Hexseg GAL source added in `f9e5dd5` | — |
+| D-11 | ~~Medium~~ Resolved | ESP32 firmware expander map fixed in `0bea205` | — |
 | D-09 | Low | Interrupt sample vs I-flag update race in the same UEND step | Needs a modeling decision |
 | D-06 | Low | ROM4 D7: script says `CTRL_VEC_B0`, schematic says `CTRL_EXPANSION_4` (J14 only) | No |
 | D-07 | Info | PC/SP/X load timing differs from usim's "all latches mid-step" model | No |
@@ -150,28 +152,23 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 * **Decision needed:** model "old I" (likely, given the gate counts), or flag it as
   indeterminate?
 
-## D-10 — Hexseg GAL source missing (Medium, blocks display modeling)
+## D-10 — Hexseg GAL source missing (Resolved by `f9e5dd5`)
 
-* **Schematic** `/serial io/7seg_display`: U107/U108 ATF16V8B convert the latched nibbles to
-  segments for LED1/LED2 (SA56-11, common anode).
-* **Repo:** no `.pld`, `.jed` or other GAL source exists anywhere (searched the whole tree,
-  including `ROMBurner/`).
-* **Effect:** the hex → segment table cannot be taken from source. J13 itself carries the raw
-  byte and can be modeled exactly. **Request:** please add the CUPL/JEDEC (and say which digit
-  is on the left).
+* **Was:** no `.pld`/`.jed` for U107/U108 in the repo.
+* **Now:** `HEXSEG/hexseg.PLD` (CUPL) and `HEXSEG/hexseg.jed` were added. The table is the standard
+  hex font, and CUPL's expanded equations match it for all 16 inputs. Their pin assignment does
+  not match the board: see D-15.
 
-## D-11 — ESP32 firmware expander map vs schematic (Medium, outside the CPU sim)
+## D-11 — ESP32 firmware expander map vs schematic (Resolved by `0bea205`)
 
-* **Schematic:** U79 GPB0..7 = C, V, **N, Z**, I, H, **INT_TAKING_BAR**, IRQ drive (R56).
-  NMI drive is **U113 GPB0** (R105). U113 GPB1 = RESET_LATCH_BAR, GPB2 = HALT,
-  GPB3–7 = step counter; GPA = IR.
-* **Firmware** `cpu6800-bridge/components/mcp_io/expanders.{c,h}` and `bridge-README.md`:
-  U79 GPB = C V **Z N** I H, GPB6 = **NMI out**, GPB7 = IRQ out. The planned 0x22 device has
-  GPB0–4 = step, GPB5 = INT_TAKING, GPB6 = RESET_LATCH, GPB7 = HALT.
-* **Effect:** the firmware's "break" (NMI pulse) would pull `INT_TAKING_BAR` low through U79
-  GPB6. That net is driven by U111A's ~Q, so the result is output contention and a corrupted
-  interrupt sequence instead of an NMI. The CCR display would also show N and Z swapped. Not
-  modeled by the CPU simulator; recorded for your firmware work.
+* **Was:** the firmware drove NMI on U79 GPB6 (really INT_TAKING_BAR, a '74 output), read
+  N and Z swapped, and assumed a different 0x22 map.
+* **Now:** `expanders.c/.h`, `mcp_io.c/.h` and the bridge README match the netlist:
+  * U79: GPB0–5 = C V N Z I H, with N/Z swapped back into CCR order when decoded; GPB6 =
+    INT_TAKING_BAR (input only); GPB7 = IRQ (R56).
+  * U113 (0x22): GPB0 = NMI (R105), GPB1 = RESET_LATCH_BAR, GPB2 = HALT, GPB3–7 = UADDR_0–4.
+
+  Checked pin by pin against the extracted netlist. Nothing left open.
 
 ## D-12 — `system.py` memory/I-O model vs schematic (Low)
 
@@ -189,6 +186,36 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
   have no labels, no hierarchical pins and no power symbols. The LED anodes are unconnected,
   and the common resistor rail ends in an open wire end at (74.93, 111.76).
 * **Effect:** none on CPU behaviour; the microcode LEDs would not light. Not modeled.
+
+## D-15 — Hexseg GAL pin order vs board wiring (Medium)
+
+* **CUPL** `HEXSEG/hexseg.PLD`: `PIN 12 = !sa; PIN 13 = !sb; … PIN 18 = !sg;` with no DP and
+  nothing on pin 19. The JEDEC agrees: simple mode, pins 12–18 combinational active-low outputs,
+  and pin 19 AC1 = 1 (input, output off).
+* **Schematic** `/serial io/7seg_display`: U107 pin 12→R79→LED1.5, 13→R80→LED1.10, 14→R81→LED1.9,
+  15→R82→LED1.1, 16→R83→LED1.2, 17→R84→LED1.4, 18→R85→LED1.6, 19→R86→LED1.7. U108→R87–R94→LED2
+  is wired the same way. The schematic symbol's pins are numbered only. Using the SA56-11 datasheet
+  pinout (1 e, 2 d, 4 c, 5 DP, 6 b, 7 a, 9 f, 10 g), the board wants pins 19…12 = a b c d e f g DP.
+  That is the reverse of the PLD, offset by one pin.
+* **Effect as built:** DP shows a, g shows b, f shows c, e shows d, d shows e, c shows f, b shows
+  g, and a is never lit. The digits are unreadable: for example, `1` and `7` differ only in the
+  DP. The full per-nibble table is in `SURVEY.md` §7.
+* **The simulator** derives the segment outputs from the JEDEC plus the netlist, so it shows
+  exactly this. Fixing it needs either the PLD pins changed to `19 = !sa … 13 = !sg, 12 = DP` and
+  the GAL reprogrammed, or the board rewired. I have changed neither.
+
+## D-16 — 7-segment digit orientation and order (Low)
+
+* **PCB** `6800_CPU.kicad_pcb`: LED1 (U107, low nibble) is at (38.0, 26.7) and LED2 (U108, high
+  nibble) at (58.2, 26.7). Both use footprint `DIP10_SA56-11_KNB`, rotated −90°, under an
+  upright `DISPLAY` silkscreen. Pads 1–5 run right to left along the top edge and pads 6–10 left
+  to right along the bottom.
+* **Datasheet** (SA56-11, top view): pins 1–5 run left to right along the bottom. So each digit
+  is rotated 180° relative to the silkscreen: upside down, with the DP at the top left.
+* **Effect:** read with the board upright, the low nibble is on the left and the digits are
+  inverted. Turn the board 180° and the digits are upright with the high nibble on the left,
+  which is the correct reading order. Not a simulator issue: the CLI will print the byte and
+  the segment states, not a picture.
 
 ---
 

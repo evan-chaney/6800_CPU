@@ -2,7 +2,8 @@
 
 Status: **Phase 0 complete, awaiting review.** No simulator code has been written yet.
 
-Sources read (all in this repo, state of commit `4336872`):
+Sources read (all in this repo, state of commit `4336872`; re-checked after rebasing onto
+`95c9fd9`, see "Changes on main since the survey" below):
 
 * Microcode generator and friends: `6800_microcode_bootrom/u6800/` (`ucode_gen.py`, `m6800.py`,
   `usim.py`, `ref6800.py`, `equiv.py`, `wai_test.py`, `system.py`, `asm6800.py`, `build_rom.py`,
@@ -24,6 +25,18 @@ changes). The **mid-step edge** is the falling edge of `CLOCK` = rising edge of 
 (`U2F`, /Program ROM, inverts CLOCK).
 
 ---
+
+## Changes on main since the survey (rebased onto `95c9fd9`)
+
+| Commit | Change | Effect on this survey |
+|---|---|---|
+| `782632a` | PCB silkscreen text (power rating) | None |
+| `f9e5dd5` | `HEXSEG/` CUPL, JEDEC and fitter output for the hexseg GAL | D-10 resolved; new D-15, D-16 (§7) |
+| `0bea205` | Bridge firmware: expander map, NMI on U113, GPIO pin map | D-11 resolved (checked against the netlist) |
+| `95c9fd9` | `microcode.kicad_sch`: R43–R46, R52 `in_bom no → yes` | BOM flag only, no electrical change |
+
+No microcode, ROM image or CPU logic changed. The ROM and `boot.bin` hashes in §1 are still
+correct.
 
 ## 1. ROM generation
 
@@ -377,7 +390,8 @@ The boot ROM agrees: `SDATA $8000`, `SSTAT $8001`, `DISP $8002`, RAM to `$7FFF`,
 U79 GPA = data bus, GPB0–5 = C V **N Z** I H, GPB6 = **INT_TAKING_BAR** (input), GPB7 = IRQ
 drive (via R56). U112 = address bus. U113 (/registers/reg_IR) GPA = IR, GPB0 = **NMI drive**
 (via R105), GPB1 = RESET_LATCH_BAR, GPB2 = HALT, GPB3–7 = step counter. The firmware's map
-differs (D-11). The simulator only needs an IRQ/NMI stub, so this is out of scope here.
+matched before `0bea205`; it now matches this wiring (D-11, resolved). The simulator only needs
+an IRQ/NMI stub, so this is out of scope here.
 
 **J13** (/serial io/7seg_display) carries the **raw latched byte**: pin 1 = +5 V, pins 2–9 =
 latch bits 0–7, pin 10 = GND. The segments are not on J13.
@@ -397,11 +411,42 @@ bits 0–3 (U107) / 4–7 (U108); pin 1, 6–9, 11 tied low. Outputs through 330
 (Segment letters use the standard SA56-11 pinout: 7 = a, 6 = b, 4 = c, 2 = d, 1 = e, 9 = f,
 10 = g, 5 = DP.)
 
-**The 16-entry hex → segment table cannot be taken from source: no CUPL (`.pld`) or JEDEC
-(`.jed`) file is in this repo (D-10).** Which digit is physically on the left is also not in
-the schematic (PCB placement). Until you provide the GAL source, the simulator would model J13
-exactly (the raw byte) and expose the segments through a mapping table loaded from one file,
-marked *assumed* (standard hex font) until it can be checked against the GAL source.
+**GAL source** (added on main in `f9e5dd5`): `HEXSEG/hexseg.PLD` and `HEXSEG/hexseg.jed`
+(device `g16v8as`). The `TABLE nib => seg` is the standard hex font: 0–F = `3F 06 5B 4F 66 6D 7D
+07 7F 6F 77 7C 39 5E 79 71` (bit 0 = a … bit 6 = g, no DP). CUPL's expanded equations
+(`HEXSEG/HEXSEG.sim`) reproduce that table for all 16 inputs. The JEDEC fuses give simple mode
+(SYN = 1, AC0 = 0), XOR = 0 on every OLMC (active-low outputs), AC1 = 0 on pins 12–18
+(combinational outputs) and AC1 = 1 on pin 19 (input, so the output is **off / high-Z**).
+
+**But the PLD's pin assignment does not match the board (D-15).** The PLD puts `!sa … !sg` on
+pins 12 … 18. The board wires pin 12 to DP, pins 13–18 to g … b, and pin 19 to a. So as built:
+
+| GAL pin | 19 | 18 | 17 | 16 | 15 | 14 | 13 | 12 |
+|---|---|---|---|---|---|---|---|---|
+| Board segment | a | b | c | d | e | f | g | DP |
+| PLD signal | (high-Z) | sg | sf | se | sd | sc | sb | sa |
+
+Lit segments per nibble, as built (by board segment letter):
+
+| Nibble | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| Lit | cdefg·DP | fg | bdeg·DP | befg·DP | bcfg | bcef·DP | bcdef·DP | fg·DP |
+
+| Nibble | 8 | 9 | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|---|---|
+| Lit | bcdefg·DP | bcefg·DP | bcdfg·DP | bcdef | cde·DP | bdefg | bcde·DP | bcd·DP |
+
+Segment a never lights. "1" and "7" differ only in the DP.
+
+**Digit placement** (from `6800_CPU.kicad_pcb`, D-16): LED1 (low nibble) is at x = 38.0 mm and
+LED2 (high nibble) at x = 58.2 mm, both rotated −90°, below the upright `DISPLAY` silkscreen.
+With the standard SA56-11 pinout, both digits are mounted **upside down** relative to that text:
+pin 1 sits at the top right of each digit. Read with the silkscreen upright, the low nibble is on
+the left. Read with the board turned so the digits are upright, the high nibble is on the left.
+
+The simulator will model J13 exactly (the raw byte). It will also expose the eight segment
+lines per digit as wired, computed from the JEDEC fuse map and the board wiring above, with no
+hand-copied table.
 
 ---
 
@@ -484,8 +529,10 @@ survey alone:
 
 ## 11. Questions for you
 
-1. **Hexseg GAL source**: please add the CUPL/JEDEC for U107/U108 (or tell me where it lives).
-   Also, which digit (LED1/LED2) is on the left?
+1. **Hexseg** (answered by `f9e5dd5`, but raises D-15/D-16): the GAL pin order doesn't match the
+   board wiring, and the digits appear to be mounted upside down. The simulator will reproduce
+   the board as built. Please confirm the board you have matches the schematic and PCB here: has
+   the GAL been reprogrammed or rewired?
 2. **D-09 race** (interrupt sample vs I-flag update in the same UEND step): model it as
    "sample sees the old I" (what usim does), or flag it as indeterminate?
 3. **Undocumented opcodes**: should the harness treat executing a non-6800 opcode as a
