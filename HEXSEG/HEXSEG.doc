@@ -1,0 +1,212 @@
+
+*******************************************************************************
+                                    hexseg
+*******************************************************************************
+
+CUPL(WM)        5.0a Serial# 60008009
+Device          g16v8as  Library DLIB-h-40-2
+Created         Wed Nov 18 22:18:36 2026
+Name            hexseg
+Partno          U1
+Revision        01
+Date            11/18/26
+Designer        me
+Company         -
+Assembly        -
+Location        -
+
+===============================================================================
+                            Expanded Product Terms
+===============================================================================
+
+nib =>
+    d3 , d2 , d1 , d0
+
+sa =>
+    !d0 & !d2 & !d3
+  # d0 & d1 & d2 & d3
+  # d0 & d1 & !d3
+  # d0 & !d1 & d2 & !d3
+  # !d0 & d1 & d2
+  # !d1 & !d2 & d3
+  # !d0 & d1 & !d2 & d3
+  # !d0 & !d1 & d2 & d3
+
+sb =>
+    d0 & !d1 & d2 & d3
+  # !d2 & !d3
+  # !d0 & !d1 & d2 & !d3
+  # !d0 & d1 & !d2 & d3
+  # d0 & d1 & d2 & !d3
+  # !d1 & !d2 & d3
+
+sc =>
+    d0 & !d1 & d2 & d3
+  # !d2 & d3
+  # d0 & d1 & !d3
+  # !d1 & !d3
+  # !d0 & d1 & d2 & !d3
+
+sd =>
+    !d0 & !d2 & !d3
+  # !d0 & !d1 & d2 & d3
+  # d0 & d1 & !d2
+  # d0 & !d1 & d2
+  # !d0 & d1 & d2
+  # !d1 & !d2 & d3
+
+se =>
+    !d1 & d2 & d3
+  # d0 & d1 & d3
+  # !d0 & d1 & d2
+  # !d0 & !d2
+
+seg =>
+    sg , sf , se , sd , sc , sb , sa
+
+sf =>
+    !d0 & !d1 & !d3
+  # d0 & d1 & d2 & d3
+  # d0 & !d1 & d2 & !d3
+  # !d0 & d1 & d2
+  # !d0 & !d1 & d2 & d3
+  # !d2 & d3
+
+sg =>
+    d0 & d2 & d3
+  # d1 & !d2
+  # !d1 & d2 & !d3
+  # !d0 & d1 & d2
+  # !d1 & !d2 & d3
+
+
+===============================================================================
+                                 Symbol Table
+===============================================================================
+
+Pin Variable                                    Pterms   Max     Min    
+Pol   Name              Ext     Pin     Type     Used   Pterms  Level   
+--- --------            ---     ---     ----    ------  ------  -----   
+
+    d0                          2        V        -       -       -     
+    d1                          3        V        -       -       -     
+    d2                          4        V        -       -       -     
+    d3                          5        V        -       -       -     
+    nib                         0        F        -       -       -     
+ !  sa                          12       V        8       8       1     
+ !  sb                          13       V        6       8       1     
+ !  sc                          14       V        5       8       1     
+ !  sd                          15       V        6       8       1     
+ !  se                          16       V        4       8       1     
+    seg                         0        F        -       -       -     
+ !  sf                          17       V        6       8       1     
+ !  sg                          18       V        5       8       1     
+
+
+LEGEND    D : default variable         F : field      G : group
+          I : intermediate variable    N : node       M : extended node
+          U : undefined                V : variable   X : extended variable
+          T : function
+
+
+===============================================================================
+                                   Fuse Plot
+===============================================================================
+
+Syn   02192 - Ac0   02193 x 
+
+Pin #19  02048  Pol x  02120  Ac1 - 
+ 00000 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00032 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00064 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00096 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00128 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00160 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00192 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00224 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+Pin #18  02049  Pol x  02121  Ac1 x 
+ 00256 x-------x---x------------------- 
+ 00288 ----x----x---------------------- 
+ 00320 -----x--x----x------------------ 
+ 00352 -x--x---x----------------------- 
+ 00384 -----x---x--x------------------- 
+ 00416 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00448 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00480 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+Pin #17  02050  Pol x  02122  Ac1 x 
+ 00512 -x---x-------x------------------ 
+ 00544 x---x---x---x------------------- 
+ 00576 x----x--x----x------------------ 
+ 00608 -x--x---x----------------------- 
+ 00640 -x---x--x---x------------------- 
+ 00672 ---------x--x------------------- 
+ 00704 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00736 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+Pin #16  02051  Pol x  02123  Ac1 x 
+ 00768 -----x--x---x------------------- 
+ 00800 x---x-------x------------------- 
+ 00832 -x--x---x----------------------- 
+ 00864 -x-------x---------------------- 
+ 00896 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00928 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00960 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 00992 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+Pin #15  02052  Pol x  02124  Ac1 x 
+ 01024 -x-------x---x------------------ 
+ 01056 -x---x--x---x------------------- 
+ 01088 x---x----x---------------------- 
+ 01120 x----x--x----------------------- 
+ 01152 -x--x---x----------------------- 
+ 01184 -----x---x--x------------------- 
+ 01216 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 01248 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+Pin #14  02053  Pol x  02125  Ac1 x 
+ 01280 x----x--x---x------------------- 
+ 01312 ---------x--x------------------- 
+ 01344 x---x--------x------------------ 
+ 01376 -----x-------x------------------ 
+ 01408 -x--x---x----x------------------ 
+ 01440 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 01472 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 01504 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+Pin #13  02054  Pol x  02126  Ac1 x 
+ 01536 x----x--x---x------------------- 
+ 01568 ---------x---x------------------ 
+ 01600 -x---x--x----x------------------ 
+ 01632 -x--x----x--x------------------- 
+ 01664 x---x---x----x------------------ 
+ 01696 -----x---x--x------------------- 
+ 01728 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+ 01760 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 
+Pin #12  02055  Pol x  02127  Ac1 x 
+ 01792 -x-------x---x------------------ 
+ 01824 x---x---x---x------------------- 
+ 01856 x---x--------x------------------ 
+ 01888 x----x--x----x------------------ 
+ 01920 -x--x---x----------------------- 
+ 01952 -----x---x--x------------------- 
+ 01984 -x--x----x--x------------------- 
+ 02016 -x---x--x---x------------------- 
+
+
+LEGEND    X : fuse not blown 
+          - : fuse blown 
+
+===============================================================================
+                                 Chip Diagram
+===============================================================================
+
+                               ______________
+                              |    hexseg    |
+                          x---|1           20|---x Vcc                      
+                       d0 x---|2           19|---x                          
+                       d1 x---|3           18|---x !sg                      
+                       d2 x---|4           17|---x !sf                      
+                       d3 x---|5           16|---x !se                      
+                          x---|6           15|---x !sd                      
+                          x---|7           14|---x !sc                      
+                          x---|8           13|---x !sb                      
+                          x---|9           12|---x !sa                      
+                      GND x---|10          11|---x                          
+                              |______________|
+

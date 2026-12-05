@@ -1,0 +1,158 @@
+{COMPONENT C:\USERS\BLACK\GIT\6800_CPU\HEXSEG\HEXSEG.SYM
+
+ {ENVIRONMENT
+  {PDIFvrev 3.00}
+  {Program "CUPL(WM) Version 5.0a"}
+  {DBtype "Schematic"}
+  {DBvrev 1.01}
+  {DBtime "Wed Nov 18 22:18:36 2026 "}
+  {DBunit "MIL"}
+  {DBgrid 10}
+  {Lyrstr "WIRES" 1 "BUS" 1 "GATE" 2 "IEEE" 2 "PINFUN" 3 "PINNUM" 1 
+          "PINNAM" 6 "PINCON" 4 "REFDES" 2 "ATTR" 6 "SDOT" 1 
+          "DEVICE" 5 "OUTLIN" 5 "ATTR2" 6 "NOTES" 6 "NETNAM" 4 
+          "CMPNAM" 5 "BORDER" 5}
+ }
+
+ {USER
+  {VIEW
+   {Mode SYMB}
+   {Nlst OPEN}
+   {Vw 0 0 2}
+   {Lv 12 2 2 2 0 0 2 2 2 2 0 0 2 1 2 0 0 0 0}
+   {Gs 10 10}
+  }
+ }
+
+ {DISPLAY
+  [Ly "PINNUM"]
+  [Ls "SOLID"][Wd 0]
+  [Ts 15][Tj "LC"][Tr 0][Tm "N"]
+ }
+
+ {SYMBOL
+  {PIN_DEF
+   [Ly "PINCON"]
+   {P D0 {Pt "INPUT"}{Lq 0}{Ploc 100 80}}
+   {P D1 {Pt "INPUT"}{Lq 0}{Ploc 100 60}}
+   {P D2 {Pt "INPUT"}{Lq 0}{Ploc 100 40}}
+   {P D3 {Pt "INPUT"}{Lq 0}{Ploc 100 20}}
+   {P SA' {Pt "I/O"}{Lq 0}{Ploc 280 20}}
+   {P SB' {Pt "I/O"}{Lq 0}{Ploc 280 40}}
+   {P SC' {Pt "I/O"}{Lq 0}{Ploc 280 60}}
+   {P SD' {Pt "I/O"}{Lq 0}{Ploc 280 80}}
+   {P SE' {Pt "I/O"}{Lq 0}{Ploc 280 100}}
+   {P SF' {Pt "I/O"}{Lq 0}{Ploc 280 120}}
+   {P SG' {Pt "I/O"}{Lq 0}{Ploc 280 140}}
+  }
+
+  {PKG
+   [Ly "REFDES"]
+   [Ts 25][Tj "CB"][Tr 0][Tm "N"]
+   {Rdl 190 170}
+
+   [Ly "PINNUM"]
+   [Ts 15][Tj "RC"]
+   {Pnl 120 90}
+   {Pnl 120 70}
+   {Pnl 120 50}
+   {Pnl 120 30}
+   [Ts 15][Tj "LC"]
+   {Pnl 260 30}
+   {Pnl 260 50}
+   {Pnl 260 70}
+   {Pnl 260 90}
+   {Pnl 260 110}
+   {Pnl 260 130}
+   {Pnl 260 150}
+
+   {Sd A 2 3 4 5 12 13 14 15 16 17 18}
+  }
+
+  {PIC
+   [Ly "GATE"]
+   [Ts 15][Tj "LC"][Tr 0][Tm "N"]
+   {R 130 160 250 0}
+   {L 130 80 100 80}
+   {L 130 60 100 60}
+   {L 130 40 100 40}
+   {L 130 20 100 20}
+   {C 255 20 5}
+   {L 260 20 280 20}
+   {C 255 40 5}
+   {L 260 40 280 40}
+   {C 255 60 5}
+   {L 260 60 280 60}
+   {C 255 80 5}
+   {L 260 80 280 80}
+   {C 255 100 5}
+   {L 260 100 280 100}
+   {C 255 120 5}
+   {L 260 120 280 120}
+   {C 255 140 5}
+   {L 260 140 280 140}
+   [Ly "PINNAM"]
+   [Tj "LC"]
+   {T "D0" 140 80}
+   {T "D1" 140 60}
+   {T "D2" 140 40}
+   {T "D3" 140 20}
+   [Tj "RC"]
+   {T "SA'" 240 20}
+   {T "SB'" 240 40}
+   {T "SC'" 240 60}
+   {T "SD'" 240 80}
+   {T "SE'" 240 100}
+   {T "SF'" 240 120}
+   {T "SG'" 240 140}
+   [Ly "DEVICE"]
+   [Tj "CT"]
+   {T "G16V8AS" 190 -10}
+  }
+
+  {ATR
+   {IN
+    {Org 100 20}
+    {Ty 255}
+   }
+   {EX
+    [Ly "ATTR2"]
+    [Ts 12][Tj "CT"][Tr 0][Tm "N"]
+    {At PLD C:\USERS\BLACK\GIT\6800_CPU\HEXSEG\HEXSEG 190 160}
+   }
+  }
+ }
+
+ {DETAIL
+  {ANNOTATE
+  }
+
+  {NET_DEF
+   {N D0
+   }
+   {N D1
+   }
+   {N D2
+   }
+   {N D3
+   }
+   {N SA'
+   }
+   {N SB'
+   }
+   {N SC'
+   }
+   {N SD'
+   }
+   {N SE'
+   }
+   {N SF'
+   }
+   {N SG'
+   }
+  }
+
+  {SUBCOMP
+  }
+ }
+}

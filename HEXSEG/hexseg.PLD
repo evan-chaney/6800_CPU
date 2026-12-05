@@ -1,0 +1,23 @@
+Name     hexseg;
+Partno   U1;
+Revision 01;
+Date     11/18/26;
+Designer me;
+Company  -;
+Assembly -;
+Location -;
+Device g16v8as;
+
+PIN 2 = d0; PIN 3 = d1; PIN 4 = d2; PIN 5 = d3;
+PIN 12 = !sa; PIN 13 = !sb; PIN 14 = !sc; PIN 15 = !sd;
+PIN 16 = !se; PIN 17 = !sf; PIN 18 = !sg;
+
+FIELD nib = [d3,d2,d1,d0];
+FIELD seg = [sg,sf,se,sd,sc,sb,sa];
+
+TABLE nib => seg {
+  'h'0 => 'h'3F; 'h'1 => 'h'06; 'h'2 => 'h'5B; 'h'3 => 'h'4F;
+  'h'4 => 'h'66; 'h'5 => 'h'6D; 'h'6 => 'h'7D; 'h'7 => 'h'07;
+  'h'8 => 'h'7F; 'h'9 => 'h'6F; 'h'A => 'h'77; 'h'B => 'h'7C;
+  'h'C => 'h'39; 'h'D => 'h'5E; 'h'E => 'h'79; 'h'F => 'h'71;
+}
