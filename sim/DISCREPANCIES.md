@@ -264,6 +264,36 @@ Hardware facts these verdicts rely on (netlist):
 Net: no board rework is required. The two-pin swap on U9A (D-03) remains an optional
 alternative to the code fix.
 
+### Prototype status (2026-12-05)
+
+All of the microcode workarounds above are now prototyped in `sim/sim6800/proto.py`, which
+patches a **private copy** of `ucode_gen.py` (the repo's generator and ROM images are
+unchanged). They were proven on the board-as-drawn simulator in lockstep with the reference:
+
+* all 12 test programs match with ideal and with board reset (`tests/test_proto.py`); each fix
+  on its own fixes exactly its target programs (`REPORT.md`, "Prototype microcode workarounds");
+* the boot ROM runs from a real board reset through the whole POST (733,786 instructions) in
+  lockstep;
+* DAA matches `ref6800.py` on all 1024 (A, H, C) inputs.
+
+Differences from the sketches above, found while building them:
+
+| ID | As built in the prototype | Cost (incl. fetch) |
+|---|---|---|
+| D-04 | as proposed (`'CCR_C'`); RORA/RORB/ROR get 2 steps shorter | −2 for ROR |
+| D-03 | as proposed; C loads in its own HOLD step (the shift step can't, U9A taps the '299 there) | +1 LSR/ASR |
+| D-05 | `TEMP←A, R←A+corr`; `A←R (N,Z)` **and** `R←R−TEMP` in one step; `TEMP←R`; `R←R+TEMP`; `R+TEMP` loads C | +3 (DAA 4 → 7) |
+| D-01 vectors | as proposed: `R←VEC.L+1` in the `VEC.L→MAR.L` step, later `MAR.L←R` | 0 |
+| D-01 branches/BSR | as proposed (sign into TEMP, `R←PC.H+sign`, offset re-read, low add, `R+EA` with a dummy `MAR.H←ALU`, `PC.H←R`, low add again, `PC.L←R`) | +2 |
+| D-01 JMP/JSR IDX | target hi into R via the EA carry; JSR parks it in the '299 and moves it to TEMP for `jsr_tail` | +1 |
+| D-01 16-bit DIR/EXT | address low byte captured in the '299 by a separate `MEM→'299` step (it can't share the `MEM→MAR.L` step: the '299 loads from the **phase-B** bus, which already reads the new address). EXT keeps the high byte in R; DIR uses `$FF+1+EA` | +1 each (sketch said 0) |
+| D-01 16-bit IDX | `X_INC`, recompute `X+off`, `X_DEC` in the high-byte step; STX counts in its own step (X is on the bus while RAM latches); LDX/CPX park the high operand in the '299 | +1 each |
+| D-01 CPX EXT | no re-read needed: MAR+1 is formed right after the high operand is read, while R still holds the address high byte | +1 (sketch said ~+3) |
+| D-14 | `encode()` flips BYTE_SEL on every bus→PC step, asserting no other BYTE_SEL user in it | 0 |
+
+Longest block after all fixes: still 22 (WAI). Nothing here has been applied to `ucode_gen.py`
+or burned; that is your call.
+
 ## Superseded notes (from your known-issue list)
 
 These were **refuted** by the current schematic (details in `SURVEY.md` §8): DST '139 A1 tied

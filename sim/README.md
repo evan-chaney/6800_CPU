@@ -77,6 +77,30 @@ signal names.
 * **Display:** the U96 latch (J13 raw byte) and both digits evaluated from `HEXSEG/hexseg.jed`
   through the board's GAL→LED wiring, which reproduces D-15.
 
+## Microcode prototypes
+
+`sim6800/proto.py` builds ROM images with the workarounds from the fix-path verdicts in
+`DISCREPANCIES.md`, from a private copy of `ucode_gen.py` (the repo's generator and images are
+not touched):
+
+```
+python3 -m sim6800.proto -o /tmp/ucode [--fix D04 --fix D03 ...] [--listing]
+bin/sim6800 compare --ucode /tmp/ucode --board-reset programs/branches.asm
+SIM6800_UCODE=/tmp/ucode SIM6800_EXPECT_PASS=1 pytest
+```
+
+Fixes: `D04` (shift V config), `D03` (LSR/ASR carry), `D05` (DAA carry), `D01` (no MAR readback
+on the PC side, plus the D-14 byte flip), `D01W` (16-bit loads/stores/CPX). `tests/test_proto.py`
+runs every program with all of them, from both resets, plus DAA on all inputs and the boot ROM
+(`SIM6800_SLOW=1` for its whole POST).
+
+## Reference quirks handled
+
+The reference core is unpatched; `board6800.c` corrects two things after each instruction (see
+`tools/emu6800/PATCHES.md`): CCR bits 7–6 always read 1, and the DAA row that upstream gets
+wrong (`-0x66`). DAA inputs outside Motorola's table are undocumented, so the harness doesn't
+compare A/N/Z/C for them (and carries on from the reference's values).
+
 ## Layout
 
 ```
@@ -85,6 +109,7 @@ sim6800/core/       microcode.py (decode), alu.py, machine.py, memory.py, displa
 sim6800/loaders/    srec.py, asm.py (asm6800 in-process: bytes, symbols, source map)
 sim6800/ref/        emu.py (runs board6800, parses its JSON lines)
 sim6800/harness/    lockstep.py, disasm.py, report.py
+sim6800/proto.py    microcode workaround prototypes (private copy of ucode_gen)
 sim6800/cli.py      bin/sim6800 wrapper
 programs/           test programs (asm6800 syntax); gen_matrix.py writes alu_matrix/rmw.asm
 tests/              pytest

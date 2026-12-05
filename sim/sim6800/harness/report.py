@@ -10,7 +10,7 @@ import hashlib
 import os
 import subprocess
 
-from .. import paths
+from .. import paths, proto
 from ..core.microcode import Microcode
 from .disasm import _m6800
 from .lockstep import UNDEFINED_FLAGS, Lockstep, load_program
@@ -44,7 +44,7 @@ def _git(*args):
         return '?'
 
 
-def build_report(ucode_dir=None):
+def build_report(ucode_dir=None, slow=False):
     m = _m6800()
     uc = Microcode.from_dir(ucode_dir) if ucode_dir else Microcode.from_dir()
     progs = sorted(glob.glob(os.path.join(paths.SIM_DIR, 'programs', '*.asm')))
@@ -164,6 +164,7 @@ def build_report(ucode_dir=None):
     with open(paths.BOOT_BIN, 'rb') as f:
         w(f'| `boot.bin` | `{hashlib.sha256(f.read()).hexdigest()}` |')
     w('')
+    out += proto_section(progs, slow)
     vers = os.path.join(paths.REPO, 'tools', 'build', 'VERSIONS')
     if os.path.exists(vers):
         w('## Reference toolchain\n')
@@ -173,12 +174,82 @@ def build_report(ucode_dir=None):
     return '\n'.join(out)
 
 
+def _block_name(m, b):
+    if b == 0:
+        return 'RESET'
+    if b == 2:
+        return 'IRQ/NMI'
+    mn, mode = m.OPCODES[b]
+    return mn if mode in ('INH', 'REL') else f'{mn} {mode}'
+
+
+def proto_section(progs, slow=False):
+    """Results of the microcode workaround prototypes (sim6800.proto)."""
+    m = _m6800()
+    out = []
+    w = out.append
+    w('## Prototype microcode workarounds\n')
+    w('`sim6800.proto` applies the fix-path verdicts of `DISCREPANCIES.md` to a private copy of '
+      '`ucode_gen.py` (the repo\'s generator and images are untouched) and the same simulator '
+      'runs the result. `python3 -m sim6800.proto -o DIR` writes the images; '
+      '`sim6800 compare --ucode DIR` or `SIM6800_UCODE=DIR pytest` runs them.\n')
+    sets = [('as drawn', None), ('D04', ('D04',)), ('D04+D03', ('D04', 'D03')),
+            ('D05', ('D05',)), ('D01 (+D-14)', ('D01',)), ('D01W', ('D01W',)),
+            ('**all**', proto.ALL_FIXES)]
+    names = [os.path.basename(p)[:-4] for p in progs]
+    w('First divergence per program (strict, ideal reset); `ok` = full match.\n')
+    w('| Images | ' + ' | '.join(names) + ' |')
+    w('|---|' + '---|' * len(names))
+    fixed = None
+    for label, fx in sets:
+        uc = Microcode.from_dir() if fx is None else Microcode(proto.build_images(fx)[1])
+        if fx == proto.ALL_FIXES:
+            fixed = uc
+        cells = []
+        for p in progs:
+            r = Lockstep(load_program(p), microcode=uc).run()
+            cells.append('ok' if r.ok else
+                         f'{m.OPCODES.get(r.failed_opcode, ("?",))[0]} ({r.status})')
+        w(f'| {label} | ' + ' | '.join(cells) + ' |')
+    w('')
+    boot = Lockstep(load_program(os.path.join(paths.UCODE_DIR, 'boot.asm')), reset='board',
+                    microcode=fixed, max_instr=800000 if slow else 20000).run()
+    w(f'Boot ROM with all fixes, **board reset** (the reset microcode as drawn), lockstep: '
+      f'{boot.report.splitlines()[0]}. ' +
+      ('This covers the whole POST until it stops for want of an ESP32 link reply.'
+       if slow else 'Run `python3 -m sim6800.harness.report --slow` for the full POST '
+       '(about 734,000 instructions).') + '\n')
+    w('DAA with all fixes matches `ref6800.py` (the 6800 correction logic) on all 1024 '
+      '(A, H, C) inputs, including the 640 outside Motorola\'s table '
+      '(`tests/test_proto.py`).\n')
+    base = proto.load_generator('ucode_gen_base').build()
+    blocks = proto.build_images(proto.ALL_FIXES)[0]
+    groups = {}
+    for b in sorted(blocks):
+        if len(blocks[b]) != len(base[b]):
+            groups.setdefault((len(base[b]), len(blocks[b])), []).append(_block_name(m, b))
+    w('Microsteps per instruction that change (including the 2 fetch steps):\n')
+    w('| Before → after | Instructions |')
+    w('|---|---|')
+    for (o, n), bs in sorted(groups.items(), key=lambda kv: (kv[0][1] - kv[0][0], kv[0][0])):
+        w(f'| {o} → {n} ({n - o:+d}) | {", ".join(bs)} |')
+    longest = max(len(s) for s in blocks.values())
+    w(f'\nLongest block after the fixes: {longest} steps (limit 32).\n')
+    w('| Prototype image | SHA-256 |')
+    w('|---|---|')
+    for i, img in enumerate(proto.build_images(proto.ALL_FIXES)[1]):
+        w(f'| `ucode_rom{i}.bin` | `{hashlib.sha256(bytes(img)).hexdigest()}` |')
+    w('')
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--ucode', metavar='DIR')
     ap.add_argument('-o', '--output', default=os.path.join(paths.SIM_DIR, 'REPORT.md'))
+    ap.add_argument('--slow', action='store_true', help='run the whole boot ROM POST (~90 s)')
     a = ap.parse_args(argv)
-    text = build_report(a.ucode)
+    text = build_report(a.ucode, a.slow)
     with open(a.output, 'w') as f:
         f.write(text)
     print(f'wrote {a.output}')

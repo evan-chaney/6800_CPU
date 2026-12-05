@@ -16,6 +16,7 @@ from conftest import SIM, needs_reference
 KNOWN = {
     'branches.asm': (0x20, 'D-01 (MAR readback = SP), D-14'),
     'daa.asm': (0x19, 'D-05 (DAA clears C)'),
+    'edges.asm': (0xDF, 'D-01 (MAR+1 loop in 16-bit DIR)'),
     'rmw.asm': (0x44, 'D-03, D-04 (LSRA: shift C tap and V)'),
     'index.asm': (0xDF, 'D-01 (MAR+1 loop in 16-bit DIR/EXT/IDX)'),
     'shifts.asm': (0x47, 'D-03, D-04 (shift C tap and V)'),
@@ -43,4 +44,4 @@ def test_program_lockstep(name, microcode):
 
 
 def test_programs_exist():
-    assert len(PROGRAMS) >= 11
+    assert len(PROGRAMS) >= 12
