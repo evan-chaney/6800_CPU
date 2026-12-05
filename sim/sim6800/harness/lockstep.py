@@ -24,6 +24,23 @@ UNDEFINED_FLAGS = {
                  '(M68PRM(D), 1976), Appendix A, DAA'),
 }
 
+# Motorola's DAA table (M6800 Programming Reference Manual, Appendix A): the only inputs it
+# defines are the outcomes of a BCD addition. Rows: (C, upper digits, H, lower digits).
+DAA_TABLE = [(0, range(0, 10), 0, range(0, 10)), (0, range(0, 9), 0, range(10, 16)),
+             (0, range(0, 10), 1, range(0, 4)), (0, range(10, 16), 0, range(0, 10)),
+             (0, range(9, 16), 0, range(10, 16)), (0, range(10, 16), 1, range(0, 4)),
+             (1, range(0, 3), 0, range(0, 10)), (1, range(0, 3), 0, range(10, 16)),
+             (1, range(0, 4), 1, range(0, 4))]
+DAA_UNDOC_CITE = ('DAA input outside Motorola\'s table (M6800 Programming Reference Manual, '
+                  'Appendix A): result undocumented, A and N Z C not compared')
+
+
+def daa_documented(a, cc):
+    c, h = cc & 1, (cc >> 5) & 1
+    return any(c == tc and (a >> 4) in hi and h == th and (a & 15) in lo
+               for tc, hi, th, lo in DAA_TABLE)
+
+
 CMP_REGS = ('pc', 'a', 'b', 'x', 'sp', 'cc')
 WIDTH = {'pc': 4, 'x': 4, 'sp': 4, 'a': 2, 'b': 2, 'cc': 2}
 
@@ -40,6 +57,7 @@ class Result:
     warnings: list = field(default_factory=list)
     divergences: list = field(default_factory=list)  # one per failing instruction
     failed: dict = field(default_factory=dict)       # opcode -> times it failed
+    undocumented_inputs: int = 0     # DAA runs with inputs outside Motorola's table (masked)
 
     @property
     def ok(self):
@@ -191,6 +209,7 @@ class Lockstep:
         if m.pc != pc0:
             return ('diverge', f'DIVERGENCE before {self._header(n, pc0)}\n'
                                f'  simulator is at ${m.pc:04X}', f'simulator at ${m.pc:04X}')
+        pre_a, pre_cc = m.a, m.ccr_byte
         recs = []
         m.trace_hook = recs.append
         try:
@@ -207,13 +226,25 @@ class Lockstep:
             res.warnings += [f'#{n} ${pc0:04X} step {r.step}: {i}' for i in r.issues]
         exp = {k: d[k] for k in CMP_REGS}
         act = self._state()
-        mask = UNDEFINED_FLAGS.get(op, (0, ''))[0]
-        diffs = [k for k in CMP_REGS
-                 if (exp[k] & ~mask if k == 'cc' else exp[k])
+        mask, cite = UNDEFINED_FLAGS.get(op, (0, ''))
+        skip = set()
+        if op == 0x19 and not daa_documented(pre_a, pre_cc):
+            mask |= 0x0D
+            skip.add('a')
+            cite = DAA_UNDOC_CITE
+            res.undocumented_inputs += 1
+        diffs = [k for k in CMP_REGS if k not in skip
+                 and (exp[k] & ~mask if k == 'cc' else exp[k])
                  != (act[k] & ~mask if k == 'cc' else act[k])]
         exp_w = [tuple(w) for w in d['w']]
         act_w = [(a, v) for k, a, v in (x for r in recs for x in r.mem) if k == 'w']
         if not diffs and exp_w == act_w:
+            if mask or skip:
+                # Undefined/undocumented bits: carry on from the reference's values, so a
+                # difference there can't surface as a false divergence later.
+                m.ccr_byte = (m.ccr_byte & ~mask) | (exp['cc'] & mask)
+                if 'a' in skip:
+                    m.a = exp['a']
             return None
         rep = [f'DIVERGENCE after {self._header(n, pc0)}',
                self._state_table(exp, act, diffs, mask)]
@@ -221,7 +252,7 @@ class Lockstep:
         rep.append(f'  {"writes":8s} expected {_fmt_writes(exp_w)}\n'
                    f'  {"":8s} actual   {_fmt_writes(act_w)}{mark}')
         if mask:
-            rep.append(f'  (CCR mask ${mask:02X}: {UNDEFINED_FLAGS[op][1]})')
+            rep.append(f'  (CCR mask ${mask:02X}: {cite})')
         rep.append(self._trace(recs))
         parts = []
         for k in diffs:

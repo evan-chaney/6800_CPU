@@ -261,8 +261,19 @@ int main(int argc, char *argv[])
         uint16_t pc0 = cpu.pc;
         uint8_t op = bus_read(pc0, 1);
         nw = nev = 0;
+        uint8_t a0 = cpu.a, p0 = cpu.p;
         cycles += m6800_execute(&cpu);
         cpu.p |= 0xC0;
+        /* Upstream DAA has "add = -0x66" for the Motorola table row C=1, upper digit 0-3,
+         * H=1, lower digit 0-3, where the table says add $66 and set C. Correct that row
+         * only; inputs outside the table are left to the harness (undocumented). */
+        if (op == 0x19 && (p0 & 0x01) && (p0 & 0x20) && (a0 >> 4) <= 3 && (a0 & 15) <= 3) {
+            cpu.a = (uint8_t)(a0 + 0x66);
+            cpu.p &= ~0x0C;
+            if (cpu.a & 0x80) cpu.p |= 0x08;
+            if (cpu.a == 0) cpu.p |= 0x04;
+            cpu.p |= 0x01;
+        }
         n++;
         printf("{\"i\":%lu,\"pc0\":%u,\"op\":%u,", n, pc0, op);
         state();

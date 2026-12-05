@@ -20,6 +20,7 @@ Kit unmodified, at a pinned commit, and links it with `board6800.c`, which repla
 | Output | program output only | one JSON line per instruction: PC, A, B, X, SP, CC, cycle count, memory writes, events |
 | Stop | write to `$FEFF` | `BRA *` (halt), `WAI` (interrupts are not modeled yet), or `-n` instruction limit |
 | CPU | selectable | always `CPU_6800` with `INTIO_NONE` (no on-chip RAM or I/O) |
+| DAA, row C=1 / upper 0–3 / H=1 / lower 0–3 | `add = -0x66` (upstream typo) | adds `$66` and sets C, as in Motorola's DAA table (M6800 Programming Reference Manual, Appendix A). Other inputs untouched; the harness masks DAA results for inputs outside the table |
 | CCR bits 7–6 | stored in `cpu.p`, cleared by reset | forced to 1 after reset and after every instruction, as on a real 6800 (otherwise SWI/WAI push `$0x–$3x` until a TAP or RTI happens to set them) |
 
 Floating reads (`$8002/$8003` (+4n), `$A000–$DFFF`) return `$FF`, which is what the data-bus
