@@ -1,7 +1,7 @@
 Name     hexseg;
 Partno   U1;
-Revision 01;
-Date     11/18/26;
+Revision 02;
+Date     12/05/26;
 Designer me;
 Company  -;
 Assembly -;
@@ -9,8 +9,11 @@ Location -;
 Device g16v8as;
 
 PIN 2 = d0; PIN 3 = d1; PIN 4 = d2; PIN 5 = d3;
-PIN 12 = !sa; PIN 13 = !sb; PIN 14 = !sc; PIN 15 = !sd;
-PIN 16 = !se; PIN 17 = !sf; PIN 18 = !sg;
+/* Board wiring (serial io/7seg_display, SA56-11 common anode): pin 19 = a ... 13 = g,
+   12 = DP (unused here, left as an input so it stays dark). Rev 01 had !sa..!sg on pins
+   12..18, which the board shows scrambled (sim/DISCREPANCIES.md D-15). */
+PIN 19 = !sa; PIN 18 = !sb; PIN 17 = !sc; PIN 16 = !sd;
+PIN 15 = !se; PIN 14 = !sf; PIN 13 = !sg;
 
 FIELD nib = [d3,d2,d1,d0];
 FIELD seg = [sg,sf,se,sd,sc,sb,sa];
