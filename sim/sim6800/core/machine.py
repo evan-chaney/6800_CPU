@@ -221,8 +221,12 @@ class Machine:
         if s['MAR_LD'] and cw.mar_sel >= 2:
             out.append('MAR')
         sel = cw.ccr_sel
-        if s['NZ_LD'] or (sel in (0, 1) and (s['V_LD'] or s['C_LD'] or s['H_LD'])) \
-                or (sel == 1 and s['I_LD']):
+        # Which CCR inputs come from the bus: N/Z always (DATA_7, ALU_Z); with SEL 1 every
+        # flag; with SEL 0, H (adder), V (adder, or DATA_7 xor C while shifting) and C only
+        # when the '299 is not shifting (U9A takes C from Q0/Q7 in modes 1/2).
+        shifting = cw.sh_mode in (1, 2)
+        if s['NZ_LD'] or (sel == 1 and (s['V_LD'] or s['C_LD'] or s['H_LD'] or s['I_LD'])) \
+                or (sel == 0 and (s['V_LD'] or s['H_LD'] or (s['C_LD'] and not shifting))):
             out.append('CCR')
         return out
 
