@@ -14,7 +14,8 @@ from sim6800 import paths  # noqa: E402
 @pytest.fixture(scope='session')
 def microcode():
     from sim6800.core.microcode import Microcode
-    return Microcode.from_dir()
+    d = os.environ.get('SIM6800_UCODE')       # other images, e.g. a microcode prototype
+    return Microcode.from_dir(d) if d else Microcode.from_dir()
 
 
 @pytest.fixture

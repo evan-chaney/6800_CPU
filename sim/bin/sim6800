@@ -1,0 +1,4 @@
+#!/bin/sh
+# sim6800 run|step|break|compare ...  (see sim/sim6800/cli.py)
+SIM_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+PYTHONPATH="$SIM_DIR${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m sim6800 "$@"

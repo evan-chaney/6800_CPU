@@ -84,6 +84,11 @@ class Memory:
             return (self.rx_ready & 1) | ((self.tx_empty & 1) << 1)
         return None
 
+    def peek_or_ff(self, addr):
+        """As ``peek``, with undriven addresses reading $FF (for disassembly and display)."""
+        v = self.peek(addr)
+        return 0xFF if v is None else v
+
     def read_side_effects(self, addr):
         """Mid-step edge of a MEM-sourced step. Returns an event tuple or None."""
         r = region(addr)
