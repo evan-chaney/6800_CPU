@@ -43,6 +43,9 @@ S-record file (`.s19`, with a `.sym` beside it if you have one). Common options:
 | `--lenient` | Bus contention, floating bus and the D-01 loop become warnings instead of errors (floating reads `$FF`) |
 | `--ucode DIR` | Use other `ucode_rom0..5.bin` images, e.g. a microcode variant |
 | `--rx TEXT` | Bytes the ESP32 stub delivers on `$8000` |
+| `--go ADDR` | Start a RAM program as the monitor's `G` does: boot ROM loaded, SP = `$7EFF`, monitor return address pushed, POST skipped. For the programs in `examples/` |
+| `--rom FILE` | Load an 8 KiB image at `$E000` (`--go` uses `out/boot.bin`) |
+| `-D NAME=VALUE` | Override an `EQU` when assembling, e.g. `-D DELAY=1` to shorten a delay loop |
 | `--resync` | (`compare`) after a divergence, copy the reference state into the simulator and keep going, listing every failing instruction |
 
 Exit codes: 0 = full match / ran cleanly, 1 = divergence or simulator fault, 2 = usage or setup

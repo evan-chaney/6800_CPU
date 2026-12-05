@@ -273,7 +273,8 @@ static void usage(void)
 {
     fprintf(stderr,
         "usage: board6800 [-n MAX] [--rom FILE.bin] [--rx TEXT] [--rx-file FILE]\n"
-        "                 [--irq N:M]... [--nmi N]... [--no-bridge] PROG.s19...\n"
+        "                 [--irq N:M]... [--nmi N]... [--no-bridge]\n"
+        "                 [--sp SP] [--push WORD]... [--pc PC] PROG.s19...\n"
         "  Loads S-records (RAM/ROM only) and an optional 8 KiB ROM image at $E000,\n"
         "  resets through $FFFE and prints one JSON line per instruction.\n");
     exit(2);
@@ -282,6 +283,8 @@ static void usage(void)
 int main(int argc, char *argv[])
 {
     unsigned long max = 1000000, n = 0;
+    long start_pc = -1, start_sp = -1;
+    unsigned pushes[16], npush = 0;
     unsigned long cycles = 0;
     int nprog = 0;
 
@@ -305,6 +308,10 @@ int main(int argc, char *argv[])
         } else if (!strcmp(argv[i], "--nmi") && i + 1 < argc) {
             stim_add(strtoul(argv[++i], NULL, 0), S_NMI);
         } else if (!strcmp(argv[i], "--no-bridge")) bridge = 0;
+        else if (!strcmp(argv[i], "--pc") && i + 1 < argc) start_pc = strtol(argv[++i], NULL, 0);
+        else if (!strcmp(argv[i], "--sp") && i + 1 < argc) start_sp = strtol(argv[++i], NULL, 0);
+        else if (!strcmp(argv[i], "--push") && i + 1 < argc && npush < 16)
+            pushes[npush++] = (unsigned)strtoul(argv[++i], NULL, 0);
         else if (argv[i][0] == '-') usage();
         else { load_s19(argv[i]); nprog++; }
     }
@@ -316,6 +323,14 @@ int main(int argc, char *argv[])
      * keeps them in cpu.p and clears them at reset, so SWI/WAI would push $0x-$3x until a
      * TAP or RTI sets them. Force them here and after every instruction. */
     cpu.p |= 0xC0;
+    /* Start elsewhere, e.g. as the monitor's G command does (LDS #USTACK, JSR 0,X):
+     * --sp $7EFF --push <return address> --pc <program>. */
+    if (start_sp >= 0) cpu.s = (uint16_t)start_sp;
+    for (unsigned i = 0; i < npush; i++) {
+        mem[cpu.s] = pushes[i] & 0xFF; valid[cpu.s] = 1; cpu.s--;
+        mem[cpu.s] = pushes[i] >> 8;   valid[cpu.s] = 1; cpu.s--;
+    }
+    if (start_pc >= 0) cpu.pc = (uint16_t)start_pc;
     printf("{\"reset\":1,"); state(); printf(",\"cyc\":0}\n");
 
     const char *why = "max";

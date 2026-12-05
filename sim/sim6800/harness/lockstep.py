@@ -65,6 +65,33 @@ class Result:
         return self.status == 'match'
 
 
+# The monitor's G command: LDS #USTACK; JSR 0,X (boot.asm), returning to MON's JMP.
+USTACK = 0x7EFF
+
+
+def go_start(pc, boot_program=None):
+    """Start state equivalent to typing G <pc> at the monitor prompt (POST skipped)."""
+    from .. import paths
+    prog = boot_program or assemble(os.path.join(paths.UCODE_DIR, 'boot.asm'))
+    lds = [a for a, (_f, _l, text, _b) in prog.lines.items()
+           if text.split()[:2] == ['LDS', '#USTACK']]
+    jsr = sorted(a for a, (_f, _l, text, _b) in prog.lines.items()
+                 if a > lds[-1] and text.split()[0] == 'JSR')[0]
+    return {'pc': pc, 'sp': USTACK, 'push': [jsr + 2]}
+
+
+def apply_start(m, start):
+    """Set SP, push words (high byte at the lower address), set PC."""
+    if start.get('sp') is not None:
+        m.sp = start['sp']
+    for w in start.get('push', ()):
+        m.mem.load(m.sp, [w & 0xFF])
+        m.mem.load((m.sp - 1) & 0xFFFF, [w >> 8])
+        m.sp = (m.sp - 2) & 0xFFFF
+    if start.get('pc') is not None:
+        m.pc = start['pc']
+
+
 def parse_sim_args(args):
     """Options a program may carry in '* SIM:' lines: --irq N:M, --nmi N, --no-bridge."""
     out = {'irq': [], 'nmi': [], 'bridge': True}
@@ -81,10 +108,10 @@ def parse_sim_args(args):
     return out
 
 
-def load_program(path):
+def load_program(path, defines=None):
     """.asm -> assembled in-process; .s19 -> loaded, with .sym/.lst beside it if present."""
     if path.lower().endswith(('.asm', '.s')):
-        return assemble(path)
+        return assemble(path, defines)
     segs, start = load_srec_file(path)
     mem = {}
     for a, d in segs:
@@ -106,7 +133,10 @@ def _ccr_str(v):
 class Lockstep:
     def __init__(self, program, reset='board', lenient=False, rx=None, max_instr=100000,
                  allow_undocumented=False, microcode=None, resync=False, irq=None, nmi=None,
-                 bridge=None):
+                 bridge=None, rom=None, start=None):
+        """rom: path of an 8 KiB image for $E000 (loaded before the program). start: dict with
+        pc, sp, push (16-bit words pushed after setting sp), applied after an ideal reset on
+        both sides, e.g. go_start() for the monitor's G command."""
         """resync: after a divergence, copy the reference state into the simulator and go
         on, so every instruction gets a verdict (the report still shows the first one)."""
         self.prog = program
@@ -123,6 +153,11 @@ class Lockstep:
         self.bridge = bridge if bridge is not None else opts['bridge']
         self.runner = None
         self.m = Machine(microcode, lenient=lenient)
+        self.rom = rom
+        self.start = start
+        if rom:
+            with open(rom, 'rb') as f:
+                self.m.mem.load_rom_image(f.read())
         for a, b in program.mem.items():
             self.m.mem.load(a, [b])
         if rx:
@@ -139,7 +174,7 @@ class Lockstep:
                 with open(rx, 'wb') as f:
                     f.write(self.rx.encode() if isinstance(self.rx, str) else self.rx)
             return run_reference([p], self.max_instr, rx=rx, irq=self.irq, nmi=self.nmi,
-                                 bridge=self.bridge)
+                                 bridge=self.bridge, rom=self.rom, start=self.start)
 
     def _src(self, pc):
         s = self.prog.source(pc)
@@ -178,6 +213,8 @@ class Lockstep:
                         cc=reset['cc'])
         else:
             m.reset_ideal()
+            if self.start:
+                apply_start(m, self.start)
             m.set_state(pc=reset['pc'], a=reset['a'], b=reset['b'], x=reset['x'],
                         sp=reset['sp'], cc=reset['cc'])
         self.runner = Runner(m, Stimuli(self.irq, self.nmi), bridge=self.bridge)

@@ -23,7 +23,9 @@ from .core.machine import Machine
 from .core.microcode import Microcode
 from .harness.disasm import disasm
 from .core.run import Halted, Runner, Stimuli
-from .harness.lockstep import Lockstep, load_program, parse_sim_args
+from . import paths
+from .harness.lockstep import (Lockstep, apply_start, go_start, load_program,
+                               parse_sim_args)
 from .ref.emu import RefError
 
 
@@ -31,14 +33,29 @@ def _microcode(args):
     return Microcode.from_dir(args.ucode) if args.ucode else None
 
 
+def _rom(args):
+    if args.rom:
+        return args.rom
+    return paths.BOOT_BIN if args.go is not None else None
+
+
+def _start(args):
+    return go_start(args.go) if args.go is not None else None
+
+
 def _machine(args, prog):
     m = Machine(_microcode(args), lenient=args.lenient)
+    if _rom(args):
+        with open(_rom(args), 'rb') as f:
+            m.mem.load_rom_image(f.read())
     for a, b in prog.mem.items():
         m.mem.load(a, [b])
     if args.rx:
         m.mem.rx_add(args.rx.encode())
-    if args.ideal_reset:
+    if args.ideal_reset or args.go is not None:
         m.reset_ideal()
+        if args.go is not None:
+            apply_start(m, _start(args))
     else:
         m.reset()
     return m
@@ -90,7 +107,7 @@ def cmd_run(args, prog, until=None):
     n = 0
     ints = 0
     try:
-        if not args.ideal_reset:
+        if not (args.ideal_reset or args.go is not None):
             recs = m.run_sequence()               # reset block
             if args.trace:
                 print('reset')
@@ -161,12 +178,17 @@ def cmd_break(args, prog):
 
 
 def cmd_compare(args, prog):
-    ls = Lockstep(prog, reset='ideal' if args.ideal_reset else 'board', lenient=args.lenient,
+    ideal = args.ideal_reset or args.go is not None
+    ls = Lockstep(prog, reset='ideal' if ideal else 'board', lenient=args.lenient,
                   rx=args.rx, max_instr=args.n, allow_undocumented=args.allow_undocumented,
-                  microcode=_microcode(args), resync=args.resync,
+                  microcode=_microcode(args), resync=args.resync, rom=_rom(args),
+                  start=_start(args),
                   **dict(zip(('irq', 'nmi', 'bridge'), _stimuli(args, prog))))
     res = ls.run()
     print(res.report)
+    print(_display(ls.m))
+    if ls.m.mem.tx_log:
+        print('tx: ' + _tx_text(ls.m.mem.tx_log))
     if args.resync and res.divergences:
         print(f'\n{len(res.divergences)} failing instruction(s), {res.instructions} matched:')
         for d in res.divergences:
@@ -197,6 +219,12 @@ def main(argv=None):
                        help='hold IRQ low from after instruction N until after M (repeatable)')
         p.add_argument('--nmi', action='append', default=[], type=int, metavar='N',
                        help='NMI edge after instruction N (repeatable)')
+        p.add_argument('--rom', metavar='FILE', help='8 KiB image for $E000 (e.g. out/boot.bin)')
+        p.add_argument('--go', metavar='ADDR', type=lambda v: int(v.replace('$', '0x'), 0),
+                       help="start at ADDR as the monitor's G command does (boot ROM loaded, "
+                            'SP=$7EFF, return address pushed; POST skipped)')
+        p.add_argument('-D', action='append', default=[], metavar='NAME=VALUE',
+                       help='override an EQU when assembling (asm6800 -D)')
         p.add_argument('--no-bridge', action='store_true',
                        help='ESP32 stub ignores ENQ/BEL/DC1 (default: ENQ->ACK, BEL/DC1 = IRQ)')
 
@@ -218,7 +246,11 @@ def main(argv=None):
 
     args = ap.parse_args(argv)
     try:
-        prog = load_program(args.prog)
+        defines = {}
+        for d in args.D:
+            k, _, v = d.partition('=')
+            defines[k.upper()] = int(v.replace('$', '0x'), 0)
+        prog = load_program(args.prog, defines)
     except Exception as e:          # noqa: BLE001 - report any load/assemble failure
         print(f'cannot load {args.prog}: {e}', file=sys.stderr)
         return 2
