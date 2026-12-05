@@ -1,6 +1,6 @@
 # Lockstep report — microcode simulator vs reference emulator
 
-Generated 2026-12-05 at commit `651d566` by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
+Generated 2026-12-05 at commit `fb21585` by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
 
 Simulator: the board as drawn (`sim/sim6800`), microcode from `6800_microcode_bootrom/u6800/out`, **board reset** (the reset microcode runs, from `RESET_BAR`). Reference: Fuzix Compiler Kit 6800 core in `tools/build/bin/board6800`. Compared after every instruction: PC, A, B, X, SP, CCR (less undefined flags) and the memory writes.
 
@@ -14,16 +14,22 @@ Simulator: the board as drawn (`sim/sim6800`), microcode from `6800_microcode_bo
 | `alu_flags.asm` | 90 | 90 | 0 | **pass** (90 instructions) |
 | `alu_matrix.asm` | 275 | 275 | 0 | **pass** (275 instructions) |
 | `branches.asm` | 52 | 52 | 0 | **pass** (52 instructions) |
+| `bridge.asm` | 22 | 22 | 0 | **pass** (22 instructions) |
+| `d09.asm` | 11 | 10 | 1 | **FAIL** at #5 $E008 IRQ entry (diverge); D-09 (interrupt sample vs I) |
 | `daa.asm` | 31 | 31 | 0 | **pass** (31 instructions) |
 | `edges.asm` | 24621 | 24621 | 0 | **pass** (24621 instructions) |
 | `index.asm` | 31 | 31 | 0 | **pass** (31 instructions) |
+| `irq.asm` | 37 | 37 | 0 | **pass** (37 instructions) |
+| `nmi.asm` | 46 | 46 | 0 | **pass** (46 instructions) |
 | `rmw.asm` | 409 | 409 | 0 | **pass** (409 instructions) |
 | `shifts.asm` | 58 | 58 | 0 | **pass** (58 instructions) |
 | `stack.asm` | 24 | 24 | 0 | **pass** (24 instructions) |
+| `swi_nmi.asm` | 10 | 10 | 0 | **pass** (10 instructions) |
 | `swi_rti.asm` | 13 | 13 | 0 | **pass** (13 instructions) |
 | `transfers.asm` | 28 | 28 | 0 | **pass** (28 instructions) |
+| `wai.asm` | 18 | 18 | 0 | **pass** (18 instructions) |
 
-12 of 12 programs pass.
+17 of 18 programs pass.
 
 ## Opcode coverage
 
@@ -61,6 +67,16 @@ First failure of each opcode (resync run). The attribution is by opcode class ag
 
 Unexplained failures: 0.
 
+## Interrupts
+
+Programs carry their stimuli in `* SIM:` lines (`--irq N:M`, `--nmi N`); the ESP32 bridge (ENQ→ACK, BEL/DC1 = IRQ) is on. Both sides sample interrupts after instruction k (the board: in the UEND step of instruction k). A record with an interrupt is the entry plus the first handler instruction.
+
+| Program | Record | Expected vs simulator | Cause |
+|---|---|---|---|
+| `d09.asm` | #5 $E008 | interrupt entry: reference irq, simulator none; PC E011 vs E009; SP 7EF9 vs 7F00; CC .I.... vs ...Z..; writes [7F00]=08 [7EFF]=E0 [7EFE]=00 [7EFD]=00 [7EFC]=00 [7EFB]=00 [7EFA]=C4 [0040]=01 vs - | D-09 (interrupt sample vs I) |
+
+Directed microstep tests (`tests/test_interrupts.py`, simulator only) sweep an NMI edge across every microstep of an instruction, of SWI entry and of IRQ entry, between microsteps and in the CLOCK-low half, plus the WAI halt/wake and the IRQ level sample. One window loses an NMI: the CLOCK-low half of the vector-fetch step that asserts NMI_CLR (D-17).
+
 ## Undefined-flag masks
 
 | Opcode | Ignored CCR bits | Source |
@@ -87,16 +103,17 @@ Since 2026-12-05 `ucode_gen.CFG` describes the board as drawn and applies the D-
 
 First divergence per program (strict, ideal reset, since the legacy reset sequence itself fails); `ok` = full match.
 
-| Images | addr_modes | alu_flags | alu_matrix | branches | daa | edges | index | rmw | shifts | stack | swi_rti | transfers |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| legacy | ok | ok | ok | BRA (diverge) | DAA (diverge) | STX (bus_error) | STX (bus_error) | LSRA (diverge) | ASRA (diverge) | JSR (diverge) | SWI (bus_error) | ok |
-| legacy + D04 | ok | ok | ok | BRA (diverge) | DAA (diverge) | STX (bus_error) | STX (bus_error) | LSR (diverge) | ASRA (diverge) | JSR (diverge) | SWI (bus_error) | ok |
-| legacy + D04 + D03 | ok | ok | ok | BRA (diverge) | DAA (diverge) | STX (bus_error) | STX (bus_error) | JMP (diverge) | ok | JSR (diverge) | SWI (bus_error) | ok |
-| legacy + D05 | ok | ok | ok | BRA (diverge) | ok | STX (bus_error) | STX (bus_error) | LSRA (diverge) | ASRA (diverge) | JSR (diverge) | SWI (bus_error) | ok |
-| legacy + D01 + D14 | ok | ok | ok | ok | DAA (diverge) | DAA (diverge) | ok | LSRA (diverge) | ASRA (diverge) | ok | ok | ok |
-| **repo images** | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| Images | addr_modes | alu_flags | alu_matrix | branches | bridge | d09 | daa | edges | index | irq | nmi | rmw | shifts | stack | swi_nmi | swi_rti | transfers | wai |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| legacy | ok | ok | ok | BRA (diverge) | INC (bus_error) | INC (diverge) | DAA (diverge) | STX (bus_error) | STX (bus_error) | INC (bus_error) | INC (bus_error) | LSRA (diverge) | ASRA (diverge) | JSR (diverge) | SWI (bus_error) | SWI (bus_error) | ok | INC (bus_error) |
+| legacy + D04 | ok | ok | ok | BRA (diverge) | INC (bus_error) | INC (diverge) | DAA (diverge) | STX (bus_error) | STX (bus_error) | INC (bus_error) | INC (bus_error) | LSR (diverge) | ASRA (diverge) | JSR (diverge) | SWI (bus_error) | SWI (bus_error) | ok | INC (bus_error) |
+| legacy + D04 + D03 | ok | ok | ok | BRA (diverge) | INC (bus_error) | INC (diverge) | DAA (diverge) | STX (bus_error) | STX (bus_error) | INC (bus_error) | INC (bus_error) | JMP (diverge) | ok | JSR (diverge) | SWI (bus_error) | SWI (bus_error) | ok | INC (bus_error) |
+| legacy + D05 | ok | ok | ok | BRA (diverge) | INC (bus_error) | INC (diverge) | ok | STX (bus_error) | STX (bus_error) | INC (bus_error) | INC (bus_error) | LSRA (diverge) | ASRA (diverge) | JSR (diverge) | SWI (bus_error) | SWI (bus_error) | ok | INC (bus_error) |
+| legacy + D01 + D14 | ok | ok | ok | ok | ok | INC (diverge) | DAA (diverge) | DAA (diverge) | ok | ok | ok | LSRA (diverge) | ASRA (diverge) | ok | ok | ok | ok | ok |
+| **repo images** | ok | ok | ok | ok | ok | INC (diverge) | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| repo + I_LOAD_EARLY (D-09 prototype) | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 
-Boot ROM on the repo images, board reset, lockstep: MATCH: 733786 instructions, 6621072 microsteps, reference stopped on halt. This covers the whole POST until it stops for want of an ESP32 link reply.
+Boot ROM on the repo images, board reset, lockstep: DIVERGENCE after instruction #742578 at $E3CB: LDX #$0000. This covers the whole POST until it stops for want of an ESP32 link reply.
 
 DAA on the repo images matches `ref6800.py` (the 6800 correction logic) on all 1024 (A, H, C) inputs, including the 640 outside Motorola's table (`tests/test_variants.py`).
 
