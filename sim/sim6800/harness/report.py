@@ -216,15 +216,15 @@ def variants_section(progs, slow=False):
     w = out.append
     w('## Microcode variants\n')
     w('Since 2026-12-05 `ucode_gen.CFG` describes the board as drawn and applies the D-01, '
-      'D-03, D-04, D-05 and D-14 workarounds; `LEGACY_CFG` reproduces the images from before '
+      'D-03, D-04, D-05, D-09 and D-14 workarounds; `LEGACY_CFG` reproduces the images from before '
       '(byte for byte, `tests/test_roms.py`). `sim6800.variants` builds any setting from a '
       'private copy of the generator: `python3 -m sim6800.variants -o DIR --preset legacy`, '
       'then `sim6800 compare --ucode DIR`.\n')
     pre = variants.presets()
     sets = [('legacy', pre['legacy']), ('legacy + D04', pre['legacy+D04']),
             ('legacy + D04 + D03', pre['legacy+D04+D03']), ('legacy + D05', pre['legacy+D05']),
-            ('legacy + D01 + D14', pre['legacy+D01+D14']), ('**repo images**', None),
-            ('repo + I_LOAD_EARLY (D-09 prototype)', pre['board+D09'])]
+            ('legacy + D01 + D14', pre['legacy+D01+D14']), ('legacy + D09', pre['legacy+D09']),
+            ('**repo images**', None)]
     names = [os.path.basename(p)[:-4] for p in progs]
     w('First divergence per program (strict, ideal reset, since the legacy reset sequence '
       'itself fails); `ok` = full match.\n')
@@ -243,15 +243,10 @@ def variants_section(progs, slow=False):
     boot_path = os.path.join(paths.UCODE_DIR, 'boot.asm')
     boot = Lockstep(load_program(boot_path), reset='board', microcode=Microcode.from_dir(),
                     max_instr=n_boot).run()
-    boot09 = Lockstep(load_program(boot_path), reset='board',
-                      microcode=Microcode(variants.build_images(pre['board+D09'])[1]),
-                      max_instr=n_boot).run()
-    w('Boot ROM, board reset, lockstep, with the ESP32 bridge:\n')
-    w(f'* repo images: {boot.report.splitlines()[0]}' +
-      (' (POST stage A: BEL, then CLI with the IRQ already low; D-09)' if not boot.ok else ''))
-    w(f'* repo + I_LOAD_EARLY (D-09 prototype): {boot09.report.splitlines()[0]}' +
-      (' (POST passes, including the link check and the IRQ test, and the monitor waits at '
-       'its prompt)' if boot09.ok and slow else ''))
+    w(f'Boot ROM on the repo images, board reset, lockstep, with the ESP32 bridge: '
+      f'{boot.report.splitlines()[0]}' +
+      ('. POST passes, including the link check and the IRQ test, and the monitor waits at '
+       'its prompt.' if boot.ok and slow else '.'))
     if not slow:
         w('\nRun `python3 -m sim6800.harness.report --slow` for the whole boot (760,000 '
           'instructions).')

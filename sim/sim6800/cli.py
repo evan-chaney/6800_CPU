@@ -18,6 +18,7 @@ import json
 import sys
 
 from .core.errors import BusError, SimError
+from .core.display import render
 from .core.machine import Machine
 from .core.microcode import Microcode
 from .harness.disasm import disasm
@@ -52,9 +53,15 @@ def _display(m):
     d = m.mem.display
     if d.latch is None:
         return 'display: (never written)'
-    segs = d.digits()
-    return (f'display: J13=${d.latch:02X}  LED1 (U107, low nibble) {"".join(sorted(segs["LED1"]))}'
-            f'  LED2 (U108, high nibble) {"".join(sorted(segs["LED2"]))}')
+    hist = ' '.join(f'{v:02X}' for v in d.history[-24:])
+    more = '... ' if len(d.history) > 24 else ''
+    art = render(d)
+    lines = [f'display: J13=${d.latch:02X}   {art[0]}',
+             f'                    {art[1]}',
+             f'                    {art[2]}']
+    if len(d.history) > 1:
+        lines.append(f'display history: {more}{hist}')
+    return '\n'.join(lines)
 
 
 def _stimuli(args, prog):

@@ -75,7 +75,8 @@ signal names.
 * **Memory map:** RAM `$0000–$7FFF`, I/O `$8000–$9FFF` on A1:A0 (data, status, display, none),
   ROM `$E000–$FFFF`, nothing else. The ESP32 is an ideal stub, the same as the reference's.
 * **Display:** the U96 latch (J13 raw byte) and both digits evaluated from `HEXSEG/hexseg.jed`
-  through the board's GAL→LED wiring, which reproduces D-15.
+  through the board's GAL→LED wiring (the rev 02 PLD fixes D-15). `run` draws the two digits,
+  upright, high nibble on the left, and lists the values written to the display.
 
 ## Interrupts
 
@@ -101,7 +102,7 @@ bin/sim6800 compare prog.asm --irq 6:9 --nmi 12      # the same stimuli on both 
 ## Microcode variants
 
 Since 2026-12-05 `ucode_gen.py`'s `CFG` describes the board as drawn and applies the
-workarounds for D-01, D-03, D-04, D-05 and D-14; `LEGACY_CFG` reproduces the images from
+workarounds for D-01, D-03, D-04, D-05, D-09 and D-14; `LEGACY_CFG` reproduces the images from
 before, byte for byte. `sim6800/variants.py` builds any setting from a private copy of the
 generator (the repo's module and `out/` are not touched):
 
@@ -111,8 +112,7 @@ bin/sim6800 compare --ucode /tmp/ucode --ideal-reset programs/daa.asm
 SIM6800_UCODE=/tmp/ucode pytest
 ```
 
-The preset `board+D09` adds the D-09 prototype (I loaded before the UEND step in CLI, SEI,
-TAP). `tests/test_variants.py` checks that the repo images are the default build, that every program
+`tests/test_variants.py` checks that the repo images are the default build, that every program
 passes from both resets, that the legacy images still fail where `DISCREPANCIES.md` says, DAA on
 all 1024 inputs, and the boot ROM in lockstep (`SIM6800_SLOW=1` for its whole POST).
 

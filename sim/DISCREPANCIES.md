@@ -19,11 +19,11 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 | D-03 | High | Shifter carry-out tap (U9A) is swapped relative to shift direction | No | **Worked around in microcode** (bodge wire optional) |
 | D-04 | High | Shift-V XOR uses stored C; script `CFG['SHIFT_V_C']='ALU_C'` claims otherwise | No | **Config set to the board** (`SHIFT_V_C='CCR_C'`) |
 | D-05 | **High** (was Medium) | DAA: C flag has no "OR old C" path; C is cleared on every decimal carry | No | **Worked around in microcode** (DAA +3 steps) |
-| D-15 | Medium | Hexseg GAL pin order ≠ board wiring: digits are scrambled, segment a never lights | No (simulator reproduces it); please confirm | PLD reprogram (deferred: confirm on board) |
+| D-15 | Medium | Hexseg GAL pin order ≠ board wiring: digits are scrambled, segment a never lights | No | **PLD fixed** (rev 02, `hexseg.jed` regenerated): reprogram U107/U108 |
 | D-16 | Low | Both 7-segment digits are mounted upside down; low nibble is on the left | No | Deferred: confirm on board |
 | D-10 | ~~Medium~~ Resolved | Hexseg GAL source added in `f9e5dd5` | — | — |
 | D-11 | ~~Medium~~ Resolved | ESP32 firmware expander map fixed in `0bea205` | — | — |
-| D-09 | Medium (was Low) | Interrupt sample vs I-flag update race in the same UEND step; seen in lockstep (boot ROM IRQ test, `d09.asm`) | **Needs your decision** | Prototype: load I before the UEND step (CLI/SEI/TAP +1 step) |
+| D-09 | Medium (was Low) | Interrupt sample vs I-flag update race in the same UEND step; seen in lockstep (boot ROM IRQ test, `d09.asm`) | No | **Worked around in microcode** (`I_LOAD_BEFORE_UEND`: CLI/SEI/TAP +1 step) |
 | D-17 | Low | An NMI edge in the CLOCK-low half of the NMI_CLR step (IRQ entry, WAI) is lost | No | Hardware only (inherent to clearing the edge flop); document |
 | D-06 | Low | ROM4 D7: script says `CTRL_VEC_B0`, schematic says `CTRL_EXPANSION_4` (J14 only) | No | Rename only (ROMs unchanged) |
 | D-07 | Info | PC/SP/X load timing differs from usim's "all latches mid-step" model | No | None (modeling note) |
@@ -173,7 +173,10 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
   CLI, SEI and TAP into a step before UEND (+1 step each), so the sample always sees the
   settled flag. With it `d09.asm` and all other programs match, and the boot ROM runs in
   lockstep from reset through POST (link check and IRQ test) to the monitor prompt (760,000
-  instructions). Not applied to `ucode_gen.py`: your call.
+  instructions).
+* **Applied (2026-12-05, your option 1):** `ucode_gen.CFG['I_LOAD_BEFORE_UEND'] = True`
+  (`LEGACY_CFG` has it off). Only ROM3 changes. The images equal the proven prototype, every
+  program including `d09.asm` matches, and the boot ROM runs in lockstep to the monitor.
 
 ## D-17 — NMI edge lost during NMI_CLR (Low)
 
@@ -239,7 +242,17 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
   DP. The full per-nibble table is in `SURVEY.md` §7.
 * **The simulator** derives the segment outputs from the JEDEC plus the netlist, so it shows
   exactly this. Fixing it needs either the PLD pins changed to `19 = !sa … 13 = !sg, 12 = DP` and
-  the GAL reprogrammed, or the board rewired. I have changed neither.
+  the GAL reprogrammed, or the board rewired.
+* **Fixed (2026-12-05):** `HEXSEG/hexseg.PLD` rev 02 has `PIN 19 = !sa … PIN 13 = !sg`, pin 12
+  (DP) unused. No CUPL compiler was available, so `hexseg.jed` was produced by moving each
+  output macrocell of the CUPL-compiled rev 01 fuse map to its new pin (`sim/tools/gal_remap.py`:
+  product-term rows, XOR, AC1 and PTD bits). That keeps CUPL's verified logic unchanged; the
+  product terms use only the pin 2–5 input columns, which don't depend on the macrocell. The
+  simulator, evaluating the new fuses through the board wiring, lights exactly the PLD's TABLE
+  for all 16 values (`tests/test_display.py`); both checksums are valid as stored. Recompiling
+  rev 02 in WinCUPL should give an equivalent map. The other CUPL outputs in `HEXSEG/`
+  (`.doc`, `.sim`, `.abs`, …) are from the rev 01 compile. Both GALs (U107, U108) need
+  reprogramming.
 
 ## D-16 — 7-segment digit orientation and order (Low)
 
@@ -251,8 +264,10 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
   is rotated 180° relative to the silkscreen: upside down, with the DP at the top left.
 * **Effect:** read with the board upright, the low nibble is on the left and the digits are
   inverted. Turn the board 180° and the digits are upright with the high nibble on the left,
-  which is the correct reading order. Not a simulator issue: the CLI will print the byte and
-  the segment states, not a picture.
+  which is the correct reading order. Still unconfirmed on the board. The GAL fix (D-15) does
+  not compensate for it: if the digits really are upside down, the PLD could also rotate the
+  font (a↔d, b↔e, c↔f); the digit order can only be changed by software (swap nibbles) or
+  wiring. The CLI draws the digits upright in reading order (high nibble left).
 
 ---
 

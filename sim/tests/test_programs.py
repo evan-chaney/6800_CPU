@@ -13,12 +13,8 @@ import pytest
 from conftest import SIM, needs_reference
 
 # program -> (first failing opcode, cause) for programs expected to fail on the repo images.
-# Empty since the 2026-12-05 microcode; tests/test_variants.py keeps the legacy failures.
-KNOWN = {
-    # The interrupt is taken one instruction later than the reference: the board samples
-    # INT_PENDING in CLI's own UEND step, racing the I flop (modeled as "old I").
-    'd09.asm': (0x7C, 'D-09 (IRQ pending at CLI: sampled with the old I)'),
-}
+# Empty since the 2026-12-05 microcode (including the D-09 fix); tests/test_variants.py keeps the legacy failures.
+KNOWN = {}
 
 PROGRAMS = sorted(os.path.basename(p) for p in glob.glob(os.path.join(SIM, 'programs', '*.asm')))
 

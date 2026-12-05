@@ -95,20 +95,12 @@ def test_daa_all_inputs_match_ref6800(microcode):
 @needs_reference
 def test_boot_rom_lockstep_from_board_reset(microcode):
     from sim6800.harness.lockstep import Lockstep, load_program
-    n = 800000 if os.environ.get('SIM6800_SLOW') == '1' else 20000
-    res = Lockstep(load_program(os.path.join(paths.UCODE_DIR, 'boot.asm')), reset='board',
-                   microcode=microcode, max_instr=n).run()
+    n = 760000 if os.environ.get('SIM6800_SLOW') == '1' else 20000
+    ls = Lockstep(load_program(os.path.join(paths.UCODE_DIR, 'boot.asm')), reset='board',
+                  microcode=microcode, max_instr=n)
+    res = ls.run()
     assert res.ok, res.report
-    if n > 20000:
-        assert res.stop == 'halt'
+    if n > 20000:            # whole POST (link check, IRQ test) and the monitor prompt
+        assert ls.m.mem.display.history[-11:] == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0xFF]
+        assert b'MONITOR' in bytes(ls.m.mem.tx_log) and bytes(ls.m.mem.tx_log).endswith(b'>')
 
-
-@needs_reference
-def test_d09_prototype_passes_every_program():
-    """The I_LOAD_EARLY prototype (CLI/SEI/TAP load I before UEND) removes the D-09 latency
-    difference: every program matches, d09.asm included."""
-    from sim6800.harness.lockstep import Lockstep, load_program
-    uc = Microcode(build_images(presets()['board+D09'])[1])
-    for path in PROGRAMS:
-        res = Lockstep(load_program(path), microcode=uc).run()
-        assert res.ok, res.report

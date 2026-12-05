@@ -6,12 +6,12 @@ import sys
 from sim6800 import paths
 
 # Baseline: the images in out/ since 2026-12-05 (ucode_gen.CFG = the board as drawn, with the
-# D-01/D-03/D-04/D-05/D-14 workarounds; boot.bin unchanged).
+# D-01/D-03/D-04/D-05/D-09/D-14 workarounds; boot.bin unchanged).
 BASELINE = {
     'ucode_rom0.bin': '01c42825e43be8e63d402f4db5f28a81a5ca2b5df43fc6aa19a1aaec2f689074',
     'ucode_rom1.bin': 'bee04aaadb1a616ab19f6663afd20a3ac3782d51a6267b633d3274f53efeaafb',
     'ucode_rom2.bin': '7f94a7465f59b92ab86c04c4994448e010458326e215f8005718bbfcb6c45400',
-    'ucode_rom3.bin': '0a87170bcf0d973a7c112f95302455b8c8163466def0a08205e2d6c422d92f92',
+    'ucode_rom3.bin': 'ad1e24d24d5cd238604b7b97539871f9f5a8bf0b0feaa7d05317acadd0d1ba15',
     'ucode_rom4.bin': 'ba2360d43655281564b7901b0b3ff8a0fe1ec3bb2d7e77a6f3e1ceddd7008110',
     'ucode_rom5.bin': 'a497c27e2d1a2d3091906a0f32da84ad0ab2189cdda870687f8c185c6e9af217',
     'boot.bin': 'd4af88a0cba99dcb561a949d45fe4e858b78b214fcf376cde818f7b0361d7e6f',
