@@ -23,7 +23,8 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 | D-16 | Low | Both 7-segment digits are mounted upside down; low nibble is on the left | No | Deferred: confirm on board |
 | D-10 | ~~Medium~~ Resolved | Hexseg GAL source added in `f9e5dd5` | — | — |
 | D-11 | ~~Medium~~ Resolved | ESP32 firmware expander map fixed in `0bea205` | — | — |
-| D-09 | Low | Interrupt sample vs I-flag update race in the same UEND step | Needs a modeling decision | Simulator: model "old I" |
+| D-09 | Medium (was Low) | Interrupt sample vs I-flag update race in the same UEND step; seen in lockstep (boot ROM IRQ test, `d09.asm`) | **Needs your decision** | Prototype: load I before the UEND step (CLI/SEI/TAP +1 step) |
+| D-17 | Low | An NMI edge in the CLOCK-low half of the NMI_CLR step (IRQ entry, WAI) is lost | No | Hardware only (inherent to clearing the edge flop); document |
 | D-06 | Low | ROM4 D7: script says `CTRL_VEC_B0`, schematic says `CTRL_EXPANSION_4` (J14 only) | No | Rename only (ROMs unchanged) |
 | D-07 | Info | PC/SP/X load timing differs from usim's "all latches mid-step" model | No | None (modeling note) |
 | D-08 | Info | ALU logic ops use un-inverted B; usim applies the inversion | No | None (by design) |
@@ -161,6 +162,32 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 * **usim** uses the old (pre-commit) CCR.
 * **Decision needed:** model "old I" (likely, given the gate counts), or flag it as
   indeterminate?
+* **Update 2026-12-05 (interrupt lockstep):** the simulator models "old I". With IRQ already
+  low and I set, `CLI` therefore lets one more instruction run before the IRQ is taken; the
+  reference takes it straight after CLI. This shows up in `programs/d09.asm` and in the boot
+  ROM's POST stage A (BEL, then CLI). Software can't tell the difference, but on the board the
+  outcome is a race between two gates, so it may differ from board to board or with
+  temperature. The same applies to SEI and TAP in their UEND step. (RTI is not affected: it
+  pulls the CCR first.)
+* **Prototype:** `sim6800.variants` preset `board+D09` (`I_LOAD_EARLY`) moves the I load of
+  CLI, SEI and TAP into a step before UEND (+1 step each), so the sample always sees the
+  settled flag. With it `d09.asm` and all other programs match, and the boot ROM runs in
+  lockstep from reset through POST (link check and IRQ test) to the monitor prompt (760,000
+  instructions). Not applied to `ucode_gen.py`: your call.
+
+## D-17 — NMI edge lost during NMI_CLR (Low)
+
+* **Schematic** `/interrupts`: NMI_PENDING is U69A ('74), clocked by the NMI edge. Its
+  asynchronous clear is `CTRL_NMI_CLR_BAR` gated with CLOCK low (U71A → U72A), asserted in the
+  `VEC.L → MAR.L` step of the IRQ/NMI entry (block `$02`) and of WAI.
+* **Effect:** an NMI edge that falls in the CLOCK-low half of that step arrives while the clear
+  is held, so the flop never sets: that NMI is lost. An edge earlier in the step steals the
+  vector and is serviced; a later one is serviced after the handler's first instruction.
+  Shown by `tests/test_interrupts.py::test_nmi_during_irq_entry`. The window is half a
+  microstep (0.5 µs at 1 MHz) once per IRQ entry or WAI wake.
+* **Fix path:** none in microcode (any clear of an edge latch has such a window); a hardware
+  change would be a second flop or a pulse-stretcher on NMI. Probably acceptable; recorded so
+  it isn't rediscovered.
 
 ## D-10 — Hexseg GAL source missing (Resolved by `f9e5dd5`)
 

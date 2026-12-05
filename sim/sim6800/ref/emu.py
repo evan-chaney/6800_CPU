@@ -11,14 +11,21 @@ class RefError(RuntimeError):
 
 
 def run_reference(s19_paths, max_instr=100000, rom=None, rx=None, exe=paths.BOARD6800,
-                  timeout=60):
+                  timeout=60, irq=(), nmi=(), bridge=True):
     """Returns (reset, instructions, stop). ``instructions`` is a list of dicts with keys
-    i, pc0, op, pc, a, b, x, sp, cc, cyc, w [[addr, val]], ev [[kind, addr, val]]."""
+    i, pc0, op, pc, a, b, x, sp, cc, cyc, w [[addr, val]], ev [[kind, addr, val]], and for a
+    record that took an interrupt, int ('irq' | 'nmi') and hpc (handler start)."""
     if not os.path.exists(exe):
         raise RefError(f'{exe} not found: run tools/setup.sh')
     cmd = [exe, '-n', str(max_instr)]
     if rom:
         cmd += ['--rom', rom]
+    for spec in irq:
+        cmd += ['--irq', str(spec)]
+    for k in nmi:
+        cmd += ['--nmi', str(k)]
+    if not bridge:
+        cmd += ['--no-bridge']
     if rx:
         cmd += ['--rx-file', rx] if os.path.exists(str(rx)) else ['--rx', rx]
     cmd += list(s19_paths)

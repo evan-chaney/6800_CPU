@@ -14,7 +14,11 @@ from conftest import SIM, needs_reference
 
 # program -> (first failing opcode, cause) for programs expected to fail on the repo images.
 # Empty since the 2026-12-05 microcode; tests/test_variants.py keeps the legacy failures.
-KNOWN = {}
+KNOWN = {
+    # The interrupt is taken one instruction later than the reference: the board samples
+    # INT_PENDING in CLI's own UEND step, racing the I flop (modeled as "old I").
+    'd09.asm': (0x7C, 'D-09 (IRQ pending at CLI: sampled with the old I)'),
+}
 
 PROGRAMS = sorted(os.path.basename(p) for p in glob.glob(os.path.join(SIM, 'programs', '*.asm')))
 
@@ -36,4 +40,4 @@ def test_program_lockstep(name, microcode):
 
 
 def test_programs_exist():
-    assert len(PROGRAMS) >= 12
+    assert len(PROGRAMS) >= 18

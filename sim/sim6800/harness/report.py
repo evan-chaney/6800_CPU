@@ -49,6 +49,7 @@ def build_report(ucode_dir=None, slow=False):
     uc = Microcode.from_dir(ucode_dir) if ucode_dir else Microcode.from_dir()
     progs = sorted(glob.glob(os.path.join(paths.SIM_DIR, 'programs', '*.asm')))
     rows, executed, matched, failed, first_fail = [], {}, {}, {}, {}
+    int_divs = []                    # divergences in records with an interrupt entry
     for path in progs:
         name = os.path.basename(path)
         strict = Lockstep(load_program(path), microcode=uc).run()
@@ -57,6 +58,9 @@ def build_report(ucode_dir=None, slow=False):
             matched[op] = matched.get(op, 0) + k
             executed[op] = executed.get(op, 0) + k
         for d in full.divergences:
+            if d.get('int') or d['summary'].startswith('interrupt entry'):
+                int_divs.append((name, d))
+                continue
             op = d['op']
             failed[op] = failed.get(op, 0) + 1
             executed[op] = executed.get(op, 0) + 1
@@ -67,8 +71,12 @@ def build_report(ucode_dir=None, slow=False):
         else:
             d = full.divergences[0]
             mn = m.OPCODES.get(d['op'], ('?',))[0]
-            verdict = (f'**FAIL** at #{d["i"]} ${d["pc0"]:04X} {mn} ({strict.status}); '
-                       f'{attribution(d["op"]) if d["op"] in m.OPCODES else "undocumented"}')
+            if d.get('int') or d['summary'].startswith('interrupt entry'):
+                cause = 'D-09 (interrupt sample vs I)'
+                mn = f'{(d.get("int") or "interrupt").upper()} entry'
+            else:
+                cause = attribution(d['op']) if d['op'] in m.OPCODES else 'undocumented'
+            verdict = (f'**FAIL** at #{d["i"]} ${d["pc0"]:04X} {mn} ({strict.status}); {cause}')
         rows.append((name, total, full.instructions, len(full.divergences), verdict))
 
     out = []
@@ -143,6 +151,25 @@ def build_report(ucode_dir=None, slow=False):
     unexplained = [op for op in failed if attribution(op) == 'unexplained']
     w(f'\nUnexplained failures: {len(unexplained)}.\n')
 
+    w('## Interrupts\n')
+    w('Programs carry their stimuli in `* SIM:` lines (`--irq N:M`, `--nmi N`); the ESP32 bridge '
+      '(ENQ→ACK, BEL/DC1 = IRQ) is on. Both sides sample interrupts after instruction k '
+      '(the board: in the UEND step of instruction k). A record with an interrupt is the entry '
+      'plus the first handler instruction.\n')
+    if int_divs:
+        w('| Program | Record | Expected vs simulator | Cause |')
+        w('|---|---|---|---|')
+        for name, d in int_divs:
+            w(f'| `{name}` | #{d["i"]} ${d["pc0"]:04X} | {d["summary"].replace("|", chr(92) + "|")} '
+              f'| D-09 (interrupt sample vs I) |')
+        w('')
+    else:
+        w('No interrupt divergences.\n')
+    w('Directed microstep tests (`tests/test_interrupts.py`, simulator only) sweep an NMI edge '
+      'across every microstep of an instruction, of SWI entry and of IRQ entry, between '
+      'microsteps and in the CLOCK-low half, plus the WAI halt/wake and the IRQ level sample. '
+      'One window loses an NMI: the CLOCK-low half of the vector-fetch step that asserts '
+      'NMI_CLR (D-17).\n')
     w('## Undefined-flag masks\n')
     w('| Opcode | Ignored CCR bits | Source |')
     w('|---|---|---|')
@@ -196,7 +223,8 @@ def variants_section(progs, slow=False):
     pre = variants.presets()
     sets = [('legacy', pre['legacy']), ('legacy + D04', pre['legacy+D04']),
             ('legacy + D04 + D03', pre['legacy+D04+D03']), ('legacy + D05', pre['legacy+D05']),
-            ('legacy + D01 + D14', pre['legacy+D01+D14']), ('**repo images**', None)]
+            ('legacy + D01 + D14', pre['legacy+D01+D14']), ('**repo images**', None),
+            ('repo + I_LOAD_EARLY (D-09 prototype)', pre['board+D09'])]
     names = [os.path.basename(p)[:-4] for p in progs]
     w('First divergence per program (strict, ideal reset, since the legacy reset sequence '
       'itself fails); `ok` = full match.\n')

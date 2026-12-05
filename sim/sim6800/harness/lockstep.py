@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from ..core.errors import BusError, HaltedError, SimError
 from ..core.machine import Machine
+from ..core.run import Halted, Runner, Stimuli
 from ..loaders.asm import Program, assemble, read_symbols
 from ..loaders.srec import load_srec_file
 from ..ref.emu import run_reference
@@ -64,6 +65,22 @@ class Result:
         return self.status == 'match'
 
 
+def parse_sim_args(args):
+    """Options a program may carry in '* SIM:' lines: --irq N:M, --nmi N, --no-bridge."""
+    out = {'irq': [], 'nmi': [], 'bridge': True}
+    it = iter(args)
+    for a in it:
+        if a == '--irq':
+            out['irq'].append(next(it))
+        elif a == '--nmi':
+            out['nmi'].append(int(next(it), 0))
+        elif a == '--no-bridge':
+            out['bridge'] = False
+        else:
+            raise ValueError(f'unknown SIM option {a!r}')
+    return out
+
+
 def load_program(path):
     """.asm -> assembled in-process; .s19 -> loaded, with .sym/.lst beside it if present."""
     if path.lower().endswith(('.asm', '.s')):
@@ -88,7 +105,8 @@ def _ccr_str(v):
 
 class Lockstep:
     def __init__(self, program, reset='board', lenient=False, rx=None, max_instr=100000,
-                 allow_undocumented=False, microcode=None, resync=False):
+                 allow_undocumented=False, microcode=None, resync=False, irq=None, nmi=None,
+                 bridge=None):
         """resync: after a divergence, copy the reference state into the simulator and go
         on, so every instruction gets a verdict (the report still shows the first one)."""
         self.prog = program
@@ -98,6 +116,12 @@ class Lockstep:
         self.max_instr = max_instr
         self.allow_undocumented = allow_undocumented
         self.resync = resync
+        # interrupt stimuli and bridge: arguments, else the program's '* SIM:' lines
+        opts = parse_sim_args(getattr(program, 'sim_args', []))
+        self.irq = list(irq) if irq is not None else opts['irq']
+        self.nmi = list(nmi) if nmi is not None else opts['nmi']
+        self.bridge = bridge if bridge is not None else opts['bridge']
+        self.runner = None
         self.m = Machine(microcode, lenient=lenient)
         for a, b in program.mem.items():
             self.m.mem.load(a, [b])
@@ -114,7 +138,8 @@ class Lockstep:
                 rx = os.path.join(td, 'rx.bin')
                 with open(rx, 'wb') as f:
                     f.write(self.rx.encode() if isinstance(self.rx, str) else self.rx)
-            return run_reference([p], self.max_instr, rx=rx)
+            return run_reference([p], self.max_instr, rx=rx, irq=self.irq, nmi=self.nmi,
+                                 bridge=self.bridge)
 
     def _src(self, pc):
         s = self.prog.source(pc)
@@ -155,6 +180,7 @@ class Lockstep:
             m.reset_ideal()
             m.set_state(pc=reset['pc'], a=reset['a'], b=reset['b'], x=reset['x'],
                         sp=reset['sp'], cc=reset['cc'])
+        self.runner = Runner(m, Stimuli(self.irq, self.nmi), bridge=self.bridge)
         # ---- instructions ----
         for d in instrs:
             n, pc0, op = d['i'], d['pc0'], d['op']
@@ -166,7 +192,7 @@ class Lockstep:
                 continue
             status, report, summary = fail
             res.divergences.append({'i': n, 'pc0': pc0, 'op': op, 'status': status,
-                                    'summary': summary,
+                                    'summary': summary, 'int': d.get('int'),
                                     'source': self.prog.source(pc0)})
             res.failed[op] = res.failed.get(op, 0) + 1
             if res.status == 'match':
@@ -193,6 +219,7 @@ class Lockstep:
         m.set_state(pc=d['pc'], a=d['a'], b=d['b'], x=d['x'], sp=d['sp'], cc=d['cc'])
         m.step_ctr = 0
         m.halt = 0
+        self.runner.k = d['i']
         m.int_taking = m.int_taking_raw = 0
         m._partial = False
 
@@ -212,15 +239,21 @@ class Lockstep:
         pre_a, pre_cc = m.a, m.ccr_byte
         recs = []
         m.trace_hook = recs.append
+        kind = None
         try:
-            m.run_sequence()
-        except HaltedError:
-            pass                       # WAI: halted with nothing pending
+            _, kind = self.runner.record()
+        except Halted as e:
+            return 'error', f'ERROR before {self._header(n, pc0)}\n  simulator: {e}', str(e)
         except SimError as e:
             st = 'bus_error' if isinstance(e, BusError) else 'error'
             return st, self._fault_report(self._header(n, pc0), recs, e), str(e)
         finally:
             m.trace_hook = None
+        exp_int = d.get('int')
+        int_note = None
+        if (exp_int is None) != (kind is None):
+            int_note = (f'interrupt entry: reference {exp_int or "none"}, simulator '
+                        f'{"none" if kind is None else ("WAI wake" if kind == "wai-wake" else kind)}')
         res.microsteps += len(recs)
         for r in recs:
             res.warnings += [f'#{n} ${pc0:04X} step {r.step}: {i}' for i in r.issues]
@@ -238,7 +271,7 @@ class Lockstep:
                  != (act[k] & ~mask if k == 'cc' else act[k])]
         exp_w = [tuple(w) for w in d['w']]
         act_w = [(a, v) for k, a, v in (x for r in recs for x in r.mem) if k == 'w']
-        if not diffs and exp_w == act_w:
+        if not diffs and exp_w == act_w and int_note is None:
             if mask or skip:
                 # Undefined/undocumented bits: carry on from the reference's values, so a
                 # difference there can't surface as a false divergence later.
@@ -248,13 +281,18 @@ class Lockstep:
             return None
         rep = [f'DIVERGENCE after {self._header(n, pc0)}',
                self._state_table(exp, act, diffs, mask)]
+        if exp_int:
+            rep.insert(1, f'  (record includes a {exp_int.upper()} entry; handler at '
+                          f'${d.get("hpc", 0):04X})')
+        if int_note:
+            rep.append('  ' + int_note + '  <--')
         mark = '  <--' if exp_w != act_w else ''
         rep.append(f'  {"writes":8s} expected {_fmt_writes(exp_w)}\n'
                    f'  {"":8s} actual   {_fmt_writes(act_w)}{mark}')
         if mask:
             rep.append(f'  (CCR mask ${mask:02X}: {cite})')
         rep.append(self._trace(recs))
-        parts = []
+        parts = [int_note] if int_note else []
         for k in diffs:
             w = WIDTH[k]
             if k == 'cc':

@@ -77,6 +77,27 @@ signal names.
 * **Display:** the U96 latch (J13 raw byte) and both digits evaluated from `HEXSEG/hexseg.jed`
   through the board's GAL→LED wiring, which reproduces D-15.
 
+## Interrupts
+
+```
+bin/sim6800 run     prog.asm --irq 6:9 --nmi 12      # IRQ low after instruction 6 until after 9
+bin/sim6800 compare prog.asm --irq 6:9 --nmi 12      # the same stimuli on both sides
+```
+
+* `--irq N:M` holds IRQ low from after instruction N until after instruction M (repeatable;
+  without `:M` it stays low); `--nmi N` gives an NMI edge after instruction N. Instruction
+  numbers count from 1 after reset. A program can carry these itself in comment lines:
+  `* SIM: --irq 6:9 --nmi 12`.
+* "After instruction k" is where the CPU samples interrupts: the reference between
+  instructions, the board in the UEND microstep of instruction k (`core/run.py`).
+* The ESP32 stub speaks the bridge protocol on both sides: ENQ → ACK, BEL pulls IRQ low and
+  DC1 releases it (one instruction after the byte is sent). `--no-bridge` turns it off.
+* WAI: the run skips ahead to the next scheduled stimulus; with none left it stops.
+* A record with an interrupt is the entry plus the handler's first instruction; `--trace` marks
+  it `[IRQ entry]` / `[NMI entry]`.
+* `tests/test_interrupts.py` sweeps NMI/IRQ timing across every microstep (SWI entry, IRQ
+  entry, WAI, the IRQ level sample). See D-09 and D-17 in `DISCREPANCIES.md`.
+
 ## Microcode variants
 
 Since 2026-12-05 `ucode_gen.py`'s `CFG` describes the board as drawn and applies the
@@ -90,16 +111,19 @@ bin/sim6800 compare --ucode /tmp/ucode --ideal-reset programs/daa.asm
 SIM6800_UCODE=/tmp/ucode pytest
 ```
 
-`tests/test_variants.py` checks that the repo images are the default build, that every program
+The preset `board+D09` adds the D-09 prototype (I loaded before the UEND step in CLI, SEI,
+TAP). `tests/test_variants.py` checks that the repo images are the default build, that every program
 passes from both resets, that the legacy images still fail where `DISCREPANCIES.md` says, DAA on
 all 1024 inputs, and the boot ROM in lockstep (`SIM6800_SLOW=1` for its whole POST).
 
 ## Reference quirks handled
 
-The reference core is unpatched; `board6800.c` corrects two things after each instruction (see
-`tools/emu6800/PATCHES.md`): CCR bits 7–6 always read 1, and the DAA row that upstream gets
-wrong (`-0x66`). DAA inputs outside Motorola's table are undocumented, so the harness doesn't
-compare A/N/Z/C for them (and carries on from the reference's values).
+The reference core is unpatched; `board6800.c` works around its quirks (see
+`tools/emu6800/PATCHES.md`): CCR bits 7–6 always read 1; DAA follows the 6800's correction
+logic (upstream has a typo in one table row and no correction outside the table); an IRQ that
+ends a WAI doesn't push the frame twice; a masked IRQ doesn't end a WAI. DAA inputs outside
+Motorola's table are undocumented, so the harness doesn't compare A/N/Z/C for them (and
+carries on from the reference's values).
 
 ## Layout
 

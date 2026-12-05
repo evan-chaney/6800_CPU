@@ -17,6 +17,12 @@ PROGRAMS = sorted(glob.glob(os.path.join(SIM, 'programs', '*.asm')))
 # Legacy images (before 2026-12-05): first failing opcode per program, and why.
 LEGACY_FAILS = {
     'branches.asm': (0x20, 'D-01 (MAR readback = SP), D-14'),
+    'bridge.asm': (0x7C, 'D-01 (interrupt vector via MAR+1)'),
+    'd09.asm': (0x7C, 'D-01 (interrupt vector via MAR+1)'),
+    'irq.asm': (0x7C, 'D-01 (interrupt vector via MAR+1)'),
+    'nmi.asm': (0x7C, 'D-01 (interrupt vector via MAR+1)'),
+    'swi_nmi.asm': (0x3F, 'D-01 (vector low byte via MAR+1)'),
+    'wai.asm': (0x7C, 'D-01 (interrupt vector via MAR+1)'),
     'daa.asm': (0x19, 'D-05 (DAA clears C)'),
     'edges.asm': (0xDF, 'D-01 (MAR+1 loop in 16-bit DIR)'),
     'index.asm': (0xDF, 'D-01 (MAR+1 loop in 16-bit DIR/EXT/IDX)'),
@@ -49,7 +55,11 @@ def test_no_mar_readback_and_block_lengths():
 @pytest.mark.parametrize('path', PROGRAMS, ids=os.path.basename)
 def test_ideal_reset_every_program(path, microcode):
     from sim6800.harness.lockstep import Lockstep, load_program
+    from test_programs import KNOWN
     res = Lockstep(load_program(path), reset='ideal', microcode=microcode).run()
+    known = KNOWN.get(os.path.basename(path))
+    if known and not res.ok and res.failed_opcode == known[0]:
+        pytest.xfail(known[1])
     assert res.ok, res.report
 
 
@@ -91,3 +101,14 @@ def test_boot_rom_lockstep_from_board_reset(microcode):
     assert res.ok, res.report
     if n > 20000:
         assert res.stop == 'halt'
+
+
+@needs_reference
+def test_d09_prototype_passes_every_program():
+    """The I_LOAD_EARLY prototype (CLI/SEI/TAP load I before UEND) removes the D-09 latency
+    difference: every program matches, d09.asm included."""
+    from sim6800.harness.lockstep import Lockstep, load_program
+    uc = Microcode(build_images(presets()['board+D09'])[1])
+    for path in PROGRAMS:
+        res = Lockstep(load_program(path), microcode=uc).run()
+        assert res.ok, res.report

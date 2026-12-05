@@ -37,13 +37,41 @@ def presets():
         'legacy+D04+D03': {**legacy, 'SHIFT_V_C': 'CCR_C', 'SHIFT_C_TAP': 'SWAPPED'},
         'legacy+D05': {**legacy, 'DAA_C_OR': False},
         'legacy+D01+D14': {**legacy, 'MAR_READBACK': 'MUX', 'PC_LOAD_BYTE_SWAP': True},
+        'board+D09': {'I_LOAD_EARLY': True},
     }
 
 
+# Prototypes not (yet) in ucode_gen.CFG, applied by patching the private copy.
+PROTOTYPES = ('I_LOAD_EARLY',)
+
+
+def _i_load_early(ug):
+    """D-09: CLI, SEI and TAP load I one step before their UEND step, so the interrupt sample
+    (U18B, mid-step of UEND) sees the settled flag instead of racing it. +1 step each."""
+    st = ug.st
+    orig = ug.body_for
+
+    def body_for(op):
+        mn = ug.OPCODES[op][0]
+        if mn == 'CLI':
+            return [st(sel='CLR', ld={'I'}), st(end=True)]
+        if mn == 'SEI':
+            return [st(sel='SET', ld={'I'}), st(end=True)]
+        if mn == 'TAP':
+            return [st(src='A', sel='BUS', ld={'NZ', 'V', 'C', 'H', 'I'}), st(end=True)]
+        return orig(op)
+    ug.body_for = body_for
+
+
 def build_images(overrides=None):
-    """Returns (blocks, images, generator). Raises if the generator reports errors."""
+    """Returns (blocks, images, generator). Raises if the generator reports errors.
+    ``overrides`` sets ucode_gen.CFG keys, plus the PROTOTYPES (True to apply)."""
     ug = load_generator()
     for k, v in (overrides or {}).items():
+        if k in PROTOTYPES:
+            if v:
+                {'I_LOAD_EARLY': _i_load_early}[k](ug)
+            continue
         if k not in ug.CFG:
             raise KeyError(f'unknown CFG key {k}')
         ug.CFG[k] = v
