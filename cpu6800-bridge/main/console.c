@@ -151,8 +151,10 @@ static void in_task(void *arg)
 void console_start(void)
 {
     s_outq = xStreamBufferCreate(2048, 1);
-    esp_vfs_dev_cdcacm_set_rx_line_endings(ESP_LINE_ENDINGS_LF);   /* no translation */
-    esp_vfs_dev_cdcacm_set_tx_line_endings(ESP_LINE_ENDINGS_LF);
+    #if CONFIG_ESP_CONSOLE_USB_CDC
+        esp_vfs_dev_cdcacm_set_rx_line_endings(ESP_LINE_ENDINGS_LF);   /* no translation */
+        esp_vfs_dev_cdcacm_set_tx_line_endings(ESP_LINE_ENDINGS_LF);
+    #endif
     fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL) | O_NONBLOCK);
     setvbuf(stdin, NULL, _IONBF, 0);
     bus_link_add_receiver(on_cpu_bytes, NULL);

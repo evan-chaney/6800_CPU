@@ -1,0 +1,15 @@
+{
+    "idf.currentSetup": "C:\\Users\\black\\esp\\v5.4.2\\esp-idf",
+    "idf.customExtraVars": {
+        "IDF_TARGET": "esp32s2"
+    },
+    "clangd.path": "C:\\Users\\black\\.espressif\\tools\\esp-clang\\esp-18.1.2_20240912\\esp-clang\\bin\\clangd.exe",
+    "clangd.arguments": [
+      "--background-index",
+      "--query-driver=**",
+      "--compile-commands-dir=c:\\Users\\black\\git\\6800_CPU\\cpu6800-bridge\\build"
+    ],
+    "idf.openOcdConfigs": [
+        "board/esp32-wrover-kit-3.3v.cfg"
+    ]
+}

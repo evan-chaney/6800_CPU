@@ -25,7 +25,7 @@ static i2c_master_bus_handle_t s_bus;
 static i2c_master_dev_handle_t s_dev[MCP_COUNT];
 static SemaphoreHandle_t s_lock;
 static mcp_snapshot_t s_snap;
-static uint8_t s_iodirb_core = 0xFF;        /* shadow: 1 = released */
+static uint8_t s_iodirb[MCP_COUNT] = { [0 ... MCP_COUNT - 1] = 0xFF };  /* 1 = input/released */
 static mcp_snapshot_cb_t s_cb;
 static void *s_cb_arg;
 
@@ -46,12 +46,8 @@ static void configure(mcp_role_t r)
     wr(r, R_IODIRA, 0xFF);
     wr(r, R_GPPUA, 0x00);
     wr(r, R_GPPUB, 0x00);
-    if (r == MCP_CORE) {
-        wr(r, R_OLATB, 0x00);
-        wr(r, R_IODIRB, s_iodirb_core);
-    } else {
-        wr(r, R_IODIRB, 0xFF);
-    }
+    wr(r, R_OLATB, 0x00);                   /* outputs (IRQ/NMI) only ever pull low */
+    wr(r, R_IODIRB, s_iodirb[r]);
 }
 
 static void probe_all(void)
@@ -76,27 +72,27 @@ static void probe_all(void)
     }
 }
 
-static esp_err_t set_core_bits(uint8_t mask, bool assert)
+static esp_err_t set_out(mcp_role_t r, uint8_t mask, bool assert)
 {
-    if (!(s_snap.present & (1u << MCP_CORE))) return ESP_ERR_NOT_FOUND;
+    if (!(s_snap.present & (1u << r))) return ESP_ERR_NOT_FOUND;
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    if (assert) s_iodirb_core &= ~mask;        /* output, OLAT = 0: pull low */
-    else s_iodirb_core |= mask;                /* input: released */
-    esp_err_t e = wr(MCP_CORE, R_IODIRB, s_iodirb_core);
-    s_snap.irq_out = !(s_iodirb_core & CORE_GPB_IRQ);
-    s_snap.nmi_out = !(s_iodirb_core & CORE_GPB_NMI);
+    if (assert) s_iodirb[r] &= ~mask;          /* output, OLAT = 0: pull low */
+    else s_iodirb[r] |= mask;                  /* input: released */
+    esp_err_t e = wr(r, R_IODIRB, s_iodirb[r]);
+    s_snap.irq_out = !(s_iodirb[IRQ_ROLE] & IRQ_GPB);
+    s_snap.nmi_out = !(s_iodirb[NMI_ROLE] & NMI_GPB);
     xSemaphoreGive(s_lock);
     return e;
 }
 
-esp_err_t mcp_io_set_irq(bool assert) { return set_core_bits(CORE_GPB_IRQ, assert); }
+esp_err_t mcp_io_set_irq(bool assert) { return set_out(IRQ_ROLE, IRQ_GPB, assert); }
 
 esp_err_t mcp_io_pulse_nmi(void)
 {
-    esp_err_t e = set_core_bits(CORE_GPB_NMI, true);
+    esp_err_t e = set_out(NMI_ROLE, NMI_GPB, true);
     if (e != ESP_OK) return e;
     vTaskDelay(pdMS_TO_TICKS(CONFIG_BRIDGE_NMI_PULSE_MS));
-    return set_core_bits(CORE_GPB_NMI, false);
+    return set_out(NMI_ROLE, NMI_GPB, false);
 }
 
 void mcp_io_get(mcp_snapshot_t *out)
@@ -120,14 +116,15 @@ static void sample_task(void *arg)
         }
         /* A CPU reset also resets the expanders (RESET~ = RESET_BAR): IRQ/NMI
          * are released by it, so adopt that instead of re-asserting. */
-        if (s_snap.present & (1u << MCP_CORE)) {
+        for (int r = 0; r < MCP_COUNT; r++) {
+            if (!(s_snap.present & (1u << r)) || s_iodirb[r] == 0xFF) continue;
             uint8_t iodirb;
-            if (rd(MCP_CORE, R_IODIRB, &iodirb, 1) == ESP_OK && iodirb != s_iodirb_core) {
-                s_iodirb_core = 0xFF;
-                s_snap.irq_out = s_snap.nmi_out = false;
+            if (rd(r, R_IODIRB, &iodirb, 1) == ESP_OK && iodirb != s_iodirb[r]) {
+                s_iodirb[r] = 0xFF;            /* expander was reset: line released */
+                s_snap.irq_out = !(s_iodirb[IRQ_ROLE] & IRQ_GPB);
+                s_snap.nmi_out = !(s_iodirb[NMI_ROLE] & NMI_GPB);
                 s_snap.cpu_resets++;
-                for (int r = 0; r < MCP_COUNT; r++)
-                    if (s_snap.present & (1u << r)) configure(r);
+                configure(r);
             }
         }
         for (int r = 0; r < MCP_COUNT; r++) {
@@ -162,6 +159,8 @@ esp_err_t mcp_io_start(mcp_snapshot_cb_t cb, void *arg)
     probe_all();
     xSemaphoreGive(s_lock);
     if (!(s_snap.present & (1u << MCP_CORE)))
-        ESP_LOGW(TAG, "U79 (0x20) not found: no IRQ/NMI, no data bus view");
+        ESP_LOGW(TAG, "U79 (0x20) not found: no IRQ, no data bus view");
+    if (!(s_snap.present & (1u << MCP_IRSTEP)))
+        ESP_LOGW(TAG, "U113 (0x22) not found: no NMI (Break)");
     return xTaskCreate(sample_task, "mcp", 4096, NULL, 6, NULL) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }

@@ -38,36 +38,34 @@ Passthrough to the 6800 monitor by default. **Ctrl-]** toggles bridge commands:
 `wifi <ssid> [password]`, `status`, `break`, `irq on|off`, `log on|off`, `reboot`, `exit`.
 Wi-Fi credentials set here are stored in NVS and override the menuconfig defaults.
 
-## Pin map (placeholders until the S2 Mini symbol/footprint is in the schematic)
-| Signal | TXB0108 | Default GPIO | Schematic today (D1-mini symbol) |
-|---|---|---|---|
-| '595 SER | A1/B1 | 3 | IO26 (ESP_D0) |
-| '595 SRCLK | A2/B2 | 5 | IO17 (ESP_D3) |
-| '595 RCLK | A3/B3 | 7 | IO16 (ESP_D4) |
-| '165 CE̅ | A4/B4 | 9 | IO18 (ESP_D5) |
-| '165 Q7 (in) | A5/B5 | 12 | IO19 (ESP_D6) |
-| '165 CP | A6/B6 | 11 | IO23 (ESP_D7) |
-| TX_EMPTY (in) | A7/B7 | 13 | IO9 (ESP_D8) |
-| RX_READY (in) | A8/B8 | 14 | IO4 |
-| RX_READY set̄ | — (R77) | 16 | IO10 |
-| TX_EMPTY set̄ | — (R78) | 17 | IO12 |
-| I²C SDA / SCL | — (PCA9306) | 33 / 35 | — |
-| Activity LED in / out | — (R99/R100) | 37 / 39 | IO32 / IO33 |
-| Status LED | — | 15 (on-board) | — |
+## Pin map (as wired on the schematic, Oct 6)
+| Signal | TXB0108 | S2 Mini GPIO |
+|---|---|---|
+| '595 SER | A1/B1 | 10 |
+| '595 SRCLK | A2/B2 | 34 |
+| '595 RCLK | A3/B3 | 38 |
+| '165 CE̅ | A4/B4 | 6 |
+| '165 Q7 (in) | A5/B5 | 5 |
+| '165 CP | A6/B6 | 36 |
+| TX_EMPTY (in) | A7/B7 | 1 |
+| RX_READY (in) | A8/B8 | 40 |
+| RX_READY set̄ (R77) | — | 37 |
+| TX_EMPTY set̄ (R78) | — | 39 |
+| I²C SDA / SCL (PCA9306) | — | 33 / 35 |
+| Activity LED into / out of the CPU (R99/D46, R100/D47) | — | 8 / 4 |
+| Status LED | — | 15 (on-board) |
 
-Bit order is confirmed from the schematic: '595 QH -> DATA_7 (shift MSB first),
-'165 D7 appears on Q7 first.
+These are the menuconfig defaults. Bit order: '595 QH -> DATA_7 (shift MSB
+first); '165 D7 appears on Q7 first.
 
 ## Expander map (`components/mcp_io/expanders.c`)
 | Addr | Chip | Port A | Port B |
 |---|---|---|---|
-| 0x20 | U79 | data bus | GPB0-5 C V Z N I H; GPB6 NMI out; GPB7 IRQ out |
-| 0x21 | U112 | A0-A7 | A8-A15 |
-| 0x22 | (future) | IR | GPB0-4 step; GPB5 INT_TAKING; GPB6 RESET_LATCH; GPB7 HALT |
-| 0x23 | (future) | A | B |
-| 0x24-0x26 | (future) | X / SP / PC low | high |
-| 0x27 | (future) | TEMP | R (ALU result) |
-Edit that one file if the wiring differs.
+| 0x20 (ADDR to GND) | U79 | data bus | GPB0 C, GPB1 V, GPB2 N, GPB3 Z, GPB4 I, GPB5 H; GPB6 INT_TAKING̅ (in); GPB7 IRQ out (R56) |
+| 0x21 (13k/3k) | U112 | A0-A7 | A8-A15 |
+| 0x22 (11k/5.1k) | U113 | IR | GPB0 NMI out (R105); GPB1 RESET_LATCH̅; GPB2 HALT; GPB3-7 microstep 0-4 |
+| 0x23-0x27 | not fitted | A/B, X, SP, PC, TEMP/R | |
+Edit that one file if the wiring changes.
 
 ## WebSocket `/ws`
 Browser -> bridge: binary = keystrokes; text JSON `{"cmd":"take"|"break"|"abort"|"hello"}`,

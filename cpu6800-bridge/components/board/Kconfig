@@ -15,37 +15,37 @@ menu "6800 Bridge"
         string "mDNS host name (page at http://<name>.local)"
         default "cpu6800"
 
-    menu "Pin map (LOLIN S2 Mini placeholders - match the schematic before layout)"
+    menu "Pin map (S2 Mini GPIOs as wired on the schematic)"
         config BRIDGE_PIN_595_SER
             int "'595 SER (data to CPU), via TXB0108"
-            default 3
+            default 10
         config BRIDGE_PIN_595_SRCLK
             int "'595 SRCLK (shift clock)"
-            default 5
+            default 34
         config BRIDGE_PIN_595_RCLK
             int "'595 RCLK (output latch)"
-            default 7
+            default 38
         config BRIDGE_PIN_165_CE
             int "'165 CE (clock enable, active low)"
-            default 9
+            default 6
         config BRIDGE_PIN_165_CP
             int "'165 CP (shift clock)"
-            default 11
+            default 36
         config BRIDGE_PIN_165_Q7
             int "'165 Q7 (data from CPU, input)"
-            default 12
+            default 5
         config BRIDGE_PIN_TX_EMPTY
             int "TX_EMPTY flag (input; 0 = CPU wrote a byte)"
-            default 13
+            default 1
         config BRIDGE_PIN_RX_READY
             int "RX_READY flag (input; 1 = byte waiting for the CPU)"
-            default 14
+            default 40
         config BRIDGE_PIN_RX_SET_N
-            int "RX_READY set pulse, active low (schematic IO10 via R77)"
-            default 16
+            int "RX_READY set pulse, active low (R77)"
+            default 37
         config BRIDGE_PIN_TX_SET_N
-            int "TX_EMPTY set pulse, active low (schematic IO12 via R78)"
-            default 17
+            int "TX_EMPTY set pulse, active low (R78)"
+            default 39
         config BRIDGE_PIN_I2C_SDA
             int "I2C SDA (3.3V side of the PCA9306)"
             default 33
@@ -53,11 +53,11 @@ menu "6800 Bridge"
             int "I2C SCL"
             default 35
         config BRIDGE_PIN_LED_RX
-            int "Activity LED: bytes into the CPU (D46, schematic IO32)"
-            default 37
+            int "Activity LED: bytes into the CPU (D46, R99)"
+            default 8
         config BRIDGE_PIN_LED_TX
-            int "Activity LED: bytes out of the CPU (D47, schematic IO33)"
-            default 39
+            int "Activity LED: bytes out of the CPU (D47, R100)"
+            default 4
         config BRIDGE_PIN_LED_STATUS
             int "Status LED (S2 Mini on-board LED)"
             default 15

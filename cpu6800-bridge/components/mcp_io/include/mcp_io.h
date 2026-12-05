@@ -10,9 +10,9 @@
 #include "esp_err.h"
 
 typedef enum {
-    MCP_CORE = 0,   /* 0x20 U79:  GPA = data bus, GPB0-5 = CCR, GPB6 NMI out, GPB7 IRQ out */
-    MCP_ADDR,       /* 0x21 U112: GPA = A0-7, GPB = A8-15 */
-    MCP_IRSTEP,     /* 0x22:      GPA = IR, GPB0-4 = step, GPB5 INT_TAKING, GPB6 RESET_LATCH, GPB7 HALT */
+    MCP_CORE = 0,   /* 0x20 U79:  GPA data bus, GPB0-5 CCR, GPB6 INT_TAKING_BAR, GPB7 IRQ out */
+    MCP_ADDR,       /* 0x21 U112: GPA A0-7, GPB A8-15 */
+    MCP_IRSTEP,     /* 0x22 U113: GPA IR, GPB0 NMI out, GPB1 RESET_LATCH_BAR, GPB2 HALT, GPB3-7 step */
     MCP_REG_AB,     /* 0x23:      GPA = A, GPB = B */
     MCP_REG_X,      /* 0x24:      GPA = X low, GPB = X high */
     MCP_REG_SP,     /* 0x25 */
