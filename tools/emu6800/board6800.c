@@ -250,6 +250,10 @@ int main(int argc, char *argv[])
 
     /* Plain 6800: no on-chip I/O or RAM (INTIO_NONE). */
     m6800_reset(&cpu, CPU_6800, INTIO_NONE, 3);
+    /* CCR bits 7-6 are not storage on a 6800: they always read (and push) as 1. The core
+     * keeps them in cpu.p and clears them at reset, so SWI/WAI would push $0x-$3x until a
+     * TAP or RTI sets them. Force them here and after every instruction. */
+    cpu.p |= 0xC0;
     printf("{\"reset\":1,"); state(); printf(",\"cyc\":0}\n");
 
     const char *why = "max";
@@ -258,6 +262,7 @@ int main(int argc, char *argv[])
         uint8_t op = bus_read(pc0, 1);
         nw = nev = 0;
         cycles += m6800_execute(&cpu);
+        cpu.p |= 0xC0;
         n++;
         printf("{\"i\":%lu,\"pc0\":%u,\"op\":%u,", n, pc0, op);
         state();
