@@ -19,7 +19,18 @@
  *
  * The ESP32 side is an ideal stub, identical to the simulator's: a transmitted byte is
  * taken at once (TX_EMPTY always reads 1), and RX bytes come from --rx / --rx-file,
- * RX_READY = 1 while any are queued.
+ * RX_READY = 1 while any are queued. Bridge protocol (boot.asm header, unless --no-bridge):
+ * TX $05 ENQ queues $06 ACK; TX $07 BEL pulls IRQ low; TX $11 DC1 releases it.
+ *
+ * Interrupt stimuli: --irq N:M holds IRQ low from after instruction N until after
+ * instruction M; --nmi N gives an NMI edge after instruction N. "After instruction k" is
+ * where the CPU samples interrupts before instruction k+1 (the simulator samples in the
+ * last microstep of instruction k: the same point). Instruction 0 is the reset. A bridge
+ * BEL/DC1 sent during instruction k acts after instruction k+1. While the CPU waits in WAI
+ * with nothing to wake it, the next scheduled stimulus is applied at once; with none left
+ * the run stops ("wai"). A record whose call took an interrupt has "int":"irq"|"nmi" and
+ * covers the entry plus the first handler instruction (pc0 = interrupted PC, op = handler
+ * opcode).
  *
  * Output: one JSON object per line on stdout.  Line 1 is the state after reset; then one
  * line per instruction executed; the last line has "stop".  All numbers are decimal.
@@ -43,6 +54,20 @@ struct m6800 cpu;
 
 static uint8_t rxq[65536];
 static unsigned rx_head, rx_len;
+static void rx_add(const unsigned char *p, size_t n);
+
+/* interrupt stimuli: applied "after instruction k" */
+#define MAXSTIM 4096
+enum { S_IRQ_ON, S_IRQ_OFF, S_NMI };
+static struct { unsigned long k; int kind, done; } stim[MAXSTIM];
+static unsigned nstim;
+static int bridge = 1;
+static unsigned long cur_instr;           /* instruction being executed (1-based) */
+
+static void stim_add(unsigned long k, int kind)
+{
+    if (nstim < MAXSTIM) { stim[nstim].k = k; stim[nstim].kind = kind; stim[nstim].done = 0; nstim++; }
+}
 
 /* per-instruction logs */
 #define MAXLOG 64
@@ -119,7 +144,12 @@ void m6800_write(struct m6800 *c, uint16_t addr, uint8_t val)
         valid[addr] = 1;
     } else if (addr < 0xA000) {
         switch (addr & 3) {
-        case 0: ev("tx", addr, val); break;
+        case 0:
+            ev("tx", addr, val);
+            if (bridge && val == 0x05) { uint8_t ack = 0x06; rx_add(&ack, 1); }
+            if (bridge && val == 0x07) stim_add(cur_instr + 1, S_IRQ_ON);
+            if (bridge && val == 0x11) stim_add(cur_instr + 1, S_IRQ_OFF);
+            break;
         case 2: ev("disp", addr, val); break;
         default: ev("nullw", addr, val); break;
         }
@@ -217,10 +247,33 @@ static void logs(void)
         printf(",\"truncated\":1");
 }
 
+/* ---- interrupt stimuli ---------------------------------------------------------- */
+static void apply_stimuli(unsigned long k)
+{
+    for (unsigned i = 0; i < nstim; i++) {
+        if (stim[i].k != k || stim[i].done) continue;
+        stim[i].done = 1;                 /* each stimulus fires once */
+        switch (stim[i].kind) {
+        case S_IRQ_ON:  m6800_raise_interrupt(&cpu, IRQ_IRQ1); break;
+        case S_IRQ_OFF: m6800_clear_interrupt(&cpu, IRQ_IRQ1); break;
+        case S_NMI:     m6800_raise_interrupt(&cpu, IRQ_NMI); break;
+        }
+    }
+}
+
+static unsigned long next_stimulus(unsigned long k)
+{
+    unsigned long best = (unsigned long)-1;
+    for (unsigned i = 0; i < nstim; i++)
+        if (!stim[i].done && stim[i].k > k && stim[i].k < best) best = stim[i].k;
+    return best;
+}
+
 static void usage(void)
 {
     fprintf(stderr,
-        "usage: board6800 [-n MAX] [--rom FILE.bin] [--rx TEXT] [--rx-file FILE] PROG.s19...\n"
+        "usage: board6800 [-n MAX] [--rom FILE.bin] [--rx TEXT] [--rx-file FILE]\n"
+        "                 [--irq N:M]... [--nmi N]... [--no-bridge] PROG.s19...\n"
         "  Loads S-records (RAM/ROM only) and an optional 8 KiB ROM image at $E000,\n"
         "  resets through $FFFE and prints one JSON line per instruction.\n");
     exit(2);
@@ -243,7 +296,16 @@ int main(int argc, char *argv[])
             if (!f) { perror(argv[i]); exit(2); }
             while ((k = fread(buf, 1, sizeof buf, f)) > 0) rx_add(buf, k);
             fclose(f);
-        } else if (argv[i][0] == '-') usage();
+        } else if (!strcmp(argv[i], "--irq") && i + 1 < argc) {
+            char *e;
+            unsigned long a = strtoul(argv[++i], &e, 0), b = (unsigned long)-1;
+            if (*e == ':') b = strtoul(e + 1, NULL, 0);
+            stim_add(a, S_IRQ_ON);
+            if (b != (unsigned long)-1) stim_add(b, S_IRQ_OFF);
+        } else if (!strcmp(argv[i], "--nmi") && i + 1 < argc) {
+            stim_add(strtoul(argv[++i], NULL, 0), S_NMI);
+        } else if (!strcmp(argv[i], "--no-bridge")) bridge = 0;
+        else if (argv[i][0] == '-') usage();
         else { load_s19(argv[i]); nprog++; }
     }
     if (!nprog && !valid[0xFFFE]) usage();
@@ -257,31 +319,75 @@ int main(int argc, char *argv[])
     printf("{\"reset\":1,"); state(); printf(",\"cyc\":0}\n");
 
     const char *why = "max";
+    apply_stimuli(0);
     while (n < max) {
+        if (cpu.wait) {
+            /* WAI: wake only on NMI or an unmasked IRQ. (Upstream's masked-IRQ path clears
+             * the wait state without vectoring; a 6800 keeps waiting.) */
+            while (!(cpu.irq & IRQ_NMI) && !((cpu.irq & IRQ_IRQ1) && !(cpu.p & P_I))) {
+                unsigned long next = next_stimulus(n);
+                if (next == (unsigned long)-1) break;
+                apply_stimuli(next);
+            }
+            if (!(cpu.irq & IRQ_NMI) && !((cpu.irq & IRQ_IRQ1) && !(cpu.p & P_I))) {
+                why = "wai";
+                break;
+            }
+        }
         uint16_t pc0 = cpu.pc;
-        uint8_t op = bus_read(pc0, 1);
+        const char *intr = NULL;
+        uint16_t epc = pc0;                 /* where the executed instruction starts */
+        if (cpu.irq & IRQ_NMI) intr = "nmi";
+        else if ((cpu.irq & IRQ_IRQ1) && !(cpu.p & P_I)) intr = "irq";
+        if (intr) {
+            uint16_t v = strcmp(intr, "nmi") ? 0xFFF8 : 0xFFFC;
+            epc = (uint16_t)(bus_read(v, 1) << 8 | bus_read(v + 1, 1));
+        }
+        uint8_t op = bus_read(epc, 1);
         nw = nev = 0;
+        cur_instr = n + 1;
         uint8_t a0 = cpu.a, p0 = cpu.p;
+        /* Upstream's IRQ path (m6800_vector_masked) clears the wait state before calling
+         * m6800_vector, which only skips the push when it is set, so an IRQ that ends a WAI
+         * pushes the frame a second time. Raise SP by 7 first: the duplicate push rewrites
+         * the identical frame in place; its 7 writes are dropped from the log below. */
+        int wai_irq = cpu.wait && intr && !strcmp(intr, "irq");
+        if (wai_irq)
+            cpu.s = (uint16_t)(cpu.s + 7);
         cycles += m6800_execute(&cpu);
         cpu.p |= 0xC0;
-        /* Upstream DAA has "add = -0x66" for the Motorola table row C=1, upper digit 0-3,
-         * H=1, lower digit 0-3, where the table says add $66 and set C. Correct that row
-         * only; inputs outside the table are left to the harness (undocumented). */
-        if (op == 0x19 && (p0 & 0x01) && (p0 & 0x20) && (a0 >> 4) <= 3 && (a0 & 15) <= 3) {
-            cpu.a = (uint8_t)(a0 + 0x66);
-            cpu.p &= ~0x0C;
+        if (wai_irq && nw >= 7) {
+            for (unsigned i = 7; i < nw && i < MAXLOG; i++) {
+                wlog[i - 7][0] = wlog[i][0]; wlog[i - 7][1] = wlog[i][1];
+            }
+            nw -= 7;
+        }
+        /* DAA: upstream implements Motorola's table with a typo (row C=1, upper 0-3, H=1,
+         * lower 0-3 adds -$66 instead of $66) and adds nothing for inputs outside the table.
+         * Recompute every DAA with the 6800's correction logic (the same as ref6800.py and
+         * MAME): identical to the table where the table is defined; outside it the harness
+         * does not compare A/N/Z/C, but programs (the boot ROM POST) then take the same path
+         * as on real hardware. V is left as upstream leaves it (undefined). */
+        if (op == 0x19) {
+            unsigned lo = a0 & 15, hi = a0 >> 4, cf = 0, r;
+            if ((p0 & 0x20) || lo > 9) cf |= 0x06;
+            if ((p0 & 0x01) || hi > 9 || (hi == 9 && lo > 9)) cf |= 0x60;
+            r = a0 + cf;
+            cpu.a = (uint8_t)r;
+            cpu.p &= ~0x0D;
             if (cpu.a & 0x80) cpu.p |= 0x08;
             if (cpu.a == 0) cpu.p |= 0x04;
-            cpu.p |= 0x01;
+            if ((p0 & 0x01) || r > 0xFF) cpu.p |= 0x01;
         }
         n++;
         printf("{\"i\":%lu,\"pc0\":%u,\"op\":%u,", n, pc0, op);
+        if (intr) printf("\"int\":\"%s\",\"hpc\":%u,", intr, epc);
         state();
         printf(",\"cyc\":%lu", cycles);
         logs();
         printf("}\n");
-        if (op == 0x20 && cpu.pc == pc0) { why = "halt"; break; }
-        if (op == 0x3E) { why = "wai"; break; }      /* IRQ/NMI not modeled yet */
+        apply_stimuli(n);
+        if (op == 0x20 && cpu.pc == epc && !intr) { why = "halt"; break; }
     }
     printf("{\"stop\":\"%s\",\"n\":%lu}\n", why, n);
     return 0;

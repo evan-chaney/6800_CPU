@@ -18,9 +18,12 @@ Kit unmodified, at a pinned commit, and links it with `board6800.c`, which repla
 | Display | — | writes to `$8002` (+4n) are reported as `disp` events |
 | Program load | raw binary at `$0000`, reset vector forced to `$0100` | S-records (RAM/ROM only; anything else is an error) and/or an 8 KiB ROM image; normal reset through `$FFFE` |
 | Output | program output only | one JSON line per instruction: PC, A, B, X, SP, CC, cycle count, memory writes, events |
-| Stop | write to `$FEFF` | `BRA *` (halt), `WAI` (interrupts are not modeled yet), or `-n` instruction limit |
+| Stop | write to `$FEFF` | `BRA *` (halt), `WAI` with nothing left that could wake it, or `-n` instruction limit |
+| Interrupts | none driven | `--irq N:M` (IRQ low from after instruction N to after M), `--nmi N` (edge after instruction N), and the ESP32 bridge (`BEL`/`DC1` sent during instruction k pull/release IRQ after k+1; `ENQ` queues `ACK`; `--no-bridge` turns it off). A record whose call took an interrupt carries `"int"` and covers the entry plus the handler's first instruction. While waiting in WAI the next scheduled stimulus is applied at once |
+| IRQ ending a WAI | upstream clears the wait state before vectoring, so the frame is pushed a second time | SP raised by 7 before the call, so the duplicate push rewrites the same frame in place; those 7 writes are dropped from the log (a 6800 pushes only in WAI) |
+| WAI with a masked IRQ | upstream clears the wait state and carries on after WAI | stays waiting: a 6800 wakes only for NMI or an unmasked IRQ (the wrapper calls the core only then) |
 | CPU | selectable | always `CPU_6800` with `INTIO_NONE` (no on-chip RAM or I/O) |
-| DAA, row C=1 / upper 0–3 / H=1 / lower 0–3 | `add = -0x66` (upstream typo) | adds `$66` and sets C, as in Motorola's DAA table (M6800 Programming Reference Manual, Appendix A). Other inputs untouched; the harness masks DAA results for inputs outside the table |
+| DAA | Motorola's table, with a typo in one row (`add = -0x66` for C=1 / upper 0–3 / H=1 / lower 0–3) and no correction outside the table | every DAA recomputed with the 6800's correction logic (as `ref6800.py` and MAME): equal to Motorola's table (M6800 Programming Reference Manual, Appendix A) wherever it is defined. Outside the table the harness does not compare A/N/Z/C; this only makes programs such as the boot ROM POST take the hardware's path |
 | CCR bits 7–6 | stored in `cpu.p`, cleared by reset | forced to 1 after reset and after every instruction, as on a real 6800 (otherwise SWI/WAI push `$0x–$3x` until a TAP or RTI happens to set them) |
 
 Floating reads (`$8002/$8003` (+4n), `$A000–$DFFF`) return `$FF`, which is what the data-bus
@@ -41,4 +44,5 @@ match the 6800 tables: LDAA imm 2, STAA ext 5, LDX imm 3, STX dir 5, LDAB dir 3,
   reads and writes. Any extra reads the board's microcode makes appear only in the simulator.
 * Undocumented 6800 opcodes follow the core's own guesses; the harness treats executing one as
   a test problem, not a comparison.
-* IRQ/NMI are not driven by the wrapper (out of scope for this milestone).
+* Interrupts are sampled between instructions; the timing convention shared with the simulator
+  is in `sim/sim6800/core/run.py`.
