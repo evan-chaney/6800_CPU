@@ -1,0 +1,200 @@
+# Discrepancies log
+
+Each entry lists the sources that disagree, where to find them, what each says, and the
+effect. **Nothing here has been fixed.** The simulator will model the board **as drawn in the
+schematic**. Script and `usim.py` behaviour is reported only for comparison.
+
+Severity: **Critical** = breaks basic operation (reset/fetch/jumps). **High** = wrong results
+for some instructions. **Medium** = wrong in corner cases, or blocks a milestone requirement.
+**Low/Info** = no functional effect today, or a modeling note.
+
+| ID | Severity | Summary | Blocks progress? |
+|---|---|---|---|
+| D-14 | Critical | PC load byte select is inverted (BYTE_SEL=1 loads PC low byte) | No (simulator reproduces it) |
+| D-01 | Critical | MAR→bus buffers read the MAR *mux output*, not the MAR register | No (simulator reproduces it) |
+| D-02 | High | EA_CARRY flop is clocked every step; branch page-crossing carry is lost | No |
+| D-03 | High | Shifter carry-out tap (U9A) is swapped relative to shift direction | No |
+| D-04 | High | Shift-V XOR uses stored C; script `CFG['SHIFT_V_C']='ALU_C'` claims otherwise | No |
+| D-05 | Medium | DAA: C flag has no "OR old C" path; usim assumes it does | No |
+| D-10 | Medium | Hexseg GAL source (CUPL/JEDEC) not in repo | **Yes, for the display requirement** (needs your input) |
+| D-11 | Medium | ESP32 firmware expander map ≠ schematic (NMI drive on a '74 output) | No (outside the CPU simulator) |
+| D-09 | Low | Interrupt sample vs I-flag update race in the same UEND step | Needs a modeling decision |
+| D-06 | Low | ROM4 D7: script says `CTRL_VEC_B0`, schematic says `CTRL_EXPANSION_4` (J14 only) | No |
+| D-07 | Info | PC/SP/X load timing differs from usim's "all latches mid-step" model | No |
+| D-08 | Info | ALU logic ops use un-inverted B; usim applies the inversion | No |
+| D-12 | Low | `system.py` memory/I-O model ≠ schematic decode | No |
+| D-13 | Low | Microcode-LED sheet has no connections | No |
+
+---
+
+## D-14 — PC load byte select inverted (Critical)
+
+* **Schematic** `/registers/reg_PC` (`reg_PC.kicad_sch`):
+  U84C pins 9/10 = `CTRL_BUS_DST_PC`, `CTRL_BYTE_SEL` → pin 8 → U94C pin 9 → pin 8 = label
+  `LOAD_HI` → `~PE` of REG_PC_3/REG_PC_4 (Q = `PC_OUT_8..15`).
+  U84D pins 12/13 = `CTRL_BUS_DST_PC`, `CTRL_BYTE_SEL^{-}` → U94D → `LOAD_LO` → `~PE` of
+  REG_PC_1/REG_PC_2 (Q = `PC_OUT_0..7`). The raw geometry was checked: U84 pin 10 is at
+  (41.91, 36.83), exactly on a `CTRL_BYTE_SEL` global label.
+  So **BYTE_SEL = 1 loads the PC low byte and BYTE_SEL = 0 loads the high byte.**
+* **Everything else** treats BYTE_SEL = 1 as the high byte: PC output buffers (U84A/B →
+  U62/U63), SP (U109, U94B), X (U80, U13), MAR load/readback (U92, U83), VEC (U78), EA carry
+  (U68B). So does the script: `encode()` sets `BYTE_SEL = 1 if byte == 'H'`.
+* **Effect:** every `bus → PC` load lands in the other half. Examples: the reset vector loads
+  byte-swapped (`$FFFE→PC.L`, `$FFFF→PC.H`), and so do RTS/RTI return addresses, JMP/JSR
+  targets and taken branches.
+
+## D-01 — MAR readback taps the mux, not the register (Critical)
+
+* **Schematic** `/registers/reg_MAR` (`reg_MAR.kicad_sch`): U60 ('244, low byte) and U61 (high
+  byte) A inputs are on local labels `Address_bit_0..15`. Those labels are the outputs of the
+  MAR source muxes U6, U16, U17, U43–U47 ('153), which are also the **D inputs** of
+  U_REG_MAR_1/2 ('377). The '377 **Q outputs** are `ADDRESS_0..15` (the address bus) and do
+  not reach U60/U61. Checked in raw geometry: U60 pin 2 (250.19, 36.83) carries label
+  `Address_bit_0`; the same label sits on U6 pin 7 (Za) and U_REG_MAR_1 pin 3 (D0).
+* **Script** (`ucode_gen.py` `mar_to_pc`, `mar_inc`, `vector_fetch`, JSR IDX) and **usim**
+  (`MicroCPU.drive('MAR')` returns `self.mar`) assume `MAR → bus` reads the MAR register.
+* **Effect as drawn:** in a `MAR → bus` step the bus carries whatever the mux selects in
+  *that* step:
+  * With no MAR load in the step, `MAR_DMUX_SEL = 00`, so the bus gets **SP**. This hits 18
+    blocks: all 15 conditional/unconditional branches + BSR (`PC ← MAR`), JMP IDX, JSR IDX.
+  * With `mar='ALU'` (`MAR ← MAR+1`), the mux selects the ALU output, which is computed from
+    the bus. That is a **combinational loop** (bus = bus + 1). It hits 19 blocks:
+    LDX/LDS/STX/STS/CPX (DIR/EXT/IDX), SWI, WAI, IRQ/NMI entry and **RESET** (vector low-byte
+    address).
+
+## D-02 — EA_CARRY captured every step (High)
+
+* **Schematic** `/ALU/ALU_carry-in`: U18A ('74) D = `CARRY_OUT` (U_ALU_2 C4), CP = `CLOCK_N`
+  (unconditional), Q = `EA_CARRY`. It is used by U68D only when `MAR←ALU` high byte (`EA_HI`).
+  So `EA_CARRY` is the adder carry-out of **the immediately preceding step**, whatever that
+  step did.
+* **usim** updates `ea_carry` only in steps that load MAR (and not on ALU/DATA high-byte
+  loads), so the carry survives intervening steps.
+* **Script** `rel_target()` (all branches and BSR) has an intervening step
+  (`st(src='ALU', temp=True)`) between `MAR.L ← PC.L + off` and `MAR.H ← PC.H + sign + EA_CARRY`.
+  As drawn, `EA_CARRY` = carry(sign byte + offset) = 0 for forward and 1 for backward offsets,
+  so the high byte always equals PC.H. **A branch can never cross a page.** The other 50 users
+  (indexed EA, `mar_inc`) have the low-byte add in the directly preceding step and are fine.
+
+## D-03 — Shift carry-out tap swapped (High)
+
+* **Schematic** `/ALU/ALU_shift_rotate`: U7 74HCT299 with IO7 = DATA_7 (MSB), S0 = MODE_0,
+  S1 = MODE_1. On a '299, S1:S0 = 01 shifts toward Q7 (DS0 → Q0; the bit leaving is Q7),
+  and 10 shifts toward Q0 (DS7 → Q7; the bit leaving is Q0). The serial-fill wiring (U8 → DS0 /
+  DS7) agrees that mode 01 is a 6800 *left* shift and mode 10 a *right* shift. But U9A (`ALU_C`
+  source, same S1:S0) has I1a (mode 01) = **Q0** (U7 pin 8) and I2a (mode 10) = **Q7**
+  (U7 pin 17): the bit that is *not* shifted out.
+* **usim**: `c_res = Q7 if LEFT else Q0`, the opposite. The script comment
+  ("while the '299 is shifting ALU_C is the bit falling out of it") assumes the same as usim.
+* **Effect:** LSR/ASR (RIGHT mode, C loaded in the shift step) get C = old bit 7 instead of
+  old bit 0. ROR's V trick (LEFT mode, expects `ALU_C` = Q7 = N) gets Q0.
+  Affects LSRA/LSRB/LSR IDX/EXT, ASRA/ASRB/ASR IDX/EXT, RORA/RORB/ROR IDX/EXT.
+
+## D-04 — Shift-V XOR uses the stored C flag (High)
+
+* **Schematic** `/ALU` U59B: pin 4 = `CCR_C` (REG_CCR_2 Q), pin 5 = `ALU_N` (DATA_7), pin 6 =
+  `ALU_V_shift_output` → U9B I1b/I2b. So in shift modes V = DATA_7 ⊕ **stored** C, as the
+  flag stands before this step's mid-step edge.
+* **Script** `CFG['SHIFT_V_C'] = 'ALU_C'` with the comment *"U9 pin 7, the new carry (as
+  built)"*. The script itself has a `'CCR_C'` variant (C in the shift step, V one step later),
+  and that is the variant matching the wiring. **usim** follows the CFG value.
+* **Effect:** LSR/ASR load C and V in the same step, so V = N ⊕ old C instead of N ⊕ new C.
+  ROR is affected as described in D-03.
+
+## D-05 — DAA carry flag (Medium)
+
+* **Schematic** `/registers/CCR` U31B: C source for CCR_SEL 0 is `ALU_C` only (U9A → in
+  HOLD mode the adder carry ⊕ OP_SEL_2, via U101C). There is no OR with the old C flag.
+* **usim** `HW['DAA_C_OR'] = True`: C = old C OR adder carry. Motorola: DAA sets C if it was
+  set or if the correction produced a carry.
+* **Effect:** if C was set and adding the correction doesn't carry, the board clears C.
+  Example: `$90 + $90` → A = `$20`, C = 1; DAA adds `$60` → A = `$80` with no carry, so
+  C becomes 0 (should stay 1).
+
+## D-06 — ROM4 D7: CTRL_VEC_B0 vs CTRL_EXPANSION_4 (Low)
+
+* **Script** `SIGNALS`: `('VEC_B0', 4, 7, False, 'CTRL_VEC_B0')`.
+* **Schematic** `/microcode` ROM_4 pin 19 (D7) → net `CTRL_EXPANSION_4` → J14 pin 2 only.
+  In `/interrupts`, the vector's bit 0 is U78A = `GND ∨ CTRL_BYTE_SEL`, so 0 for the low byte.
+  No ROM bit reaches it.
+* **Effect today:** none. `vector_fetch()` never sets `vecb0` and uses `MAR.L + 1` instead.
+  (That `MAR.L + 1` step is itself hit by D-01.)
+
+## D-07 — PC/SP/X load timing (Info / modeling)
+
+* **Schematic:** PC = 74HCT161, `~PE` **synchronous at CLOCK↑**, so it samples the bus at the
+  end of the step. SP/X = 74HCT193, `~LOAD` low while CLOCK is low: an **asynchronous,
+  transparent** load whose final value is the bus at CLOCK↑ (U109, U80/U94).
+  A/B/IR/TEMP/R/MAR/CCR latch at the mid-step edge.
+* **usim** commits all register loads at the mid-step edge.
+* **Effect:** none when the bus is stable for the whole step. It matters if the bus source
+  changes at the mid-step edge (for example R or the MAR mux output). The new simulator samples
+  the bus separately for each edge.
+
+## D-08 — ALU logic ops use un-inverted B (Info)
+
+* **Schematic** `/ALU`: U19 (AND), U21 (OR), U38/U40 (XOR) take `/ALU/B0..7`, the B-mux
+  output *before* the `OP_SEL_2` XORs U23/U35. Only the adder sees inverted B.
+* **usim:** `res = {'AND': d & b2, ...}` with `b2` already inverted.
+* **Effect today:** none. The microcode never combines `inv` with a logic op.
+
+## D-09 — Interrupt sample vs I-flag update race (Low, needs decision)
+
+* **Schematic:** `INT_TAKING_RAW` (U18B) is clocked by `LATCH_CLEAR` = NOR(CLOCK, UEND_BAR)
+  (U74A, one gate after CLOCK↓). The I flag (REG_CCR_3A) is clocked by `CLOCK_N` AND
+  `CTRL_CCR_I_LD` (U2F + U58C, two gates after CLOCK↓). Its output feeds `IRQ_REQ` (U72B) →
+  `INT_PENDING` → U18B D.
+* In a single-step UEND instruction that loads I (CLI, SEI, TAP), whether the sample sees the
+  old or new I depends on propagation delays. That is not determinable from the schematic.
+* **usim** uses the old (pre-commit) CCR.
+* **Decision needed:** model "old I" (likely, given the gate counts), or flag it as
+  indeterminate?
+
+## D-10 — Hexseg GAL source missing (Medium, blocks display modeling)
+
+* **Schematic** `/serial io/7seg_display`: U107/U108 ATF16V8B convert the latched nibbles to
+  segments for LED1/LED2 (SA56-11, common anode).
+* **Repo:** no `.pld`, `.jed` or other GAL source exists anywhere (searched the whole tree,
+  including `ROMBurner/`).
+* **Effect:** the hex → segment table cannot be taken from source. J13 itself carries the raw
+  byte and can be modeled exactly. **Request:** please add the CUPL/JEDEC (and say which digit
+  is on the left).
+
+## D-11 — ESP32 firmware expander map vs schematic (Medium, outside the CPU sim)
+
+* **Schematic:** U79 GPB0..7 = C, V, **N, Z**, I, H, **INT_TAKING_BAR**, IRQ drive (R56).
+  NMI drive is **U113 GPB0** (R105). U113 GPB1 = RESET_LATCH_BAR, GPB2 = HALT,
+  GPB3–7 = step counter; GPA = IR.
+* **Firmware** `cpu6800-bridge/components/mcp_io/expanders.{c,h}` and `bridge-README.md`:
+  U79 GPB = C V **Z N** I H, GPB6 = **NMI out**, GPB7 = IRQ out. The planned 0x22 device has
+  GPB0–4 = step, GPB5 = INT_TAKING, GPB6 = RESET_LATCH, GPB7 = HALT.
+* **Effect:** the firmware's "break" (NMI pulse) would pull `INT_TAKING_BAR` low through U79
+  GPB6. That net is driven by U111A's ~Q, so the result is output contention and a corrupted
+  interrupt sequence instead of an NMI. The CCR display would also show N and Z swapped. Not
+  modeled by the CPU simulator; recorded for your firmware work.
+
+## D-12 — `system.py` memory/I-O model vs schematic (Low)
+
+* **Schematic:** I/O decodes on A1:A0 only, so `$8000–$8003` repeat every 4 bytes over
+  `$8000–$9FFF`. Nothing drives the bus for reads of `$8002`, `$8003` or `$A000–$DFFF` (pull-ups
+  give `$FF`). `TX_EMPTY` is a real flop: cleared by a CPU write, set by the ESP32 and by reset.
+* **system.py:** exact-address decode only; returns `$FF` for all unmapped reads; status bit 1
+  is always 1.
+* **Effect:** the new simulator reports those reads as floating-bus errors by default
+  (downgradable to warnings, value `$FF`).
+
+## D-13 — Microcode-LED sheet unconnected (Low)
+
+* **Schematic** `/microcode/microcode_LEDS` (`microcode_leds.kicad_sch`): D1–D25 and R14–R38
+  have no labels, no hierarchical pins and no power symbols. The LED anodes are unconnected,
+  and the common resistor rail ends in an open wire end at (74.93, 111.76).
+* **Effect:** none on CPU behaviour; the microcode LEDs would not light. Not modeled.
+
+---
+
+## Superseded notes (from your known-issue list)
+
+These were **refuted** by the current schematic (details in `SURVEY.md` §8): DST '139 A1 tied
+to GND; no ROM slot for PC_INC/SP_INC/SP_DEC/MAR_DMUX_SEL; HALT latch clocked by
+CTRL_HALT_WAI / WAI can't resume. "CTRL_ALU_OE has no ROM slot" is true but harmless (the ALU
+output enable is bus-source code 5). "NMI clear via CTRL_NMI_CLR_BAR on ROM5 D7" is confirmed.
