@@ -48,9 +48,13 @@ CFG = {
     # DAA carry (U31B): False (as built: C = adder carry only, D-05), so DAA forms C from
     # 3 x correction; True = C = old C OR carry.
     'DAA_C_OR': False,
+    # Interrupt sample vs I flag (D-09): U18B samples INT_PENDING at the mid-step edge of the
+    # UEND step, racing REG_CCR_3A when that step also loads I. True: CLI, SEI and TAP load I
+    # one step earlier, so the sample sees the settled flag (+1 step each).
+    'I_LOAD_BEFORE_UEND': True,
 }
 LEGACY_CFG = dict(SHIFT_V_C='ALU_C', SHIFT_C_TAP='SHIFTED_OUT', MAR_READBACK='REG',
-                  PC_LOAD_BYTE_SWAP=False, DAA_C_OR=True)
+                  PC_LOAD_BYTE_SWAP=False, DAA_C_OR=True, I_LOAD_BEFORE_UEND=False)
 
 # =========================================================================
 # CONTROL WORD - (logical name, ROM, bit, active_low, registry name)
@@ -703,6 +707,10 @@ def body_for(op):
         'TPA': E(src='CCR', dst='A'),
         'INS': E(cnt={'SP_INC'}), 'DES': E(cnt={'SP_DEC'}),
     }
+    if CFG['I_LOAD_BEFORE_UEND']:
+        simple['CLI'] = [st(sel='CLR', ld={'I'}), st(end=True)]
+        simple['SEI'] = [st(sel='SET', ld={'I'}), st(end=True)]
+        simple['TAP'] = [st(src='A', sel='BUS', ld={'NZ', 'V', 'C', 'H', 'I'}), st(end=True)]
     if mn in simple: return simple[mn]
     if mn == 'TAB': return [st(src='A', dst='B', sel='ALU', ld={'NZ'}), st(sel='CLR', ld={'V'}, end=True)]
     if mn == 'TBA': return [st(src='B', dst='A', sel='ALU', ld={'NZ'}), st(sel='CLR', ld={'V'}, end=True)]

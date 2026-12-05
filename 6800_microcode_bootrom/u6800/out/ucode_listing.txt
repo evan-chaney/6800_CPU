@@ -1,5 +1,5 @@
 6800 microcode listing
-config: {'Z16_OPTION_A': True, 'INT_RETIMED': True, 'RESET_HOLDS_IR': True, 'SHIFT_V_C': 'CCR_C', 'SHIFT_C_TAP': 'SWAPPED', 'MAR_READBACK': 'MUX', 'PC_LOAD_BYTE_SWAP': True, 'DAA_C_OR': False}
+config: {'Z16_OPTION_A': True, 'INT_RETIMED': True, 'RESET_HOLDS_IR': True, 'SHIFT_V_C': 'CCR_C', 'SHIFT_C_TAP': 'SWAPPED', 'MAR_READBACK': 'MUX', 'PC_LOAD_BYTE_SWAP': True, 'DAA_C_OR': False, 'I_LOAD_BEFORE_UEND': True}
 
 ROM bytes per step shown as ROM0..ROM5
 
@@ -38,10 +38,11 @@ $02  IRQ/NMI (block $02)  (19 steps)
    0051 17  08 F5 80 80 0C 80  ALU->bus, MAR<-DATA.L
    0052 18  11 16 80 00 0C 80  MEM->bus, bus->PC.L, END
 
-$06  TAP INH  (3 steps)
+$06  TAP INH  (4 steps)
    00C0  0  08 7F 80 80 0C 81  MAR<-PC, PC_INC
    00C1  1  08 16 80 80 0C C0  MEM->bus, bus->IR
-   00C2  2  08 10 80 6F 0C 80  A->bus, CCR[C,H,I,NZ,V]<-BUS, END
+   00C2  2  08 10 80 EF 0C 80  A->bus, CCR[C,H,I,NZ,V]<-BUS
+   00C3  3  08 1F 80 00 0C 80  END
 
 $07  TPA INH  (3 steps)
    00E0  0  08 7F 80 80 0C 81  MAR<-PC, PC_INC
@@ -82,15 +83,17 @@ $0D  SEC INH  (3 steps)
    01A1  1  08 16 80 80 0C C0  MEM->bus, bus->IR
    01A2  2  08 1F 80 1C 0C 80  CCR[C]<-SET, END
 
-$0E  CLI INH  (3 steps)
+$0E  CLI INH  (4 steps)
    01C0  0  08 7F 80 80 0C 81  MAR<-PC, PC_INC
    01C1  1  08 16 80 80 0C C0  MEM->bus, bus->IR
-   01C2  2  08 1F 80 50 0C 80  CCR[I]<-CLR, END
+   01C2  2  08 1F 80 D0 0C 80  CCR[I]<-CLR
+   01C3  3  08 1F 80 00 0C 80  END
 
-$0F  SEI INH  (3 steps)
+$0F  SEI INH  (4 steps)
    01E0  0  08 7F 80 80 0C 81  MAR<-PC, PC_INC
    01E1  1  08 16 80 80 0C C0  MEM->bus, bus->IR
-   01E2  2  08 1F 80 58 0C 80  CCR[I]<-SET, END
+   01E2  2  08 1F 80 D8 0C 80  CCR[I]<-SET
+   01E3  3  08 1F 80 00 0C 80  END
 
 $10  SBA INH  (5 steps)
    0200  0  08 7F 80 80 0C 81  MAR<-PC, PC_INC
