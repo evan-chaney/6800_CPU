@@ -1,0 +1,32 @@
+# Web simulator
+
+The microstep simulator (`sim/sim6800`, Python) running in the browser with
+[Pyodide](https://pyodide.org). It's a static site: no server code.
+
+```
+python3 web/build.py                     # -> web/dist (about 240 KB, Pyodide comes from the CDN)
+python3 -m http.server -d web/dist 8000  # then open http://localhost:8000
+```
+
+Opening `index.html` straight from disk doesn't work (the page fetches files and starts a
+module worker); serve the directory. `--local-pyodide DIR` copies a Pyodide runtime (the npm
+package directory) into the site for use without network access to the CDN.
+
+**GitHub Pages:** `.github/workflows/pages.yml` builds and publishes the site on every push to
+`main`. One-time setup: Settings → Pages → Source: *GitHub Actions*. Pages needs a public
+repository on GitHub Free (or a paid plan for a private one; the published site is public
+either way).
+
+## What's in it
+
+| File | What |
+|---|---|
+| `index.html`, `style.css`, `app.js` | The page: editor, board (7-segment digits, J13 LEDs, buttons), serial terminal, CPU and disassembly, microcode view, memory |
+| `worker.js` | Web Worker (module): loads Pyodide, unpacks `sim.zip`, drives `sim6800.web.Session` |
+| `build.py` | Builds `dist/`: the static files, `sim.zip` (the simulator and the repo files it reads), `boot_snapshot.json` (the board at the monitor prompt, after the boot ROM's POST), `examples.json`, `config.js` |
+| `demos/` | Extra example programs for the menu (besides `examples/`) |
+
+The simulator in the page is the same code `pytest` checks; `sim6800/web.py` is the thin API
+the worker calls. The board starts from the snapshot so it's at the monitor prompt at once;
+**Reset** runs the reset microcode and the full POST instead (about 45 s in a browser).
+Speed is about 130,000 microsteps per second (the real board runs 1,000,000).

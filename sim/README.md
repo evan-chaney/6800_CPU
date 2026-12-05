@@ -11,6 +11,9 @@ Compiler Kit's 6800 emulator and stops at the first instruction where they disag
 | `REPORT.md` | Generated lockstep results: per program, per opcode, ROM hashes |
 | `../tools/README.md`, `../tools/emu6800/PATCHES.md` | Reference emulator and assembler toolchain |
 
+**In a browser:** `web/` runs this simulator under Pyodide as a static site (editor, board,
+serial terminal, CPU and microcode views); see `web/README.md`.
+
 ## Quick start
 
 ```

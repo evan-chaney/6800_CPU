@@ -32,6 +32,15 @@ from .records import StepRecord
 CCR_ORDER = ('h', 'i', 'n', 'z', 'v', 'c')
 
 
+class LiteRecord:
+    """What Machine.step returns in fast mode: enough for the instruction-level driver."""
+    __slots__ = ('addr', 'block', 'step', 'mem', 'issues', 'uend', 'partial', 'halted')
+
+    def __init__(self, addr, block, step, mem, issues, uend, partial, halted):
+        self.addr, self.block, self.step, self.mem = addr, block, step, mem
+        self.issues, self.uend, self.partial, self.halted = issues, uend, partial, halted
+
+
 class Machine:
     def __init__(self, microcode=None, memory=None, lenient=False):
         self.uc = microcode or Microcode.from_dir()
@@ -58,6 +67,10 @@ class Machine:
         self._partial = False
         self.trace_hook = None      # callable(StepRecord) or None
         self._nmi_phase_b = False   # NMI edge due in the next step's CLOCK-low half
+        # fast = True: step() returns a slim LiteRecord (no register snapshot, signal names
+        # or decoded fields) unless a trace_hook is set. For free-running (the web UI).
+        self.fast = False
+        self._cons = {}             # ControlWord -> (consumers in phase A, in phase B)
 
     # ---- reset ---------------------------------------------------------------------------
     def reset(self):
@@ -288,8 +301,10 @@ class Machine:
 
         if not partial:
             # ---------------- phase A ----------------
-            cons = self._consumers_a(cw)
-            bus_a, driver = self._drive(cw, issues, cons, 'A')
+            cc = self._cons.get(cw)
+            if cc is None:
+                cc = self._cons[cw] = (self._consumers_a(cw), self._consumers_b(cw))
+            bus_a, driver = self._drive(cw, issues, cc[0], 'A')
             bus = 0xFF if bus_a is None else bus_a
             c = self.ccr
             ea_hi = int(s['MAR_LD'] and cw.mar_sel == 2 and cw.byte_hi)
@@ -359,8 +374,10 @@ class Machine:
             rec = self._record(addr, block, stp, cw, bus_a, None, driver, memlog, issues,
                                partial, halted=True)
             return rec
-        cons_b = self._consumers_b(cw)
-        bus_b, drv_b = self._drive(cw, issues, cons_b, 'B')
+        cc = self._cons.get(cw)
+        if cc is None:
+            cc = self._cons[cw] = (self._consumers_a(cw), self._consumers_b(cw))
+        bus_b, drv_b = self._drive(cw, issues, cc[1], 'B')
         if driver is None:
             driver = drv_b
         busb = 0xFF if bus_b is None else bus_b
@@ -386,13 +403,15 @@ class Machine:
     def _ccr_load(self, cw, bus, alu_z, alu_v, alu_c, alu_h):
         """/registers/CCR: muxes U29/U31/U33 by CCR_SEL, per-flag loads."""
         s = cw.sig
+        if not (s['NZ_LD'] or s['V_LD'] or s['C_LD'] or s['H_LD'] or s['I_LD']):
+            return
         sel = cw.ccr_sel
         c = self.ccr
-        d = [(bus >> i) & 1 for i in range(8)]
         if sel == 0:
-            n, z, v, cc, h, i = d[7], alu_z, alu_v, alu_c, alu_h, 0
+            n, z, v, cc, h, i = (bus >> 7) & 1, alu_z, alu_v, alu_c, alu_h, 0
         elif sel == 1:
-            n, z, v, cc, h, i = d[3], d[2], d[1], d[0], d[5], d[4]
+            n, z, v, cc, h, i = ((bus >> 3) & 1, (bus >> 2) & 1, (bus >> 1) & 1, bus & 1,
+                                 (bus >> 5) & 1, (bus >> 4) & 1)
         elif sel == 2:
             n, z, v, cc, h, i = c['n'], alu_z, 0, 0, 0, 0
         else:
@@ -449,6 +468,10 @@ class Machine:
 
     def _record(self, addr, block, stp, cw, bus_a, bus_b, driver, memlog, issues, partial,
                 halted=False):
+        if self.fast and self.trace_hook is None:
+            self.steps += 1
+            return LiteRecord(addr, block, stp, memlog, issues,
+                              bool(cw.sig['UEND']) and not halted, partial, halted)
         rec = StepRecord(
             index=self.steps, addr=addr, block=block, step=stp, raw=cw.raw.hex().upper(),
             signals=cw.active(), fields=cw.fields(), bus_a=bus_a, bus_b=bus_b,
@@ -458,6 +481,42 @@ class Machine:
         if self.trace_hook:
             self.trace_hook(rec)
         return rec
+
+    # ---- snapshots -----------------------------------------------------------------------
+    _STATE = ('a', 'b', 'x', 'sp', 'pc', 'temp', 'r', 'mar', 'q', 'ir', 'step_ctr', 'ea_carry',
+              'int_taking', 'int_taking_raw', 'reset_latch', 'nmi_pending', 'irq_line', 'halt',
+              'steps', '_partial', '_nmi_phase_b')
+
+    def snapshot(self):
+        """JSON-safe dict of the whole machine state (microcode excluded)."""
+        import base64
+        mem = self.mem
+        d = {k: getattr(self, k) for k in self._STATE}
+        d['ccr'] = dict(self.ccr)
+        d['mem'] = {
+            'ram': base64.b64encode(bytes(mem.ram)).decode(),
+            'ram_init': base64.b64encode(bytes(mem.ram_init)).decode(),
+            'rom': base64.b64encode(bytes(mem.rom)).decode(),
+            'rx_queue': list(mem.rx_queue), 'rx_last': mem.rx_last, 'rx_ready': mem.rx_ready,
+            'tx_empty': mem.tx_empty, 'tx_log': base64.b64encode(bytes(mem.tx_log)).decode(),
+            'display': mem.display.latch, 'display_history': list(mem.display.history),
+        }
+        return d
+
+    def restore(self, d):
+        import base64
+        for k in self._STATE:
+            setattr(self, k, d[k])
+        self.ccr = dict(d['ccr'])
+        mm, mem = d['mem'], self.mem
+        mem.ram[:] = base64.b64decode(mm['ram'])
+        mem.ram_init[:] = base64.b64decode(mm['ram_init'])
+        mem.rom[:] = base64.b64decode(mm['rom'])
+        mem.rx_queue = bytearray(mm['rx_queue'])
+        mem.rx_last, mem.rx_ready, mem.tx_empty = mm['rx_last'], mm['rx_ready'], mm['tx_empty']
+        mem.tx_log = bytearray(base64.b64decode(mm['tx_log']))
+        mem.display.latch = mm['display']
+        mem.display.history = list(mm['display_history'])
 
     # ---- instruction level ---------------------------------------------------------------
     def run_sequence(self, max_steps=64):

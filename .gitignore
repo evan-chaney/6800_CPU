@@ -44,3 +44,4 @@ fp-info-cache
 tools/build/
 __pycache__/
 .pytest_cache/
+web/dist/
