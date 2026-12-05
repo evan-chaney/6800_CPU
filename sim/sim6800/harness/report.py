@@ -239,12 +239,23 @@ def variants_section(progs, slow=False):
                          f'{m.OPCODES.get(r.failed_opcode, ("?",))[0]} ({r.status})')
         w(f'| {label} | ' + ' | '.join(cells) + ' |')
     w('')
-    boot = Lockstep(load_program(os.path.join(paths.UCODE_DIR, 'boot.asm')), reset='board',
-                    microcode=Microcode.from_dir(), max_instr=800000 if slow else 20000).run()
-    w(f'Boot ROM on the repo images, board reset, lockstep: {boot.report.splitlines()[0]}. ' +
-      ('This covers the whole POST until it stops for want of an ESP32 link reply.'
-       if slow else 'Run `python3 -m sim6800.harness.report --slow` for the full POST '
-       '(about 734,000 instructions).') + '\n')
+    n_boot = 760000 if slow else 20000
+    boot_path = os.path.join(paths.UCODE_DIR, 'boot.asm')
+    boot = Lockstep(load_program(boot_path), reset='board', microcode=Microcode.from_dir(),
+                    max_instr=n_boot).run()
+    boot09 = Lockstep(load_program(boot_path), reset='board',
+                      microcode=Microcode(variants.build_images(pre['board+D09'])[1]),
+                      max_instr=n_boot).run()
+    w('Boot ROM, board reset, lockstep, with the ESP32 bridge:\n')
+    w(f'* repo images: {boot.report.splitlines()[0]}' +
+      (' (POST stage A: BEL, then CLI with the IRQ already low; D-09)' if not boot.ok else ''))
+    w(f'* repo + I_LOAD_EARLY (D-09 prototype): {boot09.report.splitlines()[0]}' +
+      (' (POST passes, including the link check and the IRQ test, and the monitor waits at '
+       'its prompt)' if boot09.ok and slow else ''))
+    if not slow:
+        w('\nRun `python3 -m sim6800.harness.report --slow` for the whole boot (760,000 '
+          'instructions).')
+    w('')
     w('DAA on the repo images matches `ref6800.py` (the 6800 correction logic) on all 1024 '
       '(A, H, C) inputs, including the 640 outside Motorola\'s table '
       '(`tests/test_variants.py`).\n')

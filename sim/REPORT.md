@@ -1,6 +1,6 @@
 # Lockstep report — microcode simulator vs reference emulator
 
-Generated 2026-12-05 at commit `fb21585` by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
+Generated 2026-12-05 at commit `01faf9a` by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
 
 Simulator: the board as drawn (`sim/sim6800`), microcode from `6800_microcode_bootrom/u6800/out`, **board reset** (the reset microcode runs, from `RESET_BAR`). Reference: Fuzix Compiler Kit 6800 core in `tools/build/bin/board6800`. Compared after every instruction: PC, A, B, X, SP, CCR (less undefined flags) and the memory writes.
 
@@ -113,7 +113,10 @@ First divergence per program (strict, ideal reset, since the legacy reset sequen
 | **repo images** | ok | ok | ok | ok | ok | INC (diverge) | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | repo + I_LOAD_EARLY (D-09 prototype) | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 
-Boot ROM on the repo images, board reset, lockstep: DIVERGENCE after instruction #742578 at $E3CB: LDX #$0000. This covers the whole POST until it stops for want of an ESP32 link reply.
+Boot ROM, board reset, lockstep, with the ESP32 bridge:
+
+* repo images: DIVERGENCE after instruction #742578 at $E3CB: LDX #$0000 (POST stage A: BEL, then CLI with the IRQ already low; D-09)
+* repo + I_LOAD_EARLY (D-09 prototype): MATCH: 760000 instructions, 6844899 microsteps, reference stopped on max (POST passes, including the link check and the IRQ test, and the monitor waits at its prompt)
 
 DAA on the repo images matches `ref6800.py` (the 6800 correction logic) on all 1024 (A, H, C) inputs, including the 640 outside Motorola's table (`tests/test_variants.py`).
 
