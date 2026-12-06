@@ -130,3 +130,12 @@ footer { color: var(--dim); font-size: 12px; padding: 4px 16px 16px; }
   border: 1px solid #444; }
 .regs.bits .led.on { background: #3ecf74; box-shadow: 0 0 5px #3ecf74; }
 .regs.bits .led.gap { margin-right: 5px; }
+
+.buses { margin: 8px 0 2px; font-family: var(--mono); font-size: 12px; }
+.busrow { display: flex; align-items: center; gap: 8px; margin: 3px 0; flex-wrap: wrap; }
+.busrow .n { color: var(--dim); width: 56px; text-align: right; }
+.busrow .v { color: #fff; } .busrow .dim, .buses .dim { color: var(--dim); }
+.buses .ledrow { display: flex; gap: 3px; }
+.buses .led { width: 11px; height: 11px; border-radius: 50%; background: #222; border: 1px solid #444; }
+.buses .led.on { background: #3ecf74; box-shadow: 0 0 5px #3ecf74; }
+.buses .led.gap { margin-right: 5px; }

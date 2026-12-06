@@ -71,6 +71,8 @@ class Machine:
         # or decoded fields) unless a trace_hook is set. For free-running (the web UI).
         self.fast = False
         self._cons = {}             # ControlWord -> (consumers in phase A, in phase B)
+        # data bus of the last microstep: (first half, second half, driver); None = floating
+        self.last_bus = (None, None, None)
 
     # ---- reset ---------------------------------------------------------------------------
     def reset(self):
@@ -371,6 +373,7 @@ class Machine:
             else:
                 self.nmi_pending = 1
         if self.halt:
+            self.last_bus = (bus_a, None, driver)
             rec = self._record(addr, block, stp, cw, bus_a, None, driver, memlog, issues,
                                partial, halted=True)
             return rec
@@ -397,6 +400,7 @@ class Machine:
         self.int_taking = self.int_taking_raw
         if self.int_taking or self.reset_latch:
             self.ir = 0                 # U77D -> '273 ~MR (asynchronous clear)
+        self.last_bus = (bus_a, bus_b, driver)
         return self._record(addr, block, stp, cw, bus_a, bus_b, driver, memlog, issues,
                             partial)
 

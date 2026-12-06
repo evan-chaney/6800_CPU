@@ -36,8 +36,9 @@ either way).
   program replacing the boot ROM + reset); *Load via monitor (L)* types `L` and the S-records
   into the monitor, then `G`, as on the board; *Share* puts the program in the URL
   (`#p=…`, deflate + base64url) and copies the link.
-* **Board:** the two digits (high nibble on the left), J13 LEDs, Run/Step/Microstep, speed,
-  Reset, Monitor, NMI, IRQ (hold).
+* **Board:** the two digits (high nibble on the left), J13 LEDs, the address bus (= MAR) and
+  the data bus of the last microstep as lights, Run/Step/Microstep, speed, Reset, Monitor, NMI,
+  IRQ (hold).
 * **Terminal:** type directly, a line at a time, or several lines that are typed one per `>`
   prompt (the same `SerialScript` rule the lockstep tests use).
 * **CPU:** registers (as hex, or with *one light per bit* as lights like J13), flags,

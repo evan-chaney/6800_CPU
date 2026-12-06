@@ -67,9 +67,14 @@ function serve() {
   if (rows[1] !== '11111111') fail.push(`A as LEDs: ${rows[1]}`);
   if (!rows[0] || rows[0].length !== 16) fail.push(`PC as LEDs: ${rows[0]}`);
   await page.uncheck('#regleds');
+  // buses: 16 address lights, 8 data lights; the address bus is MAR
+  const bus = await page.$$eval('#buses .ledrow', (els) => els.map((e) => e.querySelectorAll('.led').length));
+  if (bus.join(',') !== '16,8') fail.push(`bus lights: ${bus}`);
+  const mar = (await page.$$eval('#regs .v', (els) => els.map((e) => e.textContent)))[7];
+  if (!(await page.textContent('#buses')).includes('$' + mar)) fail.push(`address bus != MAR ${mar}`);
   if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
   await browser.close();
   server.close();
-  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view');
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses');
   process.exit(fail.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

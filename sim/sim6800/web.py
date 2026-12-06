@@ -357,6 +357,9 @@ class Session:
                      'temp': m.temp, 'r': m.r, 'mar': m.mar, 'q': m.q, 'ir': m.ir,
                      'step': m.step_ctr, 'ea_carry': m.ea_carry},
             'flags': dict(m.ccr),
+            # address bus = MAR outputs (ADDRESS_0..15); data bus as in the last microstep
+            'buses': {'address': m.mar, 'data_a': m.last_bus[0], 'data_b': m.last_bus[1],
+                      'driver': m.last_bus[2]},
             'lines': {'halt': m.halt, 'irq': m.irq_line, 'nmi_pending': m.nmi_pending,
                       'int_taking': m.int_taking, 'reset_latch': m.reset_latch,
                       'rx_ready': mem.rx_ready, 'tx_empty': mem.tx_empty},

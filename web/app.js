@@ -45,6 +45,28 @@ function renderDisplay(d) {
     : 'J13 $' + hex(d.latch, 2) + '   history: ' + d.history.map((v) => hex(v, 2)).join(' ');
 }
 
+// ---- buses ----------------------------------------------------------------------------------
+function ledRow(v, bits) {
+  let row = '';
+  for (let b = bits - 1; b >= 0; b--)
+    row += `<span class="led${v !== null && (v >> b) & 1 ? ' on' : ''}${b % 4 === 0 && b ? ' gap' : ''}" title="bit ${b}"></span>`;
+  return `<span class="ledrow">${row}</span>`;
+}
+function renderBuses(b) {
+  // The data bus is only driven during a microstep: show the last one. In its second half the
+  // bus can differ (registers latched at the mid-step edge). Floating = pull-ups R6-R13 ($FF).
+  const d = b.data_b !== null ? b.data_b : b.data_a;
+  const dtext = d === null ? '<span class="dim">not driven: pull-ups read $FF</span>'
+    : `$${hex(d, 2)} <span class="dim">from ${b.driver || '?'}` +
+      (b.data_a !== null && b.data_b !== null && b.data_a !== b.data_b
+        ? `, $${hex(b.data_a, 2)} in the first half` : '') + '</span>';
+  $('buses').innerHTML =
+    `<div class="busrow"><span class="n">address</span>${ledRow(b.address, 16)}` +
+    `<span class="v" title="the address bus is the MAR register's outputs, A15-A0">$${hex(b.address, 4)}</span><span class="dim">= MAR</span></div>` +
+    `<div class="busrow"><span class="n">data</span>${ledRow(d === null ? 0xFF : d, 8)}` +
+    `<span class="v">${dtext}</span></div>`;
+}
+
 // ---- terminal -------------------------------------------------------------------------------
 function clearTerm() {
   termText = '';
@@ -82,6 +104,7 @@ function render(st) {
   $('msg').textContent = st.message || '';
   $('msg').className = 'msg' + (st.status === 'fault' ? ' err' : '');
   renderDisplay(st.display);
+  renderBuses(st.buses);
   termAppend(st.tx);
 
   const r = st.regs;
