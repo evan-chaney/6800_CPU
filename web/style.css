@@ -122,3 +122,11 @@ footer { color: var(--dim); font-size: 12px; padding: 4px 16px 16px; }
 .dplegend .lg::before { content: "■ "; } .lg.drive::before { color: #3ecf74; }
 .lg.load::before { color: #ffb020; } .lg.count::before { color: #4fb3ff; }
 .lg.active::before { color: #c08cff; } .dplegend .lg { margin-right: 8px; }
+
+.regtoggle { margin-left: 10px; font-weight: normal; }
+.regs.bits { grid-template-columns: auto auto 1fr; align-items: center; gap: 3px 10px; }
+.regs.bits .ledrow { display: flex; gap: 3px; }
+.regs.bits .led { width: 11px; height: 11px; border-radius: 50%; background: #222;
+  border: 1px solid #444; }
+.regs.bits .led.on { background: #3ecf74; box-shadow: 0 0 5px #3ecf74; }
+.regs.bits .led.gap { margin-right: 5px; }

@@ -5,8 +5,8 @@
 //
 // Serves web/dist on a free port, then checks: the page comes up at the monitor prompt; each
 // of the 16 digit values lights exactly the hex-font segments in both digits (the display
-// shows $00, $11, ... $FF, each written by a small ROM program); the "as mounted" toggle moves and
-// rotates the digits; no page errors. Exit code 0 = pass.
+// shows $00, $11, ... $FF, each written by a small ROM program); the one-light-per-bit register
+// view shows A's bits; no page errors. Exit code 0 = pass.
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -58,13 +58,18 @@ function serve() {
       if (got !== FONT[v]) fail.push(`${digit} value ${vv}: lit ${got}, want ${FONT[v]}`);
     }
   }
-  await page.check('#mounted');
-  const tf = await page.getAttribute('#led1-grp', 'transform', { timeout: 3000 }).catch(() => null);
-  if (!/rotate\(180/.test(tf) || !/translate\(12,/.test(tf)) fail.push(`mounted transform ${tf}`);
-  await page.uncheck('#mounted');
+  // the last program left A = $FF; the LED view shows its 8 bits lit, PC's 16 bits
+  await page.check('#regleds');
+  await page.waitForTimeout(200);
+  const rows = await page.$$eval('#regs .ledrow', (els) => els.map((e) =>
+    [...e.querySelectorAll('.led')].map((l) => (l.classList.contains('on') ? '1' : '0')).join('')));
+  if (rows.length !== 12) fail.push(`LED rows: ${rows.length}`);
+  if (rows[1] !== '11111111') fail.push(`A as LEDs: ${rows[1]}`);
+  if (!rows[0] || rows[0].length !== 16) fail.push(`PC as LEDs: ${rows[0]}`);
+  await page.uncheck('#regleds');
   if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
   await browser.close();
   server.close();
-  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, mounted toggle');
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view');
   process.exit(fail.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

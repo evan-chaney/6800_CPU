@@ -26,18 +26,11 @@ function buildDisplay() {
     out += `<circle class="seg" id="${digit}-dp" cx="56" cy="93" r="4"/></g>`;
   }
   svg.innerHTML = out;
-  placeDigits();
+  // reading order: LED2 (high nibble) on the left, LED1 (low nibble) on the right
+  $('led2-grp').setAttribute('transform', 'translate(12,5)');
+  $('led1-grp').setAttribute('transform', 'translate(82,5)');
   $('j13').innerHTML = [7, 6, 5, 4, 3, 2, 1, 0].map((b) =>
     `<div><div class="led" id="j13-${b}"></div><div class="bit">${b}</div></div>`).join('');
-}
-
-// Upright reading view: LED2 (high nibble) left, LED1 right. As mounted (D-16): each digit is
-// rotated 180 degrees and LED1 (low nibble) sits on the left.
-function placeDigits() {
-  const mounted = $('mounted') && $('mounted').checked;
-  const t = (x, rot) => `translate(${x},5)` + (rot ? ' rotate(180 30 50)' : '');
-  $('led2-grp').setAttribute('transform', mounted ? t(82, true) : t(12, false));
-  $('led1-grp').setAttribute('transform', mounted ? t(12, true) : t(82, false));
 }
 
 function renderDisplay(d) {
@@ -75,7 +68,9 @@ function termAppend(items) {
 }
 
 // ---- state ----------------------------------------------------------------------------------
+let lastState = null;
 function render(st) {
+  lastState = st;
   const s = $('status');
   s.textContent = { running: 'running', wai: 'WAI (clock stopped)', fault: 'fault',
                     stopped: 'stopped' }[st.status] || st.status;
@@ -90,11 +85,21 @@ function render(st) {
   termAppend(st.tx);
 
   const r = st.regs;
-  const regs = [['PC', r.pc, 4], ['A', r.a, 2], ['B', r.b, 2], ['X', r.x, 4], ['SP', r.sp, 4],
-                ['CC', r.cc, 2], ['IR', r.ir, 2], ['MAR', r.mar, 4], ['TEMP', r.temp, 2],
-                ['R', r.r, 2], ['299', r.q, 2], ['step', r.step, 2]];
-  $('regs').innerHTML = regs.map(([n, v, w]) =>
-    `<span class="n">${n}</span><span class="v${lastRegs[n] !== undefined && lastRegs[n] !== v ? ' changed' : ''}">${hex(v, w)}</span>`).join('');
+  // name, value, hex digits, bits (the step counter is 5 bits: U56 + U67 Q0)
+  const regs = [['PC', r.pc, 4, 16], ['A', r.a, 2, 8], ['B', r.b, 2, 8], ['X', r.x, 4, 16],
+                ['SP', r.sp, 4, 16], ['CC', r.cc, 2, 8], ['IR', r.ir, 2, 8], ['MAR', r.mar, 4, 16],
+                ['TEMP', r.temp, 2, 8], ['R', r.r, 2, 8], ['299', r.q, 2, 8], ['step', r.step, 2, 5]];
+  const changed = (n, v) => lastRegs[n] !== undefined && lastRegs[n] !== v;
+  const leds = $('regleds').checked;
+  $('regs').className = leds ? 'regs bits' : 'regs';
+  $('regs').innerHTML = regs.map(([n, v, w, bits]) => {
+    const head = `<span class="n">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${hex(v, w)}</span>`;
+    if (!leds) return head;
+    let row = '';
+    for (let b = bits - 1; b >= 0; b--)
+      row += `<span class="led${(v >> b) & 1 ? ' on' : ''}${b % 4 === 0 && b ? ' gap' : ''}" title="bit ${b}"></span>`;
+    return head + `<span class="ledrow">${row}</span>`;
+  }).join('');
   lastRegs = Object.fromEntries(regs.map(([n, v]) => [n, v]));
   $('flags').innerHTML = ['h', 'i', 'n', 'z', 'v', 'c'].map((f) =>
     `<span class="flag${st.flags[f] ? ' on' : ''}">${f.toUpperCase()}</span>`).join('');
@@ -267,7 +272,11 @@ $('share').onclick = async () => {
   $('asmmsg').className = 'msg ok';
   $('asmmsg').textContent = ok ? 'link copied to the clipboard' : 'link is in the address bar';
 };
-$('mounted').onchange = placeDigits;
+$('regleds').checked = localStorage.getItem('regleds') === '1';
+$('regleds').onchange = (e) => {
+  localStorage.setItem('regleds', e.target.checked ? '1' : '0');
+  if (lastState) render(lastState);
+};
 $('typelines').onclick = () => {
   send('typelines', { text: $('script').value });
   if (!running) { send('run'); setRunning(true); }

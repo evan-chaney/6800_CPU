@@ -50,8 +50,6 @@
       <div class="j13"><div class="j13label">J13</div><div id="j13"></div></div>
       <div id="disphist" class="small"></div>
     </div>
-    <label class="small"><input type="checkbox" id="mounted"> as mounted on the PCB (digits
-      upside down, low nibble on the left: D-16, unconfirmed)</label>
     <div class="controls">
       <button id="run" class="primary">Run</button>
       <button id="step" title="one instruction">Step</button>
@@ -90,7 +88,8 @@
   </section>
 
   <section class="card" id="cpu">
-    <h2>CPU</h2>
+    <h2>CPU <label class="small regtoggle"><input type="checkbox" id="regleds">
+      one light per bit</label></h2>
     <div id="regs" class="regs"></div>
     <div id="flags" class="flags"></div>
     <div id="lines" class="flags"></div>
