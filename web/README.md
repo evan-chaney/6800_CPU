@@ -8,6 +8,9 @@ python3 web/build.py                     # -> web/dist (about 240 KB, Pyodide co
 python3 -m http.server -d web/dist 8000  # then open http://localhost:8000
 ```
 
+`node web/ui_test.js` checks the built site in headless Chromium (needs Playwright): the monitor
+banner, every digit value's segments in both digits, the *as mounted* toggle, no page errors.
+
 Opening `index.html` straight from disk doesn't work (the page fetches files and starts a
 module worker); serve the directory. `--local-pyodide DIR` copies a Pyodide runtime (the npm
 package directory) into the site for use without network access to the CDN.

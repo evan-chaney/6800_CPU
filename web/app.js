@@ -20,7 +20,7 @@ function buildDisplay() {
                  e: V(12, 52, 88), c: V(48, 52, 88) };
   let out = '';
   for (const digit of ['led2', 'led1']) {
-    out += `<g id="${digit}-g">`;
+    out += `<g id="${digit}-grp">`;   // not "-g": that is segment g's id
     for (const [name, pts] of Object.entries(segs))
       out += `<polygon class="seg" id="${digit}-${name}" points="${pts}"/>`;
     out += `<circle class="seg" id="${digit}-dp" cx="56" cy="93" r="4"/></g>`;
@@ -36,8 +36,8 @@ function buildDisplay() {
 function placeDigits() {
   const mounted = $('mounted') && $('mounted').checked;
   const t = (x, rot) => `translate(${x},5)` + (rot ? ' rotate(180 30 50)' : '');
-  $('led2-g').setAttribute('transform', mounted ? t(82, true) : t(12, false));
-  $('led1-g').setAttribute('transform', mounted ? t(12, true) : t(82, false));
+  $('led2-grp').setAttribute('transform', mounted ? t(82, true) : t(12, false));
+  $('led1-grp').setAttribute('transform', mounted ? t(12, true) : t(82, false));
 }
 
 function renderDisplay(d) {
