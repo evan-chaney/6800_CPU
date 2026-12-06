@@ -64,6 +64,66 @@ static unsigned nstim;
 static int bridge = 1;
 static unsigned long cur_instr;           /* instruction being executed (1-based) */
 
+/* typed input that waits for output (--script; same rule as sim6800.core.run.SerialScript) */
+#define MAXSTEPS 4096
+static struct { unsigned char *wait, *send; size_t nwait, nsend; } script[MAXSTEPS];
+static unsigned nscript, script_pos;
+static unsigned char tail[256];
+static size_t ntail;
+
+static void tail_add(uint8_t b)
+{
+    if (bridge && (b == 0x05 || b == 0x07 || b == 0x11)) return;
+    if (ntail == sizeof tail) { memmove(tail, tail + 1, sizeof tail - 1); ntail--; }
+    tail[ntail++] = b;
+}
+
+static size_t unescape(const char *s, size_t n, unsigned char *out)
+{
+    size_t k = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (s[i] == '\\' && i + 1 < n) {
+            char c = s[++i];
+            if (c == 'x' && i + 2 < n + 1) {
+                char h[3] = { s[i + 1], s[i + 2], 0 };
+                out[k++] = (unsigned char)strtoul(h, NULL, 16);
+                i += 2;
+            } else out[k++] = c == 'r' ? '\r' : c == 'n' ? '\n' : c == 't' ? '\t' : (unsigned char)c;
+        } else out[k++] = (unsigned char)s[i];
+    }
+    return k;
+}
+
+static void load_script(const char *fn)
+{
+    char line[8192];
+    FILE *f = fopen(fn, "r");
+    if (!f) { perror(fn); exit(2); }
+    while (fgets(line, sizeof line, f) && nscript < MAXSTEPS) {
+        size_t L = strlen(line);
+        while (L && (line[L - 1] == '\n' || line[L - 1] == '\r')) line[--L] = 0;
+        if (!L) continue;
+        char *tab = strchr(line, '\t');
+        size_t nw = tab ? (size_t)(tab - line) : L;
+        const char *sp = tab ? tab + 1 : line + L;
+        script[nscript].wait = malloc(nw + 1);
+        script[nscript].send = malloc(strlen(sp) + 1);
+        script[nscript].nwait = unescape(line, nw, script[nscript].wait);
+        script[nscript].nsend = unescape(sp, strlen(sp), script[nscript].send);
+        nscript++;
+    }
+    fclose(f);
+}
+
+static void script_poll(void)
+{
+    if (script_pos >= nscript || rx_head < rx_len) return;
+    size_t nw = script[script_pos].nwait;
+    if (nw > ntail || memcmp(tail + ntail - nw, script[script_pos].wait, nw)) return;
+    rx_add(script[script_pos].send, script[script_pos].nsend);
+    script_pos++;
+}
+
 static void stim_add(unsigned long k, int kind)
 {
     if (nstim < MAXSTIM) { stim[nstim].k = k; stim[nstim].kind = kind; stim[nstim].done = 0; nstim++; }
@@ -146,6 +206,7 @@ void m6800_write(struct m6800 *c, uint16_t addr, uint8_t val)
         switch (addr & 3) {
         case 0:
             ev("tx", addr, val);
+            tail_add(val);
             if (bridge && val == 0x05) { uint8_t ack = 0x06; rx_add(&ack, 1); }
             if (bridge && val == 0x07) stim_add(cur_instr + 1, S_IRQ_ON);
             if (bridge && val == 0x11) stim_add(cur_instr + 1, S_IRQ_OFF);
@@ -274,7 +335,7 @@ static void usage(void)
     fprintf(stderr,
         "usage: board6800 [-n MAX] [--rom FILE.bin] [--rx TEXT] [--rx-file FILE]\n"
         "                 [--irq N:M]... [--nmi N]... [--no-bridge]\n"
-        "                 [--sp SP] [--push WORD]... [--pc PC] PROG.s19...\n"
+        "                 [--sp SP] [--push WORD]... [--pc PC] [--script FILE] PROG.s19...\n"
         "  Loads S-records (RAM/ROM only) and an optional 8 KiB ROM image at $E000,\n"
         "  resets through $FFFE and prints one JSON line per instruction.\n");
     exit(2);
@@ -308,6 +369,7 @@ int main(int argc, char *argv[])
         } else if (!strcmp(argv[i], "--nmi") && i + 1 < argc) {
             stim_add(strtoul(argv[++i], NULL, 0), S_NMI);
         } else if (!strcmp(argv[i], "--no-bridge")) bridge = 0;
+        else if (!strcmp(argv[i], "--script") && i + 1 < argc) load_script(argv[++i]);
         else if (!strcmp(argv[i], "--pc") && i + 1 < argc) start_pc = strtol(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "--sp") && i + 1 < argc) start_sp = strtol(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "--push") && i + 1 < argc && npush < 16)
@@ -402,6 +464,7 @@ int main(int argc, char *argv[])
         logs();
         printf("}\n");
         apply_stimuli(n);
+        script_poll();
         if (op == 0x20 && cpu.pc == epc && !intr) { why = "halt"; break; }
     }
     printf("{\"stop\":\"%s\",\"n\":%lu}\n", why, n);

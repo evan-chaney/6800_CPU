@@ -45,6 +45,86 @@ class Stimuli:
         return min(later) if later else None
 
 
+BRIDGE_BYTES = (0x05, 0x07, 0x11)
+
+
+class SerialScript:
+    """Typed input that waits for output, like a person at the terminal (the same rule as
+    ``board6800 --script``): after each instruction, if the RX queue is empty and the serial
+    output so far ends with the next step's ``wait`` text, its ``send`` text is queued.
+    Bridge control bytes (ENQ, BEL, DC1) are not part of the output when the bridge is on.
+
+    Text form: one step per line, ``wait<TAB>send``, with escapes \\r \\n \\t \\\\ \\xHH.
+    """
+
+    def __init__(self, steps=()):
+        self.steps = [(bytes(w), bytes(t)) for w, t in steps]
+        self.tail = b''
+
+    @staticmethod
+    def _unescape(s):
+        out, i = bytearray(), 0
+        while i < len(s):
+            c = s[i]
+            if c == '\\' and i + 1 < len(s):
+                n = s[i + 1]
+                if n == 'x':
+                    out.append(int(s[i + 2:i + 4], 16))
+                    i += 4
+                    continue
+                out += {'r': b'\r', 'n': b'\n', 't': b'\t', '\\': b'\\'}.get(n, n.encode())
+                i += 2
+                continue
+            out += c.encode('latin-1')
+            i += 1
+        return bytes(out)
+
+    @staticmethod
+    def _escape(b):
+        out = []
+        for c in b:
+            ch = chr(c)
+            if ch == '\\':
+                out.append('\\\\')
+            elif ch in '\r\n\t':
+                out.append({'\r': '\\r', '\n': '\\n', '\t': '\\t'}[ch])
+            elif 32 <= c < 127:
+                out.append(ch)
+            else:
+                out.append(f'\\x{c:02X}')
+        return ''.join(out)
+
+    @classmethod
+    def from_text(cls, text):
+        steps = []
+        for line in text.splitlines():
+            if not line:
+                continue
+            wait, _, send = line.partition('\t')
+            steps.append((cls._unescape(wait), cls._unescape(send)))
+        return cls(steps)
+
+    def to_text(self):
+        return ''.join(f'{self._escape(w)}\t{self._escape(t)}\n' for w, t in self.steps)
+
+    def output(self, data, bridge=True):
+        for b in data:
+            if not (bridge and b in BRIDGE_BYTES):
+                self.tail = (self.tail + bytes([b]))[-256:]
+
+    def seed(self, data, bridge=True):
+        """Start matching from output that is already there (e.g. a prompt on screen)."""
+        self.output(data[-256:], bridge)
+
+    def poll(self, mem):
+        if self.steps and not mem.rx_queue and self.tail.endswith(self.steps[0][0]):
+            mem.rx_add(self.steps.pop(0)[1])
+
+    @property
+    def done(self):
+        return not self.steps
+
+
 class Halted(Exception):
     """Waiting in WAI with nothing left that could wake the CPU."""
 
@@ -52,10 +132,11 @@ class Halted(Exception):
 class Runner:
     """Runs a Machine record by record (see module doc)."""
 
-    def __init__(self, machine, stimuli=None, bridge=True):
+    def __init__(self, machine, stimuli=None, bridge=True, script=None):
         self.m = machine
         self.stim = stimuli or Stimuli()
         self.bridge = bridge
+        self.script = script
         self.k = 0                        # records completed
         self._apply(0)
 
@@ -69,6 +150,8 @@ class Runner:
                 self.m.nmi()
 
     def _bridge(self, rec, k):
+        if self.script is not None:
+            self.script.output([v for kind, _a, v in rec.mem if kind == 'tx'], self.bridge)
         if not self.bridge:
             return
         for kind, a, v in rec.mem:
@@ -127,4 +210,6 @@ class Runner:
             self._sequence(recs, k, final=False)       # block $02: push + vector fetch
         self._sequence(recs, k, final=True)
         self.k = k
+        if self.script is not None:
+            self.script.poll(m.mem)
         return recs, kind

@@ -19,15 +19,25 @@ function buildDisplay() {
   const segs = { a: H(10), g: H(50), d: H(90), f: V(12, 12, 48), b: V(48, 12, 48),
                  e: V(12, 52, 88), c: V(48, 52, 88) };
   let out = '';
-  for (const [digit, x0] of [['led2', 12], ['led1', 82]]) {   // high nibble on the left
-    out += `<g transform="translate(${x0},5)">`;
+  for (const digit of ['led2', 'led1']) {
+    out += `<g id="${digit}-g">`;
     for (const [name, pts] of Object.entries(segs))
       out += `<polygon class="seg" id="${digit}-${name}" points="${pts}"/>`;
     out += `<circle class="seg" id="${digit}-dp" cx="56" cy="93" r="4"/></g>`;
   }
   svg.innerHTML = out;
+  placeDigits();
   $('j13').innerHTML = [7, 6, 5, 4, 3, 2, 1, 0].map((b) =>
     `<div><div class="led" id="j13-${b}"></div><div class="bit">${b}</div></div>`).join('');
+}
+
+// Upright reading view: LED2 (high nibble) left, LED1 right. As mounted (D-16): each digit is
+// rotated 180 degrees and LED1 (low nibble) sits on the left.
+function placeDigits() {
+  const mounted = $('mounted') && $('mounted').checked;
+  const t = (x, rot) => `translate(${x},5)` + (rot ? ' rotate(180 30 50)' : '');
+  $('led2-g').setAttribute('transform', mounted ? t(82, true) : t(12, false));
+  $('led1-g').setAttribute('transform', mounted ? t(12, true) : t(82, false));
 }
 
 function renderDisplay(d) {
@@ -43,6 +53,11 @@ function renderDisplay(d) {
 }
 
 // ---- terminal -------------------------------------------------------------------------------
+function clearTerm() {
+  termText = '';
+  $('term').innerHTML = '<span class="cursor"> </span>';
+}
+
 function termAppend(items) {
   if (!items.length) return;
   for (const it of items) {
@@ -108,6 +123,66 @@ function render(st) {
       'bus value in each half of the step, bus driver, registers and active signals.';
 
   if (st.memory) renderMemory(st.memory);
+  renderDatapath(st.datapath);
+}
+
+// ---- datapath block diagram ------------------------------------------------------------------
+// Blocks above the bus (top) and below it (bottom); each has a wire to the bus.
+const DP_TOP = [['A', 20, 70], ['B', 95, 70], ['TEMP', 170, 70], ['ALU', 245, 110],
+                ['R', 365, 70], ['SHIFT', 440, 75, "'299"], ['CCR', 525, 70], ['IR', 600, 65],
+                ['VEC', 675, 65]];
+const DP_BOT = [['PC', 20, 70], ['SP', 95, 70], ['X', 170, 70], ['MAR', 245, 110],
+                ['MEM', 365, 175, 'MEM (RAM/ROM/IO)'], ['SEQ', 550, 190, 'sequencer']];
+function renderDatapath(dp) {
+  const svg = $('dpsvg');
+  if (!dp) { svg.innerHTML = ''; return; }
+  $('dpwhere').textContent = (dp.executed ? 'executed: ' : 'next: ') + dp.where;
+  const B = dp.blocks;
+  const cls = (name) => (B[name] ? B[name].state.join(' ') : '');
+  const note = (name) => (B[name] ? B[name].note : '');
+  const fit = (s, w) => (s.length * 7.2 > w - 8 ? s.slice(0, Math.floor((w - 8) / 7.2) - 1) + '…' : s);
+  const busOn = Object.values(B).some((b) => b.state.includes('drive'));
+  const busVal = dp.bus_a === null ? (busOn ? '' : 'not driven ($FF pull-ups)')
+    : `$${hex(dp.bus_a, 2)}` + (dp.bus_b !== null && dp.bus_b !== dp.bus_a ? ` then $${hex(dp.bus_b, 2)}` : '');
+  let out = `<rect class="bus${busOn ? ' on' : ''}" x="10" y="112" width="740" height="22" rx="4"/>` +
+    `<text class="bustext" x="18" y="128">DATA BUS ${busVal}</text>`;
+  const block = (name, x, w, y, label) => {
+    const c = cls(name);
+    const wireY = y < 100 ? [y + 64, 112] : [134, y];
+    const wc = c.includes('drive') ? 'drive' : c.includes('load') ? 'load' : '';
+    const midx = x + w / 2;
+    let s = '';
+    if (!['ALU', 'SEQ'].includes(name))
+      s += `<line class="wire ${wc}" x1="${midx}" y1="${wireY[0]}" x2="${midx}" y2="${wireY[1]}"/>`;
+    s += `<g class="blk ${c}"><rect x="${x}" y="${y}" width="${w}" height="64"/>` +
+      `<text class="name" x="${x + 6}" y="${y + 17}">${label || name}</text>` +
+      `<text x="${x + 6}" y="${y + 36}">${escapeHtml(fit(note(name), w))}</text></g>`;
+    return s;
+  };
+  // internal paths: TEMP -> ALU (B input), bus -> ALU (A input), ALU -> R, MAR -> MEM
+  const aluOn = cls('ALU').includes('active');
+  out += `<line class="wire ${aluOn ? 'load' : ''}" x1="240" y1="40" x2="245" y2="40"/>` +
+    `<line class="wire ${aluOn ? 'load' : ''}" x1="300" y1="112" x2="300" y2="94"/>` +
+    `<line class="wire ${cls('R').includes('load') ? 'load' : ''}" x1="355" y1="40" x2="365" y2="40"/>` +
+    `<line class="wire ${cls('MEM') ? 'drive' : ''}" x1="355" y1="200" x2="365" y2="200"/>`;
+  for (const [n, x, w, label] of DP_TOP) out += block(n, x, w, 30, label);
+  for (const [n, x, w, label] of DP_BOT) out += block(n, x, w, 166, label);
+  svg.innerHTML = out;
+}
+
+// ---- share links: the program travels in the URL (#p=deflate+base64url) ----------------------
+async function packSource(text) {
+  const cs = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const buf = new Uint8Array(await new Response(cs).arrayBuffer());
+  let bin = '';
+  buf.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function unpackSource(s) {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+  const buf = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Response(ds).text();
 }
 
 function renderMemory(m) {
@@ -137,6 +212,13 @@ worker.onmessage = (e) => {
     $('examples').innerHTML = '<option value="">examples…</option>' +
       examples.map((x, i) => `<option value="${i}">${x.name}</option>`).join('');
     if (examples.length) $('src').value = examples[0].source;
+    if (location.hash.startsWith('#p=')) {
+      unpackSource(location.hash.slice(3)).then((src) => {
+        $('src').value = src;
+        $('asmmsg').className = 'msg ok';
+        $('asmmsg').textContent = 'program from the link: press Load & run';
+      }).catch(() => { $('asmmsg').textContent = 'could not read the program in the link'; });
+    }
     $('version').textContent = m.version ? `Build ${m.version}.` : '';
   } else if (m.type === 'state') {
     if (m.running !== undefined) setRunning(m.running);
@@ -144,13 +226,14 @@ worker.onmessage = (e) => {
   } else if (m.type === 'asm') {
     const r = m.result;
     const box = $('asmmsg');
+    if (r.info) { $('msg').className = 'msg'; $('msg').textContent = m.message; return; }
     if (!r.ok) { box.className = 'msg err'; box.textContent = r.error; return; }
     box.className = 'msg ok';
     box.textContent = `assembled ${r.bytes} bytes: ` +
       r.ranges.map(([a, b]) => `$${hex(a, 4)}-$${hex(b, 4)}`).join(', ') +
       (r.rom ? '  (ROM program)' : `  (RAM program, start $${hex(r.start, 4)})`) +
       (m.message ? `\n${m.message}` : '');
-    if (m.message) { termText = ''; worker.postMessage({ cmd: 'run' }); setRunning(true); }
+    if (m.message) { clearTerm(); worker.postMessage({ cmd: 'run' }); setRunning(true); }
   } else if (m.type === 'error') {
     $('loadtext').textContent = m.text;
     $('msg').textContent = m.text;
@@ -163,8 +246,8 @@ const send = (cmd, extra) => worker.postMessage(Object.assign({ cmd }, extra || 
 $('run').onclick = () => { send(running ? 'pause' : 'run'); setRunning(!running); };
 $('step').onclick = () => send('step');
 $('micro').onclick = () => send('micro');
-$('reset').onclick = () => { termText = ''; send('reset'); };
-$('monitor').onclick = () => { termText = ''; send('monitor'); };
+$('reset').onclick = () => { clearTerm(); send('reset'); };
+$('monitor').onclick = () => { clearTerm(); send('monitor'); };
 $('nmi').onclick = () => send('nmi');
 const irq = $('irq');
 const irqDown = (e) => { e.preventDefault(); irq.classList.add('held'); send('irq', { level: 1 }); };
@@ -175,6 +258,33 @@ irq.addEventListener('pointerleave', irqUp);
 $('speed').onchange = (e) => send('speed', { value: Number(e.target.value) });
 $('assemble').onclick = () => send('assemble', { source: $('src').value, run: false });
 $('loadrun').onclick = () => send('assemble', { source: $('src').value, run: true });
+$('loadmon').onclick = () => send('assemble', { source: $('src').value, run: 'monitor' });
+$('share').onclick = async () => {
+  const url = location.href.split('#')[0] + '#p=' + await packSource($('src').value);
+  history.replaceState(null, '', url);
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { /* not allowed */ }
+  $('asmmsg').className = 'msg ok';
+  $('asmmsg').textContent = ok ? 'link copied to the clipboard' : 'link is in the address bar';
+};
+$('mounted').onchange = placeDigits;
+$('typelines').onclick = () => {
+  send('typelines', { text: $('script').value });
+  if (!running) { send('run'); setRunning(true); }
+};
+let microBreaks = [];
+const showMicroBreaks = () => {
+  $('mblist').textContent = microBreaks.map((a) => `$${hex(a >> 5, 2)}.${a & 31}`).join(' ');
+  send('microbreaks', { addrs: microBreaks });
+};
+$('mbadd').onclick = () => {
+  const blk = parseInt($('mbblock').value, 16), st = parseInt($('mbstep').value || '0', 10);
+  if (Number.isNaN(blk) || Number.isNaN(st) || st > 31) return;
+  const a = ((blk & 0xFF) << 5) | st;
+  if (!microBreaks.includes(a)) microBreaks.push(a);
+  showMicroBreaks();
+};
+$('mbclear').onclick = () => { microBreaks = []; showMicroBreaks(); };
 $('examples').onchange = (e) => {
   if (e.target.value !== '') $('src').value = examples[Number(e.target.value)].source;
 };
@@ -185,7 +295,7 @@ const sendLine = () => {
 };
 $('termsend').onclick = sendLine;
 $('termline').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendLine(); } };
-$('clearterm').onclick = () => { termText = ''; termAppend([]); $('term').innerHTML = ''; };
+$('clearterm').onclick = clearTerm;
 $('disasm').onclick = (e) => {
   const div = e.target.closest('div[data-addr]');
   if (!div) return;

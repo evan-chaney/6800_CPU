@@ -22,8 +22,9 @@ from .core.display import render_digit
 from .core.errors import BusError, SimError
 from .core.machine import Machine
 from .core.microcode import Microcode, MAR_SEL_NAMES
-from .core.run import Halted, Runner, Stimuli
+from .core.run import Halted, Runner, SerialScript, Stimuli
 from .harness.disasm import disasm
+from .harness.lockstep import monitor_load_script
 from .loaders.asm import assemble
 
 CONTROL_BYTES = {5: 'ENQ', 6: 'ACK', 7: 'BEL', 0x11: 'DC1'}
@@ -46,6 +47,7 @@ class Session:
         self.last_trace = []            # StepRecord dicts of the last single-stepped instruction
         self.last_micro = None          # StepRecord dict of the last single microstep
         self.breakpoints = set()
+        self.micro_breaks = set()       # ROM addresses (block << 5 | step)
         self.mem_addr = 0x0100          # memory view
         self._rate = (time.time(), 0)
 
@@ -125,6 +127,31 @@ class Session:
         self.message = f'loaded into RAM, monitor told G{start:04X}'
         return self.message
 
+    def load_via_monitor(self):
+        """Load the last assembled RAM program the way the real board does: a fresh monitor,
+        the L command and the S-records typed in, then G."""
+        prog = self.program
+        if prog is None:
+            return 'nothing assembled'
+        if any(a >= 0x8000 for a in prog.mem):
+            return 'only RAM programs ($0000-$7FFF) can be loaded with L'
+        self.monitor()
+        self._script(monitor_load_script(prog))
+        self.message = 'monitor: L, S-records typed in, then G'
+        return self.message
+
+    def type_lines(self, text):
+        """Type each line (plus CR) when the monitor shows its '>' prompt."""
+        lines = [ln for ln in text.splitlines() if ln.strip()]
+        self._script(SerialScript([(b'>', ln.encode('latin-1', 'replace') + b'\r')
+                                   for ln in lines]))
+        return f'{len(lines)} line(s) queued; each is typed at the next > prompt'
+
+    def _script(self, sc):
+        sc.seed(bytes(self.m.mem.tx_log), self.runner.bridge)
+        self.runner.script = sc
+        sc.poll(self.m.mem)
+
     # ---- running -------------------------------------------------------------------------
     def run(self, max_steps, max_ms):
         """Run whole instructions until about max_steps microsteps or max_ms have passed, a
@@ -132,6 +159,8 @@ class Session:
         m = self.m
         start, t0 = m.steps, time.time()
         self.status = 'running'
+        if self.micro_breaks:
+            return self._run_micro(max_steps, max_ms)
         try:
             while m.steps - start < max_steps and (time.time() - t0) * 1000 < max_ms:
                 if m.halt and not m.int_pending:
@@ -149,6 +178,47 @@ class Session:
         except SimError as e:
             self.status, self.message = 'fault', str(e)
         return self.state()
+
+    def _run_micro(self, max_steps, max_ms):
+        """run() one microstep at a time, stopping before a microstep breakpoint."""
+        m = self.m
+        start, t0 = m.steps, time.time()
+        first = True
+        while m.steps - start < max_steps and (time.time() - t0) * 1000 < max_ms:
+            if m.halt and not m.int_pending:
+                self.status = 'wai'
+                break
+            if not first and m.rom_addr in self.micro_breaks:
+                a = m.rom_addr
+                self.status, self.message = 'stopped', \
+                    f'microstep breakpoint: block ${a >> 5:02X} step {a & 31}'
+                break
+            first = False
+            if not self._micro_one(record=False):
+                break
+        return self.state()
+
+    def _micro_one(self, record):
+        """One microstep with the runner's bookkeeping (stimuli, bridge, script). Returns the
+        StepRecord (or a LiteRecord), or None after a fault."""
+        m, r = self.m, self.runner
+        m.fast = not record
+        try:
+            if m.uc.word(m.rom_addr).sig['UEND'] and not m.halt:
+                r._apply(r.k + 1)
+            rec = m.step()
+            r._bridge(rec, r.k)
+            if rec.uend:
+                r.k += 1
+                self.instructions += 1
+                if r.script is not None:
+                    r.script.poll(m.mem)
+            return rec
+        except SimError as e:
+            self.status, self.message = 'fault', str(e)
+            return None
+        finally:
+            m.fast = True
 
     def pause(self):
         if self.status in ('running', 'wai'):
@@ -182,28 +252,15 @@ class Session:
     def microstep(self):
         """One microstep (CLOCK period)."""
         m = self.m
-        m.fast = False
-        try:
-            if m.halt and not m.int_pending:
-                self.status, self.message = 'wai', 'WAI: clock stopped (press NMI or IRQ)'
-                return self.state()
-            # stimuli and the bridge are applied by the runner at instruction level; here
-            # only the bridge needs handling, for any byte this microstep transmits
-            if m.uc.word(m.rom_addr).sig['UEND'] and not m.halt:
-                self.runner._apply(self.runner.k + 1)
-            rec = m.step()
-            self.runner._bridge(rec, self.runner.k)
-            if rec.uend:
-                self.runner.k += 1
-                self.instructions += 1
+        if m.halt and not m.int_pending:
+            self.status, self.message = 'wai', 'WAI: clock stopped (press NMI or IRQ)'
+            return self.state()
+        rec = self._micro_one(record=True)
+        if rec is not None:
             self.last_micro = self._rec(rec)
             self.last_trace = (self.last_trace if self.last_trace and
                                not self.last_trace[-1]['uend'] else []) + [self.last_micro]
             self.status, self.message = 'stopped', ''
-        except SimError as e:
-            self.status, self.message = 'fault', str(e)
-        finally:
-            m.fast = True
         return self.state()
 
     # ---- inputs (these return nothing: state() hands out new serial output, so the caller
@@ -222,6 +279,10 @@ class Session:
 
     def set_memory(self, addr):
         self.mem_addr = int(addr) & 0xFFFF
+        return None
+
+    def set_micro_breaks(self, addrs):
+        self.micro_breaks = set(int(a) & 0x1FFF for a in addrs)
         return None
 
     def set_breakpoints(self, addrs):
@@ -310,9 +371,91 @@ class Session:
             'next': self.next_micro(),
             'trace': self.last_trace[-40:],
             'micro': self.last_micro,
+            'datapath': datapath(self.last_micro, None) if self.last_micro and
+            self.status != 'running' else datapath(None, self.next_micro()),
         }
         out['memory'] = {'addr': self.mem_addr, 'bytes': self.memory(self.mem_addr)}
         return json.dumps(out)
+
+
+SRC_BLOCK = {'A': 'A', 'B': 'B', 'PC': 'PC', 'SP': 'SP', 'X': 'X', 'ALU': 'R', 'MEM': 'MEM',
+             'SHIFT': 'SHIFT', 'MAR': 'MAR', 'VEC': 'VEC', 'CCR': 'CCR'}
+
+
+def datapath(rec=None, cw_info=None):
+    """What a microstep does to the datapath, for the block diagram: which block drives the
+    bus, which latch from it, which count, plus short notes. ``rec`` is a StepRecord dict (an
+    executed step, with bus values); without one, ``cw_info`` (next_micro()) gives the plan."""
+    src = rec if rec is not None else cw_info
+    if src is None:
+        return None
+    f, sig = src['fields'], set(src['signals'])
+    blocks = {}
+
+    def mark(name, state, note=''):
+        b = blocks.setdefault(name, {'state': [], 'note': []})
+        if state not in b['state']:
+            b['state'].append(state)
+        if note:
+            b['note'].append(note)
+
+    driver = rec['driver'] if rec is not None else f['src']
+    if driver:
+        mark(SRC_BLOCK[driver], 'drive', ('byte ' + f['byte']) if driver in
+             ('PC', 'SP', 'X', 'MAR', 'VEC') else '')
+    if f['dst']:
+        mark(f['dst'], 'load', ('byte ' + f['byte']) if f['dst'] in ('PC', 'SP', 'X') else '')
+    if 'IR_LD' in sig:
+        mark('IR', 'load')
+    if 'TEMP_LD' in sig:
+        mark('TEMP', 'load')
+    if 'RES_LD' in sig:
+        mark('R', 'load', 'ALU result')
+    if f['mar_ld']:
+        mark('MAR', 'load', '← ' + f['mar_sel'] + (' byte ' + f['byte']
+                                                   if f['mar_sel'] in ('ALU', 'DATA') else ''))
+    loads = [n[:-3] for n in ('NZ_LD', 'V_LD', 'C_LD', 'H_LD', 'I_LD') if n in sig]
+    if loads:
+        mark('CCR', 'load', ','.join(loads) + ' ← ' + ('ALU', 'BUS', 'CLR/Z', 'SET/Z&')[
+            src['fields']['ccr_sel']])
+    if 'MEM_WE' in sig:
+        mark('MEM', 'load', 'write')
+    if f['shift'] == 'LOAD':
+        mark('SHIFT', 'load')
+    elif f['shift'] in ('LEFT', 'RIGHT'):
+        mark('SHIFT', 'count', 'shift ' + f['shift'].lower())
+    for n, blk, d in (('PC_INC', 'PC', '+1'), ('SP_INC', 'SP', '+1'), ('SP_DEC', 'SP', '−1'),
+                      ('X_INC', 'X', '+1'), ('X_DEC', 'X', '−1')):
+        if n in sig:
+            mark(blk, 'count', d)
+    alu_used = 'RES_LD' in sig or f['mar_sel'] == 'ALU' and f['mar_ld'] or \
+        (src['fields']['ccr_sel'] == 0 and set(loads) & {'V', 'C', 'H'})
+    if alu_used:
+        op = f['alu'] + (' −' if f['inv'] and f['alu'] == 'SUM' else '') + \
+            (' +C' if f['cin'] else '')
+        mark('ALU', 'active', f'{op}, B={f["b"]}')
+    mem = []
+    if rec is not None:
+        for kind, a, v in rec['mem']:
+            if kind == 'r':
+                mem.append(f'read ${a:04X}=${v:02X}')
+            elif kind == 'w':
+                mem.append(f'write ${a:04X}=${v:02X}')
+            elif kind in ('tx', 'disp', 'rx'):
+                mem.append(f'{kind} ${v:02X}')
+    for note in mem:
+        blocks.setdefault('MEM', {'state': [], 'note': []})['note'].append(note)
+    for flag in ('HALT_WAI', 'NMI_CLR', 'BR_COND', 'UEND'):
+        if flag in sig:
+            mark('SEQ', 'active', flag)
+    return {
+        'executed': rec is not None,
+        'where': f"block ${src['block']:02X} step {src['step']}",
+        'bus_a': rec['bus_a'] if rec is not None else None,
+        'bus_b': rec['bus_b'] if rec is not None else None,
+        'blocks': {k: {'state': v['state'], 'note': '; '.join(v['note'])}
+                   for k, v in blocks.items()},
+    }
 
 
 def boot_snapshot(max_instructions=1_000_000):

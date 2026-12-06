@@ -68,11 +68,14 @@ self.onmessage = (e) => {
       case 'irq': S.irq(m.level ? 1 : 0); break;
       case 'send': S.send(m.text); break;
       case 'breakpoints': S.set_breakpoints(m.addrs); break;
+      case 'microbreaks': S.set_micro_breaks(m.addrs); break;
+      case 'typelines': post('asm', { result: { ok: true, info: true }, message: S.type_lines(m.text) }); break;
       case 'memory': S.set_memory(m.addr); break;
       case 'assemble': {
         const r = JSON.parse(S.assemble(m.source));
         let message = '';
-        if (r.ok && m.run) { running = false; message = S.load_and_run(); }
+        if (r.ok && m.run === 'monitor') { running = false; message = S.load_via_monitor(); }
+        else if (r.ok && m.run) { running = false; message = S.load_and_run(); }
         post('asm', { result: r, message });
         break;
       }

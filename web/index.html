@@ -24,7 +24,9 @@
     <div class="toolbar">
       <select id="examples"><option value="">examples…</option></select>
       <button id="assemble">Assemble</button>
-      <button id="loadrun" class="primary">Load &amp; run</button>
+      <button id="loadrun" class="primary" title="RAM program: straight into RAM, then G; ROM program: replace the ROM and reset">Load &amp; run</button>
+      <button id="loadmon" title="RAM program: type L and the S-records into the monitor, then G (as on the board)">Load via monitor (L)</button>
+      <button id="share" title="copy a link that opens this program">Share</button>
     </div>
     <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
     <div id="asmmsg" class="msg"></div>
@@ -48,6 +50,8 @@
       <div class="j13"><div class="j13label">J13</div><div id="j13"></div></div>
       <div id="disphist" class="small"></div>
     </div>
+    <label class="small"><input type="checkbox" id="mounted"> as mounted on the PCB (digits
+      upside down, low nibble on the left: D-16, unconfirmed)</label>
     <div class="controls">
       <button id="run" class="primary">Run</button>
       <button id="step" title="one instruction">Step</button>
@@ -77,6 +81,9 @@
     <div class="toolbar"><input id="termline" placeholder="type a line, Enter sends it with CR"
         autocomplete="off" autocapitalize="off" spellcheck="false">
       <button id="termsend">Send</button><button id="clearterm">Clear</button></div>
+    <details class="help"><summary>Type several lines (one per <code>&gt;</code> prompt)</summary>
+      <textarea id="script" rows="4" spellcheck="false" placeholder="D0100&#10;M0200"></textarea>
+      <button id="typelines">Type them</button></details>
     <div class="small">Or click the terminal and type directly (Enter = CR). Paste works too.
       Monitor: <code>?</code> help, <code>D aaaa</code> dump, <code>M aaaa</code> modify,
       <code>G aaaa</code> go, <code>R</code> registers, <code>L</code> load S19.</div>
@@ -91,9 +98,23 @@
     <div id="disasm" class="disasm"></div>
   </section>
 
+  <section class="card" id="datapath">
+    <h2>Datapath <span class="small" id="dpwhere"></span></h2>
+    <svg id="dpsvg" viewBox="0 0 760 250" aria-label="datapath block diagram"></svg>
+    <div class="small dplegend"><span class="lg drive">drives the bus</span>
+      <span class="lg load">latches</span><span class="lg count">counts / shifts</span>
+      <span class="lg active">active</span> · after Step / Microstep it shows the step just
+      executed (with bus values), otherwise the next one.</div>
+  </section>
+
   <section class="card" id="microview">
     <h2>Microcode</h2>
     <div id="next"></div>
+    <div class="toolbar"><span class="small">microstep breakpoint: block $</span>
+      <input id="mbblock" size="3" maxlength="2" placeholder="8E">
+      <span class="small">step</span><input id="mbstep" size="3" maxlength="2" placeholder="0">
+      <button id="mbadd">Add</button><button id="mbclear">Clear</button>
+      <span id="mblist" class="small mono"></span></div>
     <h3>Last steps <span class="small">(Step / Microstep)</span></h3>
     <pre id="trace" class="trace"></pre>
   </section>

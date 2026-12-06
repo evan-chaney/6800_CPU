@@ -22,16 +22,20 @@ code, pre, .mono { font-family: var(--mono); }
 
 .grid { display: grid; gap: 12px; padding: 12px;
   grid-template-columns: minmax(320px, 1.1fr) minmax(300px, 0.9fr) minmax(320px, 1fr);
-  grid-template-areas: "editor board cpu" "editor terminal cpu" "micro micro memory"; }
+  grid-template-areas: "editor board cpu" "editor terminal cpu" "datapath datapath memory"
+    "micro micro memory"; }
 #editor { grid-area: editor; } #board { grid-area: board; } #terminal { grid-area: terminal; }
 #cpu { grid-area: cpu; } #microview { grid-area: micro; } #memory { grid-area: memory; }
+#datapath { grid-area: datapath; }
 @media (max-width: 1100px) {
   .grid { grid-template-columns: 1fr 1fr;
-    grid-template-areas: "board terminal" "editor cpu" "micro micro" "memory memory"; }
+    grid-template-areas: "board terminal" "editor cpu" "datapath datapath" "micro micro"
+      "memory memory"; }
 }
 @media (max-width: 720px) {
   .grid { grid-template-columns: 1fr;
-    grid-template-areas: "board" "terminal" "editor" "cpu" "micro" "memory"; padding: 8px; }
+    grid-template-areas: "board" "terminal" "editor" "cpu" "datapath" "micro" "memory";
+    padding: 8px; }
 }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
   padding: 10px 12px; min-width: 0; }
@@ -100,3 +104,21 @@ footer { color: var(--dim); font-size: 12px; padding: 4px 16px 16px; }
 .spinner { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--accent);
   border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+#script { width: 100%; background: #0d1116; color: var(--text); border: 1px solid var(--line);
+  border-radius: 5px; font: 12.5px var(--mono); padding: 6px; margin: 4px 0; }
+#dpsvg { width: 100%; height: auto; background: #0d1116; border-radius: 6px; }
+#dpsvg .blk rect { fill: #1b222b; stroke: #3a4553; stroke-width: 1.5; rx: 5; }
+#dpsvg .blk text { fill: var(--dim); font: 12px var(--mono); }
+#dpsvg .blk .name { fill: var(--text); font-weight: bold; font-size: 13px; }
+#dpsvg .blk.drive rect { stroke: #3ecf74; fill: #13301f; }
+#dpsvg .blk.load rect { stroke: #ffb020; fill: #33270f; }
+#dpsvg .blk.count rect { stroke: #4fb3ff; }
+#dpsvg .blk.active rect { stroke: #c08cff; }
+#dpsvg .wire { stroke: #33404e; stroke-width: 3; fill: none; }
+#dpsvg .wire.drive { stroke: #3ecf74; } #dpsvg .wire.load { stroke: #ffb020; }
+#dpsvg .bus { fill: #24303d; } #dpsvg .bus.on { fill: #2a5d3e; }
+#dpsvg .bustext { fill: var(--text); font: bold 12px var(--mono); }
+.dplegend .lg::before { content: "■ "; } .lg.drive::before { color: #3ecf74; }
+.lg.load::before { color: #ffb020; } .lg.count::before { color: #4fb3ff; }
+.lg.active::before { color: #c08cff; } .dplegend .lg { margin-right: 8px; }

@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from ..core.errors import BusError, HaltedError, SimError
 from ..core.machine import Machine
-from ..core.run import Halted, Runner, Stimuli
+from ..core.run import Halted, Runner, SerialScript, Stimuli
 from ..loaders.asm import Program, assemble, read_symbols
 from ..loaders.srec import load_srec_file
 from ..ref.emu import run_reference
@@ -80,6 +80,24 @@ def go_start(pc, boot_program=None):
     return {'pc': pc, 'sp': USTACK, 'push': [jsr + 2]}
 
 
+def monitor_start(boot_program=None):
+    """Start state at the monitor's banner (MON0, monitor stack), POST skipped."""
+    from .. import paths
+    prog = boot_program or assemble(os.path.join(paths.UCODE_DIR, 'boot.asm'))
+    return {'pc': prog.symbols['MON0'], 'sp': prog.symbols['STACK']}
+
+
+def monitor_load_script(program, go=True):
+    """Steps that load ``program`` with the monitor's L command (S-records typed in) and,
+    if ``go``, start it with G at its START label (or first address)."""
+    s19 = program.srec().replace('\n', '\r\n').encode()
+    steps = [(b'>', b'L'), (b'L', s19)]
+    if go:
+        start = program.symbols.get('START', min(program.mem))
+        steps.append((b'>', f'G{start:04X}\r'.encode()))
+    return SerialScript(steps)
+
+
 def apply_start(m, start):
     """Set SP, push words (high byte at the lower address), set PC."""
     if start.get('sp') is not None:
@@ -133,10 +151,11 @@ def _ccr_str(v):
 class Lockstep:
     def __init__(self, program, reset='board', lenient=False, rx=None, max_instr=100000,
                  allow_undocumented=False, microcode=None, resync=False, irq=None, nmi=None,
-                 bridge=None, rom=None, start=None):
+                 bridge=None, rom=None, start=None, script=None):
         """rom: path of an 8 KiB image for $E000 (loaded before the program). start: dict with
         pc, sp, push (16-bit words pushed after setting sp), applied after an ideal reset on
-        both sides, e.g. go_start() for the monitor's G command."""
+        both sides, e.g. go_start() for the monitor's G command. script: a SerialScript (or
+        its text form) typed into the serial port on both sides."""
         """resync: after a divergence, copy the reference state into the simulator and go
         on, so every instruction gets a verdict (the report still shows the first one)."""
         self.prog = program
@@ -155,6 +174,9 @@ class Lockstep:
         self.m = Machine(microcode, lenient=lenient)
         self.rom = rom
         self.start = start
+        if isinstance(script, SerialScript):
+            script = script.to_text()
+        self.script = script
         if rom:
             with open(rom, 'rb') as f:
                 self.m.mem.load_rom_image(f.read())
@@ -173,8 +195,14 @@ class Lockstep:
                 rx = os.path.join(td, 'rx.bin')
                 with open(rx, 'wb') as f:
                     f.write(self.rx.encode() if isinstance(self.rx, str) else self.rx)
+            sc = None
+            if self.script:
+                sc = os.path.join(td, 'script.txt')
+                with open(sc, 'w') as f:
+                    f.write(self.script)
             return run_reference([p], self.max_instr, rx=rx, irq=self.irq, nmi=self.nmi,
-                                 bridge=self.bridge, rom=self.rom, start=self.start)
+                                 bridge=self.bridge, rom=self.rom, start=self.start,
+                                 script=sc)
 
     def _src(self, pc):
         s = self.prog.source(pc)
@@ -217,7 +245,8 @@ class Lockstep:
                 apply_start(m, self.start)
             m.set_state(pc=reset['pc'], a=reset['a'], b=reset['b'], x=reset['x'],
                         sp=reset['sp'], cc=reset['cc'])
-        self.runner = Runner(m, Stimuli(self.irq, self.nmi), bridge=self.bridge)
+        self.runner = Runner(m, Stimuli(self.irq, self.nmi), bridge=self.bridge,
+                             script=SerialScript.from_text(self.script) if self.script else None)
         # ---- instructions ----
         for d in instrs:
             n, pc0, op = d['i'], d['pc0'], d['op']

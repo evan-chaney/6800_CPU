@@ -21,6 +21,7 @@ Kit unmodified, at a pinned commit, and links it with `board6800.c`, which repla
 | Stop | write to `$FEFF` | `BRA *` (halt), `WAI` with nothing left that could wake it, or `-n` instruction limit |
 | Interrupts | none driven | `--irq N:M` (IRQ low from after instruction N to after M), `--nmi N` (edge after instruction N), and the ESP32 bridge (`BEL`/`DC1` sent during instruction k pull/release IRQ after k+1; `ENQ` queues `ACK`; `--no-bridge` turns it off). A record whose call took an interrupt carries `"int"` and covers the entry plus the handler's first instruction. While waiting in WAI the next scheduled stimulus is applied at once |
 | IRQ ending a WAI | upstream clears the wait state before vectoring, so the frame is pushed a second time | SP raised by 7 before the call, so the duplicate push rewrites the same frame in place; those 7 writes are dropped from the log (a 6800 pushes only in WAI) |
+| Typed input | — | `--script FILE`: steps `wait<TAB>send`; after each instruction, if RX is empty and the serial output ends with `wait`, `send` is queued (bridge control bytes don't count as output). Same rule as the simulator's `SerialScript` |
 | Start state | reset through `$FFFE` | optionally `--sp`, `--push WORD`, `--pc` after reset (the harness's `--go`, emulating the monitor's `G`) |
 | WAI with a masked IRQ | upstream clears the wait state and carries on after WAI | stays waiting: a 6800 wakes only for NMI or an unmasked IRQ (the wrapper calls the core only then) |
 | CPU | selectable | always `CPU_6800` with `INTIO_NONE` (no on-chip RAM or I/O) |

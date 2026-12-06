@@ -59,6 +59,14 @@ PC/A/B/X/SP/CCR and memory writes, and the microstep trace: ROM address, block.s
 control word, bus value in each half, bus driver, registers after the step and the asserted
 signal names.
 
+## Monitor sessions
+
+`harness.lockstep.monitor_start()` starts at the monitor's banner (POST skipped) and
+`monitor_load_script(program)` types `L`, the program's S-records and `G` into it. A
+`core.run.SerialScript` (or `board6800 --script`) types each step when the serial output ends
+with its prompt and RX is empty, identically on both sides, so whole monitor sessions run in
+lockstep (`tests/test_script.py`).
+
 ## Model
 
 * **Microcode** comes from the six ROM images; bit names, positions and polarity are imported

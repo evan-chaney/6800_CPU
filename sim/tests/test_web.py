@@ -69,3 +69,47 @@ def test_nmi_wakes_wai(snapshot):
     s.nmi()
     st = json.loads(s.run(10**6, 10000))
     assert st['status'] == 'wai' and st['display']['latch'] == 0x01
+
+
+def test_load_via_monitor_types_L_and_the_records(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.assemble(open(os.path.join(paths.REPO, 'examples', '1_count.asm')).read().replace(
+        '$6000', '$0001'))
+    s.load_via_monitor()
+    st = json.loads(s.run(10**6, 20000))
+    assert st['regs']['pc'] in range(0x100, 0x110)
+    text = bytes(b for b in json.loads(s.state())['tx'] if isinstance(b, int))
+    assert st['display']['latch'] not in (None, 0xFF)          # counting
+    assert s.runner.script.done
+
+
+def test_type_lines_and_microstep_breakpoint(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.type_lines('D0100\nM0100')
+    text = b''
+    for _ in range(5):
+        st = json.loads(s.run(200000, 5000))
+        text += bytes(b for b in st['tx'] if isinstance(b, int))
+    assert b'0170 ' in text and b'>M0100' in text
+    s.set_micro_breaks([(0x86 << 5) | 2])         # LDAA immediate, first step after fetch
+    s.assemble('        ORG $E000\nSTART   LDAA #$5A\n        BRA *\n'
+               '        ORG $FFFE\n        FDB START\n')
+    s.load_and_run()
+    st = json.loads(s.run(10**5, 5000))
+    assert 'microstep breakpoint' in st['message']
+    assert st['next']['block'] == 0x86 and st['next']['step'] == 2
+
+
+def test_datapath_summary(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    st = json.loads(s.microstep())                 # fetch step 0: MAR <- PC, PC_INC
+    dp = st['datapath']
+    assert dp['executed'] and dp['blocks']['MAR']['state'] == ['load']
+    assert dp['blocks']['PC']['state'] == ['count']
+    st = json.loads(s.microstep())                 # fetch step 1: MEM -> IR
+    dp = st['datapath']
+    assert dp['blocks']['MEM']['state'] == ['drive'] and 'IR' in dp['blocks']
+    assert dp['bus_a'] is not None

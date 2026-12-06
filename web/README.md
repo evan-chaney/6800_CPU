@@ -26,6 +26,24 @@ either way).
 | `build.py` | Builds `dist/`: the static files, `sim.zip` (the simulator and the repo files it reads), `boot_snapshot.json` (the board at the monitor prompt, after the boot ROM's POST), `examples.json`, `config.js` |
 | `demos/` | Extra example programs for the menu (besides `examples/`) |
 
+## Features
+
+* **Program:** editor with the examples; *Load & run* (RAM program into RAM + `G`, or ROM
+  program replacing the boot ROM + reset); *Load via monitor (L)* types `L` and the S-records
+  into the monitor, then `G`, as on the board; *Share* puts the program in the URL
+  (`#p=…`, deflate + base64url) and copies the link.
+* **Board:** the two digits (upright by default; *as mounted* shows them as placed on the PCB,
+  D-16, unconfirmed), J13 LEDs, Run/Step/Microstep, speed, Reset, Monitor, NMI, IRQ (hold).
+* **Terminal:** type directly, a line at a time, or several lines that are typed one per `>`
+  prompt (the same `SerialScript` rule the lockstep tests use).
+* **CPU:** registers, flags, interrupt lines, live disassembly with source; click a line for a
+  breakpoint.
+* **Datapath:** a block diagram of the step just executed (after Step/Microstep, with bus
+  values) or the next one: which block drives the bus, which latch, which count.
+* **Microcode:** the next control word decoded with its signals, microstep breakpoints
+  (block/step), and the microstep trace.
+* **Memory:** hex dump anywhere.
+
 The simulator in the page is the same code `pytest` checks; `sim6800/web.py` is the thin API
 the worker calls. The board starts from the snapshot so it's at the monitor prompt at once;
 **Reset** runs the reset microcode and the full POST instead (about 45 s in a browser).

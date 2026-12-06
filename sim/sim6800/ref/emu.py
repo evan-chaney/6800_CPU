@@ -11,7 +11,7 @@ class RefError(RuntimeError):
 
 
 def run_reference(s19_paths, max_instr=100000, rom=None, rx=None, exe=paths.BOARD6800,
-                  timeout=60, irq=(), nmi=(), bridge=True, start=None):
+                  timeout=60, irq=(), nmi=(), bridge=True, start=None, script=None):
     """Returns (reset, instructions, stop). ``instructions`` is a list of dicts with keys
     i, pc0, op, pc, a, b, x, sp, cc, cyc, w [[addr, val]], ev [[kind, addr, val]], and for a
     record that took an interrupt, int ('irq' | 'nmi') and hpc (handler start)."""
@@ -26,6 +26,8 @@ def run_reference(s19_paths, max_instr=100000, rom=None, rx=None, exe=paths.BOAR
         cmd += ['--nmi', str(k)]
     if not bridge:
         cmd += ['--no-bridge']
+    if script:
+        cmd += ['--script', script]
     if start:
         if start.get('sp') is not None:
             cmd += ['--sp', str(start['sp'])]
