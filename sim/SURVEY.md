@@ -542,6 +542,10 @@ survey alone:
    "sample sees the old I" (what usim does), or flag it as indeterminate?
 3. **Undocumented opcodes**: should the harness treat executing a non-6800 opcode as a
    test failure, or just run the microcode?
+   **Answered 2026-12-08: a failure.** The lockstep harness, `sim6800 run` and the web page
+   stop on one (`--allow-undocumented` overrides it on the command line).
 4. The netlist extractor written for this survey (about 250 lines, standard library only) could be
    committed under `sim/tools/` so `SURVEY.md` claims are reproducible and the simulator's
    refdes citations can be checked automatically. OK to include it in Phase 1/2?
+   **Done 2026-12-08:** `sim/tools/kinet.py` (extractor), `sim/tools/netq.py` (queries) and
+   `sim/tests/test_netlist.py` (schematic facts the model depends on).

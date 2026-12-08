@@ -36,7 +36,7 @@ class Session:
         self.m = Machine(self.uc)
         self.m.fast = True
         self.m.mem.load_rom_image(open(paths.BOOT_BIN, 'rb').read())
-        self.runner = Runner(self.m, Stimuli(), bridge=True)
+        self.runner = Runner(self.m, Stimuli(), bridge=True, strict_opcodes=True)
         self.snapshot_data = None
         self.program = None             # last assembled user program
         self._boot_lines = None         # boot ROM source map (built on first use)
@@ -70,7 +70,7 @@ class Session:
         self._fresh('reset')
 
     def _fresh(self, msg):
-        self.runner = Runner(self.m, Stimuli(), bridge=True)
+        self.runner = Runner(self.m, Stimuli(), bridge=True, strict_opcodes=True)
         self.m.irq_line = 0
         self.tx_sent = len(self.m.mem.tx_log)
         self.instructions = 0

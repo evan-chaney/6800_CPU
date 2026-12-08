@@ -266,6 +266,12 @@ class Lockstep:
             if not self.resync or status == 'undocumented':
                 return res
             self._resync(d, snap)
+        if stop['stop'] == 'illegal' and res.status == 'match':
+            # undocumented opcodes are a test failure (the reference stops on them anyway)
+            res.status, res.failed_opcode = 'undocumented', stop['op']
+            res.report = (f'UNDOCUMENTED OPCODE ${stop["op"]:02X} at ${stop["pc"]:04X} after '
+                          f'{res.instructions} matching instructions: a test-program problem '
+                          f'(undocumented opcodes are a failure)')
         if res.status == 'match':
             res.report = (f'MATCH: {res.instructions} instructions, {res.microsteps} '
                           f'microsteps, reference stopped on {res.stop}')

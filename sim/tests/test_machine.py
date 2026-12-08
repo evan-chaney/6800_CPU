@@ -97,3 +97,20 @@ def test_step_record_to_dict(machine):
     r = machine.step()
     d = r.to_dict()
     assert d['addr'] == r.addr and d['fields']['mar_sel'] == 'PC' and 'PC_INC' in d['signals']
+
+
+def test_undocumented_opcode_is_a_failure(microcode, tmp_path):
+    """Executing an opcode outside the documented 197 stops the run (CLI, web) and fails the
+    lockstep comparison."""
+    from sim6800.core.machine import Machine
+    from sim6800.core.run import Runner, UndocumentedOpcode
+    from sim6800.loaders.srec import to_srec
+    m = Machine(microcode)
+    load(m, to_srec({0xE000: 0x86, 0xE001: 0x01, 0xE002: 0x02, 0xE003: 0x20, 0xE004: 0xFE,
+                     0xFFFE: 0xE0, 0xFFFF: 0x00}))      # LDAA #1, $02, BRA *
+    m.reset()
+    m.run_sequence()
+    r = Runner(m, strict_opcodes=True)
+    r.record()                                          # LDAA #1
+    with pytest.raises(UndocumentedOpcode, match=r'\$02 at \$E002'):
+        r.record()

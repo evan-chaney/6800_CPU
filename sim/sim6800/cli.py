@@ -113,7 +113,8 @@ def cmd_run(args, prog, until=None):
                 print('reset')
                 for r in recs:
                     print('    ' + r.format())
-        runner = Runner(m, Stimuli(irq, nmi), bridge=bridge)
+        runner = Runner(m, Stimuli(irq, nmi), bridge=bridge,
+                        strict_opcodes=not args.allow_undocumented)
         while n < args.n:
             if until is not None and m.pc in until and m.at_instruction_start() \
                     and not m.halt:
@@ -225,6 +226,8 @@ def main(argv=None):
                             'SP=$7EFF, return address pushed; POST skipped)')
         p.add_argument('-D', action='append', default=[], metavar='NAME=VALUE',
                        help='override an EQU when assembling (asm6800 -D)')
+        p.add_argument('--allow-undocumented', action='store_true',
+                       help='run undocumented opcodes instead of stopping (a failure by default)')
         p.add_argument('--no-bridge', action='store_true',
                        help='ESP32 stub ignores ENQ/BEL/DC1 (default: ENQ->ACK, BEL/DC1 = IRQ)')
 
@@ -240,7 +243,6 @@ def main(argv=None):
     p.add_argument('--trace', action='store_true')
     p = sub.add_parser('compare', help='lockstep against the reference emulator')
     common(p, 100000)
-    p.add_argument('--allow-undocumented', action='store_true')
     p.add_argument('--resync', action='store_true',
                    help='after a divergence, copy the reference state and continue')
 

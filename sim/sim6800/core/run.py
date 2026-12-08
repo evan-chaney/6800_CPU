@@ -18,6 +18,27 @@ Timing convention (shared with tools/emu6800/board6800.c):
 from .errors import HaltedError, SimError
 
 
+class UndocumentedOpcode(SimError):
+    """An opcode outside the 197 documented 6800 opcodes was executed (a test failure)."""
+
+
+_DOCUMENTED = None
+
+
+def documented(op):
+    """True for the 197 documented 6800 opcodes (m6800.OPCODES, shared with the assembler
+    and the microcode generator)."""
+    global _DOCUMENTED
+    if _DOCUMENTED is None:
+        import importlib
+        import sys
+        from .. import paths
+        if paths.UCODE_DIR not in sys.path:
+            sys.path.insert(0, paths.UCODE_DIR)
+        _DOCUMENTED = frozenset(importlib.import_module('m6800').OPCODES)
+    return op in _DOCUMENTED
+
+
 class Stimuli:
     """Schedule of interrupt stimuli, keyed by instruction number."""
 
@@ -132,8 +153,12 @@ class Halted(Exception):
 class Runner:
     """Runs a Machine record by record (see module doc)."""
 
-    def __init__(self, machine, stimuli=None, bridge=True, script=None):
+    def __init__(self, machine, stimuli=None, bridge=True, script=None, strict_opcodes=False):
+        """strict_opcodes: raise UndocumentedOpcode after an instruction whose opcode is not
+        one of the 197 documented ones (the CLI and the web page; the lockstep harness checks
+        the reference's opcodes itself)."""
         self.m = machine
+        self.strict_opcodes = strict_opcodes
         self.stim = stimuli or Stimuli()
         self.bridge = bridge
         self.script = script
@@ -208,8 +233,12 @@ class Runner:
         elif m.int_taking:
             kind = 'nmi' if m.nmi_pending else 'irq'
             self._sequence(recs, k, final=False)       # block $02: push + vector fetch
+        reset = m.reset_latch
+        pc0 = m.pc
         self._sequence(recs, k, final=True)
         self.k = k
+        if self.strict_opcodes and not reset and not documented(m.ir):
+            raise UndocumentedOpcode(f'undocumented opcode ${m.ir:02X} at ${pc0:04X}')
         if self.script is not None:
             self.script.poll(m.mem)
         return recs, kind

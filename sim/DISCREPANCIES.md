@@ -24,7 +24,7 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 | D-10 | ~~Medium~~ Resolved | Hexseg GAL source added in `f9e5dd5` | — | — |
 | D-11 | ~~Medium~~ Resolved | ESP32 firmware expander map fixed in `0bea205` | — | — |
 | D-09 | Medium (was Low) | Interrupt sample vs I-flag update race in the same UEND step; seen in lockstep (boot ROM IRQ test, `d09.asm`) | No | **Worked around in microcode** (`I_LOAD_BEFORE_UEND`: CLI/SEI/TAP +1 step) |
-| D-17 | Low | An NMI edge in the CLOCK-low half of the NMI_CLR step (IRQ entry, WAI) is lost | No | Hardware only (inherent to clearing the edge flop); document |
+| D-17 | Low | An NMI edge in the CLOCK-low half of the NMI_CLR step (IRQ entry, WAI) is lost | No | **Accepted** (2026-12-08): a fix needs a new board |
 | D-06 | Low | ROM4 D7: script says `CTRL_VEC_B0`, schematic says `CTRL_EXPANSION_4` (J14 only) | No | Rename only (ROMs unchanged) |
 | D-07 | Info | PC/SP/X load timing differs from usim's "all latches mid-step" model | No | None (modeling note) |
 | D-08 | Info | ALU logic ops use un-inverted B; usim applies the inversion | No | None (by design) |
@@ -189,8 +189,11 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
   Shown by `tests/test_interrupts.py::test_nmi_during_irq_entry`. The window is half a
   microstep (0.5 µs at 1 MHz) once per IRQ entry or WAI wake.
 * **Fix path:** none in microcode (any clear of an edge latch has such a window); a hardware
-  change would be a second flop or a pulse-stretcher on NMI. Probably acceptable; recorded so
-  it isn't rediscovered.
+  change would be a second flop or a pulse-stretcher on NMI.
+* **Decision (2026-12-08): accepted.** A fix needs a new board. The window is half a microstep
+  per IRQ entry or WAI wake; software that depends on every NMI edge (counting pulses) can miss
+  one arriving exactly then. The FPGA version (fpga/) reproduces the board, so it has the same
+  window.
 
 ## D-10 — Hexseg GAL source missing (Resolved by `f9e5dd5`)
 

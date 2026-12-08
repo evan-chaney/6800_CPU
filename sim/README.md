@@ -52,7 +52,8 @@ S-record file (`.s19`, with a `.sym` beside it if you have one). Common options:
 | `--resync` | (`compare`) after a divergence, copy the reference state into the simulator and keep going, listing every failing instruction |
 
 Exit codes: 0 = full match / ran cleanly, 1 = divergence or simulator fault, 2 = usage or setup
-error.
+error. Executing an undocumented opcode is a failure (exit 1) in `run` and `compare`, and stops
+the web page; `--allow-undocumented` lets `run` carry on.
 
 A divergence report gives the instruction (disassembly and source line), expected vs actual
 PC/A/B/X/SP/CCR and memory writes, and the microstep trace: ROM address, block.step, raw
@@ -151,7 +152,13 @@ sim6800/variants.py microcode images for other ucode_gen.CFG settings
 sim6800/cli.py      bin/sim6800 wrapper
 programs/           test programs (asm6800 syntax); gen_matrix.py writes alu_matrix/rmw.asm
 tests/              pytest
+tools/              kinet.py (KiCad netlist extractor), netq.py (netlist queries)
 ```
+
+`python3 tools/netq.py U28 U7` lists those parts' pins and what each connects to;
+`python3 tools/netq.py -n NMI` finds nets by name. `tests/test_netlist.py` rebuilds the netlist
+from the schematics and checks the facts the model depends on (D-01, D-14, the display latch
+clock, the GAL-to-LED wiring, the bus pull-ups, the NMI input).
 
 ## Test programs
 

@@ -37,3 +37,13 @@ def test_program_lockstep(name, microcode):
 
 def test_programs_exist():
     assert len(PROGRAMS) >= 18
+
+
+@needs_reference
+def test_undocumented_opcode_fails_the_comparison(tmp_path):
+    from sim6800.harness.lockstep import Lockstep, load_program
+    src = tmp_path / 'u.asm'
+    src.write_text('        ORG $E000\nSTART   LDAA #1\n        FCB $02\n        BRA *\n'
+                   '        ORG $FFFE\n        FDB START\n')
+    res = Lockstep(load_program(str(src))).run()
+    assert res.status == 'undocumented' and res.failed_opcode == 0x02 and not res.ok
