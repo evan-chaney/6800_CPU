@@ -1,6 +1,6 @@
 # Lockstep report — microcode simulator vs reference emulator
 
-Generated 2026-12-05 at commit `ffc5408` by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
+Generated 2026-12-09 from the tree at commit `524a4e0` plus uncommitted changes by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
 
 Simulator: the board as drawn (`sim/sim6800`), microcode from `6800_microcode_bootrom/u6800/out`, **board reset** (the reset microcode runs, from `RESET_BAR`). Reference: Fuzix Compiler Kit 6800 core in `tools/build/bin/board6800`. Compared after every instruction: PC, A, B, X, SP, CCR (less undefined flags) and the memory writes.
 
@@ -21,7 +21,7 @@ Simulator: the board as drawn (`sim/sim6800`), microcode from `6800_microcode_bo
 | `index.asm` | 31 | 31 | 0 | **pass** (31 instructions) |
 | `irq.asm` | 37 | 37 | 0 | **pass** (37 instructions) |
 | `nmi.asm` | 46 | 46 | 0 | **pass** (46 instructions) |
-| `rmw.asm` | 409 | 409 | 0 | **pass** (409 instructions) |
+| `rmw.asm` | 799 | 799 | 0 | **pass** (799 instructions) |
 | `shifts.asm` | 58 | 58 | 0 | **pass** (58 instructions) |
 | `stack.asm` | 24 | 24 | 0 | **pass** (24 instructions) |
 | `swi_nmi.asm` | 10 | 10 | 0 | **pass** (10 instructions) |
@@ -111,7 +111,9 @@ First divergence per program (strict, ideal reset, since the legacy reset sequen
 | legacy + D09 | ok | ok | ok | BRA (diverge) | INC (bus_error) | INC (bus_error) | DAA (diverge) | STX (bus_error) | STX (bus_error) | INC (bus_error) | INC (bus_error) | LSRA (diverge) | ASRA (diverge) | JSR (diverge) | SWI (bus_error) | SWI (bus_error) | ok | INC (bus_error) |
 | **repo images** | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 
-Boot ROM on the repo images, board reset, lockstep, with the ESP32 bridge: MATCH: 760000 instructions, 6844899 microsteps, reference stopped on max. POST passes, including the link check and the IRQ test, and the monitor waits at its prompt.
+Boot ROM on the repo images, board reset, lockstep, with the ESP32 bridge: MATCH: 20000 instructions, 174795 microsteps, reference stopped on max.
+
+Run `python3 -m sim6800.harness.report --slow` for the whole boot (760,000 instructions).
 
 DAA on the repo images matches `ref6800.py` (the 6800 correction logic) on all 1024 (A, H, C) inputs, including the 640 outside Motorola's table (`tests/test_variants.py`).
 

@@ -34,6 +34,11 @@ def cause(d):
     return attribution(d['op']) if d['op'] in _m6800().OPCODES else 'undocumented'
 
 
+def cell(s):
+    """Escape text that comes from a run so it cannot break a markdown table cell."""
+    return ''.join('\\' + c if c in '|`*_<>' else c for c in s)
+
+
 def attribution(op):
     """Which logged discrepancy explains a failure of this opcode (by opcode class)."""
     info = _m6800().OPCODES.get(op)
@@ -93,19 +98,24 @@ def build_report(ucode_dir=None, slow=False):
         if strict.ok:
             verdict = f'**pass** ({strict.instructions} instructions)'
         else:
-            d = full.divergences[0]
-            mn = m.OPCODES.get(d['op'], ('?',))[0]
-            if d['summary'].startswith('interrupt entry'):
-                mn = f'{(d.get("int") or "interrupt").upper()} entry'
-            verdict = (f'**FAIL** at #{d["i"]} ${d["pc0"]:04X} {mn} ({strict.status}); '
-                       f'{cause(d)}')
+            if full.divergences:
+                d = full.divergences[0]
+                mn = m.OPCODES.get(d['op'], ('?',))[0]
+                if d['summary'].startswith('interrupt entry'):
+                    mn = f'{(d.get("int") or "interrupt").upper()} entry'
+                verdict = (f'**FAIL** at #{d["i"]} ${d["pc0"]:04X} {mn} ({strict.status}); '
+                           f'{cause(d)}')
+            else:       # the strict run failed (setup or reference error) but resync recorded nothing
+                first = (strict.report.splitlines() or [''])[0]
+                verdict = f'**FAIL** ({strict.status}): {cell(first)}'
         rows.append((name, total, full.instructions, len(full.divergences), verdict))
 
     out = []
     w = out.append
     head = _git('rev-parse', '--short', 'HEAD')
+    dirty = ' plus uncommitted changes' if _git('status', '--porcelain', '--', 'sim') not in ('', '?') else ''
     w('# Lockstep report — microcode simulator vs reference emulator\n')
-    w(f'Generated {datetime.date.today().isoformat()} at commit `{head}` by '
+    w(f'Generated {datetime.date.today().isoformat()} from the tree at commit `{head}`{dirty} by '
       '`python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.\n')
     w('Simulator: the board as drawn (`sim/sim6800`), microcode from '
       f'`{os.path.relpath(ucode_dir or paths.UCODE_OUT, paths.REPO)}`, **board reset** (the '
@@ -144,8 +154,8 @@ def build_report(ucode_dir=None, slow=False):
                 cells.append('✓')
         w(f'| **{hi:X}x** | ' + ' | '.join(cells) + ' |')
     ndoc = len(m.OPCODES)
-    ncov = len(executed)
-    nfail = len(failed)
+    ncov = len(set(executed) & set(m.OPCODES))      # undocumented opcodes are not coverage
+    nfail = len(set(failed) & set(m.OPCODES))
     w(f'\n{ncov} of {ndoc} documented opcodes covered; {ncov - nfail} always match, '
       f'{nfail} fail at least once.\n')
     w('WAI ($3E) counts as covered for its push half only: the reference stops at WAI and '
@@ -167,7 +177,7 @@ def build_report(ucode_dir=None, slow=False):
         name, d = first_fail[op]
         src = d['source']
         where = f'`{name}`:{src[1]}' if src else f'`{name}`'
-        summ = d['summary'].replace('|', '\\|')
+        summ = cell(d['summary'])
         w(f'| ${op:02X} | {mn} {mode} | {failed[op]} / {executed[op]} | {where} | {summ} | '
           f'{cause(d)} |')
     n_unexpl = len(unexpl_divs)

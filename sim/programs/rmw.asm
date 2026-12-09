@@ -42,6 +42,45 @@ START   LDS     #$7F00
         NEG     $1600
         LDAA    $1600
         TPA
+        LDAA    #$80
+        NEGA
+        TPA
+        LDAB    #$01
+        NEGB
+        TPA
+        STAA    3,X
+        NEG     3,X
+        LDAB    3,X
+        STAB    $1600
+        NEG     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        NEGA
+        TPA
+        LDAB    #$7E
+        NEGB
+        TPA
+        STAA    3,X
+        NEG     3,X
+        LDAB    3,X
+        STAB    $1600
+        NEG     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        NEGA
+        TPA
+        LDAB    #$DB
+        NEGB
+        TPA
+        STAA    3,X
+        NEG     3,X
+        LDAB    3,X
+        STAB    $1600
+        NEG     $1600
+        LDAA    $1600
+        TPA
         LDAA    #$00
         COMA
         TPA
@@ -81,6 +120,45 @@ START   LDS     #$7F00
         COM     $1600
         LDAA    $1600
         TPA
+        LDAA    #$80
+        COMA
+        TPA
+        LDAB    #$01
+        COMB
+        TPA
+        STAA    3,X
+        COM     3,X
+        LDAB    3,X
+        STAB    $1600
+        COM     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        COMA
+        TPA
+        LDAB    #$7E
+        COMB
+        TPA
+        STAA    3,X
+        COM     3,X
+        LDAB    3,X
+        STAB    $1600
+        COM     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        COMA
+        TPA
+        LDAB    #$DB
+        COMB
+        TPA
+        STAA    3,X
+        COM     3,X
+        LDAB    3,X
+        STAB    $1600
+        COM     $1600
+        LDAA    $1600
+        TPA
         LDAA    #$00
         DECA
         TPA
@@ -111,6 +189,45 @@ START   LDS     #$7F00
         DECA
         TPA
         LDAB    #$FE
+        DECB
+        TPA
+        STAA    3,X
+        DEC     3,X
+        LDAB    3,X
+        STAB    $1600
+        DEC     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$80
+        DECA
+        TPA
+        LDAB    #$01
+        DECB
+        TPA
+        STAA    3,X
+        DEC     3,X
+        LDAB    3,X
+        STAB    $1600
+        DEC     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        DECA
+        TPA
+        LDAB    #$7E
+        DECB
+        TPA
+        STAA    3,X
+        DEC     3,X
+        LDAB    3,X
+        STAB    $1600
+        DEC     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        DECA
+        TPA
+        LDAB    #$DB
         DECB
         TPA
         STAA    3,X
@@ -150,6 +267,45 @@ START   LDS     #$7F00
         INCA
         TPA
         LDAB    #$FE
+        INCB
+        TPA
+        STAA    3,X
+        INC     3,X
+        LDAB    3,X
+        STAB    $1600
+        INC     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$80
+        INCA
+        TPA
+        LDAB    #$01
+        INCB
+        TPA
+        STAA    3,X
+        INC     3,X
+        LDAB    3,X
+        STAB    $1600
+        INC     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        INCA
+        TPA
+        LDAB    #$7E
+        INCB
+        TPA
+        STAA    3,X
+        INC     3,X
+        LDAB    3,X
+        STAB    $1600
+        INC     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        INCA
+        TPA
+        LDAB    #$DB
         INCB
         TPA
         STAA    3,X
@@ -189,6 +345,45 @@ START   LDS     #$7F00
         TSTA
         TPA
         LDAB    #$FE
+        TSTB
+        TPA
+        STAA    3,X
+        TST     3,X
+        LDAB    3,X
+        STAB    $1600
+        TST     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$80
+        TSTA
+        TPA
+        LDAB    #$01
+        TSTB
+        TPA
+        STAA    3,X
+        TST     3,X
+        LDAB    3,X
+        STAB    $1600
+        TST     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        TSTA
+        TPA
+        LDAB    #$7E
+        TSTB
+        TPA
+        STAA    3,X
+        TST     3,X
+        LDAB    3,X
+        STAB    $1600
+        TST     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        TSTA
+        TPA
+        LDAB    #$DB
         TSTB
         TPA
         STAA    3,X
@@ -250,6 +445,45 @@ START   LDS     #$7F00
         ASL     $1600
         LDAA    $1600
         TPA
+        LDAA    #$80
+        ASLA
+        TPA
+        LDAB    #$01
+        ASLB
+        TPA
+        STAA    3,X
+        ASL     3,X
+        LDAB    3,X
+        STAB    $1600
+        ASL     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        ASLA
+        TPA
+        LDAB    #$7E
+        ASLB
+        TPA
+        STAA    3,X
+        ASL     3,X
+        LDAB    3,X
+        STAB    $1600
+        ASL     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        ASLA
+        TPA
+        LDAB    #$DB
+        ASLB
+        TPA
+        STAA    3,X
+        ASL     3,X
+        LDAB    3,X
+        STAB    $1600
+        ASL     $1600
+        LDAA    $1600
+        TPA
         LDAA    #$00
         ROLA
         TPA
@@ -289,6 +523,45 @@ START   LDS     #$7F00
         ROL     $1600
         LDAA    $1600
         TPA
+        LDAA    #$80
+        ROLA
+        TPA
+        LDAB    #$01
+        ROLB
+        TPA
+        STAA    3,X
+        ROL     3,X
+        LDAB    3,X
+        STAB    $1600
+        ROL     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        ROLA
+        TPA
+        LDAB    #$7E
+        ROLB
+        TPA
+        STAA    3,X
+        ROL     3,X
+        LDAB    3,X
+        STAB    $1600
+        ROL     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        ROLA
+        TPA
+        LDAB    #$DB
+        ROLB
+        TPA
+        STAA    3,X
+        ROL     3,X
+        LDAB    3,X
+        STAB    $1600
+        ROL     $1600
+        LDAA    $1600
+        TPA
         LDAA    #$00
         LSRA
         TPA
@@ -319,6 +592,45 @@ START   LDS     #$7F00
         LSRA
         TPA
         LDAB    #$FE
+        LSRB
+        TPA
+        STAA    3,X
+        LSR     3,X
+        LDAB    3,X
+        STAB    $1600
+        LSR     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$80
+        LSRA
+        TPA
+        LDAB    #$01
+        LSRB
+        TPA
+        STAA    3,X
+        LSR     3,X
+        LDAB    3,X
+        STAB    $1600
+        LSR     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        LSRA
+        TPA
+        LDAB    #$7E
+        LSRB
+        TPA
+        STAA    3,X
+        LSR     3,X
+        LDAB    3,X
+        STAB    $1600
+        LSR     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        LSRA
+        TPA
+        LDAB    #$DB
         LSRB
         TPA
         STAA    3,X
@@ -358,6 +670,45 @@ START   LDS     #$7F00
         ASRA
         TPA
         LDAB    #$FE
+        ASRB
+        TPA
+        STAA    3,X
+        ASR     3,X
+        LDAB    3,X
+        STAB    $1600
+        ASR     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$80
+        ASRA
+        TPA
+        LDAB    #$01
+        ASRB
+        TPA
+        STAA    3,X
+        ASR     3,X
+        LDAB    3,X
+        STAB    $1600
+        ASR     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        ASRA
+        TPA
+        LDAB    #$7E
+        ASRB
+        TPA
+        STAA    3,X
+        ASR     3,X
+        LDAB    3,X
+        STAB    $1600
+        ASR     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        ASRA
+        TPA
+        LDAB    #$DB
         ASRB
         TPA
         STAA    3,X
@@ -397,6 +748,45 @@ START   LDS     #$7F00
         RORA
         TPA
         LDAB    #$FE
+        RORB
+        TPA
+        STAA    3,X
+        ROR     3,X
+        LDAB    3,X
+        STAB    $1600
+        ROR     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$80
+        RORA
+        TPA
+        LDAB    #$01
+        RORB
+        TPA
+        STAA    3,X
+        ROR     3,X
+        LDAB    3,X
+        STAB    $1600
+        ROR     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$FF
+        RORA
+        TPA
+        LDAB    #$7E
+        RORB
+        TPA
+        STAA    3,X
+        ROR     3,X
+        LDAB    3,X
+        STAB    $1600
+        ROR     $1600
+        LDAA    $1600
+        TPA
+        LDAA    #$5A
+        RORA
+        TPA
+        LDAB    #$DB
         RORB
         TPA
         STAA    3,X

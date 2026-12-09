@@ -47,7 +47,7 @@ def rmw():
             ['ASL', 'ROL', 'LSR', 'ASR', 'ROR']
     vals = [0x00, 0x01, 0x7F, 0x80, 0xFF, 0x5A]
     for op in order:
-        for v in vals[:3] if op not in ('CLR',) else vals[:1]:
+        for v in vals if op not in ('CLR',) else vals[:1]:
             L += [f'        LDAA    #${v:02X}', f'        {op}A', '        TPA',
                   f'        LDAB    #${v ^ 0x81:02X}', f'        {op}B', '        TPA',
                   f'        STAA    3,X', f'        {op}     3,X', '        LDAB    3,X',
