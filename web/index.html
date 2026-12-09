@@ -90,7 +90,8 @@
 
   <section class="card" id="cpu">
     <h2>CPU <label class="small regtoggle"><input type="checkbox" id="regleds">
-      one light per bit</label></h2>
+      one light per bit</label>
+      <span class="basewrap small">format <select id="cpubase" class="basesel" title="number format"><option value="hex">HEX</option><option value="dec">DEC</option><option value="bin">BIN</option></select></span></h2>
     <div id="regs" class="regs"></div>
     <div id="flags" class="flags"></div>
     <div id="lines" class="flags"></div>
@@ -99,7 +100,9 @@
   </section>
 
   <section class="card" id="datapath">
-    <h2>Datapath <span class="small" id="dpwhere"></span></h2>
+    <h2>Datapath <span class="small" id="dpwhere"></span>
+      <span class="basewrap small">format <select id="dpbase" class="basesel" title="number format"><option value="hex">HEX</option><option value="dec">DEC</option><option value="bin">BIN</option></select></span></h2>
+    <div class="livenote" hidden>Not live at max speed: refreshed in batches. Pause or Step to see exact values.</div>
     <svg id="dpsvg" viewBox="0 0 760 250" aria-label="datapath block diagram"></svg>
     <div class="small dplegend"><span class="lg drive">drives the bus</span>
       <span class="lg load">latches</span><span class="lg count">counts / shifts</span>
@@ -109,6 +112,7 @@
 
   <section class="card" id="microview">
     <h2>Microcode</h2>
+    <div class="livenote" hidden>Not live at max speed: refreshed in batches. Pause or Step to see exact values.</div>
     <div id="next"></div>
     <div class="toolbar"><span class="small">microstep breakpoint: block $</span>
       <input id="mbblock" size="3" maxlength="2" placeholder="8E">
@@ -121,6 +125,7 @@
 
   <section class="card" id="memory">
     <h2>Memory</h2>
+    <div class="livenote" hidden>Not live at max speed: refreshed in batches. Pause or Step to see exact values.</div>
     <div class="toolbar">$<input id="memaddr" value="0100" size="5" maxlength="4">
       <button id="memgo">Go</button>
       <button data-mem="0000">0000</button><button data-mem="0100">0100</button>
