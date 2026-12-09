@@ -52,6 +52,9 @@ cd sim && python3 -m pytest     # unit tests plus every program in lockstep agai
 python3 web/build.py            # builds the browser simulator into web/dist
 ```
 
+`make help` lists the common tasks (`make setup`, `make test`, `make rom`, `make web`, and the
+web, FPGA and bridge tests). Python test packages: `make deps`.
+
 ## Licence
 
 GPLv3 (`LICENSE`). The reference emulator is not part of this repository: `tools/setup.sh`
