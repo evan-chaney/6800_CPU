@@ -60,17 +60,21 @@ static void rx_add(const unsigned char *p, size_t n);
 #define MAXSTIM 65536
 enum { S_IRQ_ON, S_IRQ_OFF, S_NMI };
 static struct { unsigned long k; int kind, done; } stim[MAXSTIM];
-static unsigned nstim;
+static unsigned nstim, stim_next;        /* table sorted by k; entries below stim_next have fired */
+static int stim_full;
 static int bridge = 1;
 static unsigned long cur_instr;           /* instruction being executed (1-based) */
 
 static void stim_add(unsigned long k, int kind)
 {
-    if (nstim >= MAXSTIM) {
-        fprintf(stderr, "board6800: stimulus table full (%d entries)\n", MAXSTIM);
-        exit(2);
+    unsigned j;
+    if (nstim >= MAXSTIM) {                /* the run stops with "stimuli" (main loop) */
+        stim_full = 1;
+        return;
     }
-    stim[nstim].k = k; stim[nstim].kind = kind; stim[nstim].done = 0; nstim++;
+    for (j = nstim; j > stim_next && stim[j - 1].k > k; j--)   /* stable insert by k */
+        stim[j] = stim[j - 1];
+    stim[j].k = k; stim[j].kind = kind; stim[j].done = 0; nstim++;
 }
 
 /* per-instruction logs */
@@ -263,9 +267,8 @@ static void logs(void)
 /* ---- interrupt stimuli ---------------------------------------------------------- */
 static void apply_stimuli(unsigned long k)
 {
-    for (unsigned i = 0; i < nstim; i++) {
-        if (stim[i].k != k || stim[i].done) continue;
-        stim[i].done = 1;                 /* each stimulus fires once */
+    while (stim_next < nstim && stim[stim_next].k <= k) {
+        unsigned i = stim_next++;         /* each stimulus fires once */
         switch (stim[i].kind) {
         case S_IRQ_ON:  m6800_raise_interrupt(&cpu, IRQ_IRQ1); break;
         case S_IRQ_OFF: m6800_clear_interrupt(&cpu, IRQ_IRQ1); break;
@@ -276,10 +279,7 @@ static void apply_stimuli(unsigned long k)
 
 static unsigned long next_stimulus(unsigned long k)
 {
-    unsigned long best = (unsigned long)-1;
-    for (unsigned i = 0; i < nstim; i++)
-        if (!stim[i].done && stim[i].k > k && stim[i].k < best) best = stim[i].k;
-    return best;
+    return stim_next < nstim && stim[stim_next].k > k ? stim[stim_next].k : (unsigned long)-1;
 }
 
 static void usage(void)
@@ -374,9 +374,12 @@ int main(int argc, char *argv[])
          * pushes the frame a second time. Raise SP by 7 first: the duplicate push rewrites
          * the identical frame in place; its 7 writes are dropped from the log below. */
         int wai_irq = cpu.wait && intr && !strcmp(intr, "irq");
+        uint16_t s_keep = cpu.s;
         if (wai_irq)
             cpu.s = (uint16_t)(cpu.s + 7);
         cycles += m6800_execute(&cpu);
+        if (wai_irq)
+            cpu.s = s_keep;               /* the duplicate push leaves SP here; make it certain */
         cpu.p |= 0xC0;
         if (wai_irq && nw >= 7) {
             for (unsigned i = 7; i < nw && i < MAXLOG; i++) {
@@ -409,6 +412,7 @@ int main(int argc, char *argv[])
         logs();
         printf("}\n");
         apply_stimuli(n);
+        if (stim_full) { why = "stimuli"; break; }     /* more BEL/DC1 than the table holds */
         if (op == 0x20 && cpu.pc == epc && !intr) { why = "halt"; break; }
     }
     printf("{\"stop\":\"%s\",\"n\":%lu}\n", why, n);

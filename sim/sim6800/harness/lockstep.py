@@ -81,9 +81,10 @@ def parse_sim_args(args):
         if a == '--irq':
             v = arg(a, 'N or N:M')
             try:
-                for part in v.split(':', 1):
-                    if part:
-                        int(part, 0)
+                first, _, last = v.partition(':')
+                int(first, 0)                  # N is required, as in board6800
+                if last:
+                    int(last, 0)
             except ValueError:
                 raise ValueError(f'SIM option --irq: bad value {v!r} (want N or N:M)') from None
             out['irq'].append(v)
@@ -100,11 +101,18 @@ def parse_sim_args(args):
     return out
 
 
+SREC_EXTS = ('.s19', '.s28', '.s37', '.srec', '.hex')
+
+
 def load_program(path):
-    """.asm -> assembled in-process; .s19 -> loaded, with .sym/.lst beside it if present."""
-    if path.lower().endswith(('.asm', '.s')):
+    """.asm -> assembled in-process (Motorola syntax); S-record files (SREC_EXTS) are loaded, with
+    .sym/.lst beside it if present. A Fuzix-dialect .s source is refused, not mis-assembled."""
+    if path.lower().endswith('.s'):
+        raise ValueError(f'{os.path.basename(path)}: .s is the Fuzix as6800 dialect, which this '
+                         'tool does not assemble; use a Motorola-syntax .asm or an .s19')
+    if path.lower().endswith('.asm'):
         prog = assemble(path)
-    else:
+    elif path.lower().endswith(SREC_EXTS):
         segs, start = load_srec_file(path)
         mem = {}
         for a, d in segs:
@@ -113,6 +121,9 @@ def load_program(path):
         base = os.path.splitext(path)[0]
         syms = read_symbols(base + '.sym') if os.path.exists(base + '.sym') else {}
         prog = Program(os.path.basename(path), mem, syms)
+    else:
+        raise ValueError(f'{os.path.basename(path)}: unsupported file type; use a Motorola-syntax '
+                         '.asm or an S-record file (' + '/'.join(SREC_EXTS) + ')')
     bad = sorted(a for a in prog.mem if region(a) not in ('ram', 'rom'))
     if bad:
         raise ValueError(f'{prog.name}: data at ${bad[0]:04X} is not RAM or ROM '
@@ -129,7 +140,7 @@ def _ccr_str(v):
 
 
 class Lockstep:
-    def __init__(self, program, reset='board', lenient=False, rx=None, max_instr=100000,
+    def __init__(self, program, reset='ideal', lenient=False, rx=None, max_instr=100000,
                  allow_undocumented=False, microcode=None, resync=False, irq=None, nmi=None,
                  bridge=None):
         """resync: after a divergence, copy the reference state into the simulator and go
@@ -163,7 +174,7 @@ class Lockstep:
                 rx = os.path.join(td, 'rx.bin')
                 with open(rx, 'wb') as f:
                     f.write(self.rx.encode() if isinstance(self.rx, str) else self.rx)
-            return run_reference([p], self.max_instr, rx=rx, irq=self.irq, nmi=self.nmi,
+            return run_reference([p], self.max_instr, rx_file=rx, irq=self.irq, nmi=self.nmi,
                                  bridge=self.bridge)
 
     def _src(self, pc):
