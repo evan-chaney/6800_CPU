@@ -8,6 +8,39 @@ worker.postMessage({ cmd: 'init', config: self.SIM_CONFIG });
 let running = false;
 let examples = [];
 let breakpoints = new Set();
+// Tooltips for the condition code flags and the status lines (CPU panel).
+const CCR_BIT = { h: 5, i: 4, n: 3, z: 2, v: 1, c: 0 };
+const FLAG_TIPS = {
+  h: 'H, half carry: set when an add carries out of bit 3 into bit 4. ' +
+     'Only ABA, ADD and ADC change it; DAA uses it to correct BCD results.',
+  i: 'I, interrupt mask: while set, IRQ is ignored (NMI, SWI and RESET are not masked). ' +
+     'SEI sets it, CLI clears it; taking an interrupt sets it, RTI restores it.',
+  n: 'N, negative: a copy of bit 7 of the result, so set when the result is negative ' +
+     'as a signed number. 16-bit results (CPX, LDX, LDS) use bit 15.',
+  z: 'Z, zero: set when the result is zero (all 8 or 16 bits). ' +
+     'BEQ branches when it is set, BNE when it is clear.',
+  v: 'V, overflow: set when a signed (two\'s complement) result does not fit, e.g. ' +
+     '$7F + 1. BLT, BGE, BGT and BLE use it with N; BVS and BVC test it alone.',
+  c: 'C, carry: set by a carry out of bit 7 on add, a borrow on subtract or compare, ' +
+     'or the bit shifted out by a shift or rotate. BCS/BLO and BCC/BHS test it.',
+};
+const LINE_TIPS = {
+  halt: 'HALT: the CPU is stopped in WAI, waiting for an interrupt.',
+  irq: 'IRQ: the interrupt request line is active (from the IRQ button, a program\'s ' +
+       '* SIM: stimulus or the ESP32 bridge). It is only taken while I is clear.',
+  nmi_pending: 'NMI pend: an NMI edge has been latched and will be taken at the end of ' +
+               'the current instruction.',
+  int_taking: 'INT_TAKING: the CPU is running an interrupt entry sequence ' +
+              '(pushing registers and fetching the vector).',
+  reset_latch: 'RESET_LATCH: a reset is latched; the next sequence is the reset microcode, ' +
+               'which loads PC from $FFFE.',
+  rx_ready: 'RX ready: a received serial byte is waiting to be read from SDATA ($8000); bit 0 of SSTAT ($8001).',
+};
+function flagSpan(name, on, tip) {
+  const t = (tip + (on ? ' Now: set.' : ' Now: clear.')).replace(/"/g, '&quot;');
+  return `<span class="flag${on ? ' on' : ''}" title="${t}">${name}</span>`;
+}
+
 let lastRegs = {};
 let termText = '';
 
@@ -124,12 +157,13 @@ function render(st) {
     return head + `<span class="ledrow">${row}</span>`;
   }).join('');
   lastRegs = Object.fromEntries(regs.map(([n, v]) => [n, v]));
-  $('flags').innerHTML = ['h', 'i', 'n', 'z', 'v', 'c'].map((f) =>
-    `<span class="flag${st.flags[f] ? ' on' : ''}">${f.toUpperCase()}</span>`).join('');
+  $('flags').innerHTML = ['h', 'i', 'n', 'z', 'v', 'c'].map((f) => flagSpan(
+    f.toUpperCase(), st.flags[f], FLAG_TIPS[f] + ' Bit ' + CCR_BIT[f] + ' of the CCR.')).join('');
   const L = st.lines;
-  $('lines').innerHTML = [['HALT', L.halt], ['IRQ', L.irq], ['NMI pend', L.nmi_pending],
-    ['INT_TAKING', L.int_taking], ['RESET_LATCH', L.reset_latch], ['RX ready', L.rx_ready]]
-    .map(([n, v]) => `<span class="flag${v ? ' on' : ''}">${n}</span>`).join('');
+  $('lines').innerHTML = [['HALT', L.halt, 'halt'], ['IRQ', L.irq, 'irq'],
+    ['NMI pend', L.nmi_pending, 'nmi_pending'], ['INT_TAKING', L.int_taking, 'int_taking'],
+    ['RESET_LATCH', L.reset_latch, 'reset_latch'], ['RX ready', L.rx_ready, 'rx_ready']]
+    .map(([n, v, k]) => flagSpan(n, v, LINE_TIPS[k])).join('');
 
   $('disasm').innerHTML = st.disasm.map((d) =>
     `<div class="${d.pc ? 'pc' : ''}${breakpoints.has(d.addr) ? ' bp' : ''}" data-addr="${d.addr}">` +

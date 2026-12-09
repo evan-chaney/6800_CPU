@@ -6,7 +6,7 @@
 // Serves web/dist on a free port, then checks: the page comes up at the monitor prompt; each
 // of the 16 digit values lights exactly the hex-font segments in both digits (the display
 // shows $00, $11, ... $FF, each written by a small ROM program); the one-light-per-bit register
-// view shows A's bits; no page errors. Exit code 0 = pass.
+// view shows A's bits; the flags have tooltips; no page errors. Exit code 0 = pass.
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -72,9 +72,17 @@ function serve() {
   if (bus.join(',') !== '16,8') fail.push(`bus lights: ${bus}`);
   const mar = (await page.$$eval('#regs .v', (els) => els.map((e) => e.textContent)))[7];
   if (!(await page.textContent('#buses')).includes('$' + mar)) fail.push(`address bus != MAR ${mar}`);
+  // each condition code flag and status line has a tooltip that names it and its state
+  const tips = await page.$$eval('#flags .flag, #lines .flag', (els) =>
+    els.map((e) => [e.textContent, e.title, e.classList.contains('on')]));
+  if (tips.length !== 12) fail.push(`flag tooltips: ${tips.length} flags`);
+  for (const [name, title, on] of tips) {
+    if (!title.startsWith(name.split(' ')[0])) fail.push(`flag ${name}: tooltip '${title}'`);
+    if (!title.endsWith(on ? 'Now: set.' : 'Now: clear.')) fail.push(`flag ${name}: state in tooltip`);
+  }
   if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
   await browser.close();
   server.close();
-  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses');
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips');
   process.exit(fail.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });
