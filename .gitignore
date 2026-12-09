@@ -44,3 +44,11 @@ fp-info-cache
 tools/build/
 __pycache__/
 .pytest_cache/
+web/dist/
+fpga/sim/build/
+fpga/quartus/db/
+fpga/quartus/incremental_db/
+fpga/quartus/output_files/
+fpga/quartus/*.qws
+web/node_modules/
+pyodide-npm/

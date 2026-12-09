@@ -65,6 +65,91 @@ static int stim_full;
 static int bridge = 1;
 static unsigned long cur_instr;           /* instruction being executed (1-based) */
 
+/* typed input that waits for output (--script; same rule as sim6800.core.run.SerialScript) */
+#define MAXSTEPS 4096
+static struct { unsigned char *wait, *send; size_t nwait, nsend; } script[MAXSTEPS];
+static unsigned nscript, script_pos;
+static unsigned char tail[256];
+static size_t ntail;
+
+static void tail_add(uint8_t b)
+{
+    if (bridge && (b == 0x05 || b == 0x07 || b == 0x11)) return;
+    if (ntail == sizeof tail) { memmove(tail, tail + 1, sizeof tail - 1); ntail--; }
+    tail[ntail++] = b;
+}
+
+static size_t unescape(const char *s, size_t n, unsigned char *out)
+{
+    size_t k = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (s[i] == '\\' && i + 1 < n) {
+            char c = s[++i];
+            if (c == 'x') {
+                if (i + 2 >= n || !isxdigit((unsigned char)s[i + 1])
+                    || !isxdigit((unsigned char)s[i + 2])) {
+                    fprintf(stderr, "board6800: script: \\x needs two hex digits\n");
+                    exit(2);
+                }
+                char h[3] = { s[i + 1], s[i + 2], 0 };
+                out[k++] = (unsigned char)strtoul(h, NULL, 16);
+                i += 2;
+            } else out[k++] = c == 'r' ? '\r' : c == 'n' ? '\n' : c == 't' ? '\t' : (unsigned char)c;
+        } else out[k++] = (unsigned char)s[i];
+    }
+    return k;
+}
+
+/* One line of any length (without the newline); returns 0 at end of file. */
+static int read_line(FILE *f, char **buf, size_t *cap)
+{
+    size_t n = 0;
+    if (!*buf) { *cap = 8192; *buf = malloc(*cap); }
+    for (;;) {
+        if (!fgets(*buf + n, (int)(*cap - n), f)) return n > 0;
+        n += strlen(*buf + n);
+        if (n && (*buf)[n - 1] == '\n') return 1;
+        if (n + 1 < *cap) return 1;               /* last line without a newline */
+        *cap *= 2;
+        *buf = realloc(*buf, *cap);
+    }
+}
+
+static void load_script(const char *fn)
+{
+    char *line = NULL;
+    size_t cap = 0;
+    FILE *f = fopen(fn, "r");
+    if (!f) { perror(fn); exit(2); }
+    while (read_line(f, &line, &cap)) {
+        size_t L = strlen(line);
+        while (L && (line[L - 1] == '\n' || line[L - 1] == '\r')) line[--L] = 0;
+        if (!L) continue;
+        char *tab = strchr(line, '\t');
+        size_t nw = tab ? (size_t)(tab - line) : L;
+        const char *sp = tab ? tab + 1 : line + L;
+        if (nscript >= MAXSTEPS) {
+            fprintf(stderr, "board6800: %s: more than %d script steps\n", fn, MAXSTEPS);
+            exit(2);
+        }
+        script[nscript].wait = malloc(nw + 1);
+        script[nscript].send = malloc(strlen(sp) + 1);
+        script[nscript].nwait = unescape(line, nw, script[nscript].wait);
+        script[nscript].nsend = unescape(sp, strlen(sp), script[nscript].send);
+        nscript++;
+    }
+    fclose(f);
+}
+
+static void script_poll(void)
+{
+    if (script_pos >= nscript || rx_head < rx_len) return;
+    size_t nw = script[script_pos].nwait;
+    if (nw > ntail || memcmp(tail + ntail - nw, script[script_pos].wait, nw)) return;
+    rx_add(script[script_pos].send, script[script_pos].nsend);
+    script_pos++;
+}
+
 static void stim_add(unsigned long k, int kind)
 {
     unsigned j;
@@ -156,6 +241,7 @@ void m6800_write(struct m6800 *c, uint16_t addr, uint8_t val)
         switch (addr & 3) {
         case 0:
             ev("tx", addr, val);
+            tail_add(val);
             if (bridge && val == 0x05) { uint8_t ack = 0x06; rx_add(&ack, 1); }
             if (bridge && val == 0x07) stim_add(cur_instr + 1, S_IRQ_ON);
             if (bridge && val == 0x11) stim_add(cur_instr + 1, S_IRQ_OFF);
@@ -286,7 +372,8 @@ static void usage(void)
 {
     fprintf(stderr,
         "usage: board6800 [-n MAX] [--rom FILE.bin] [--rx TEXT] [--rx-file FILE]\n"
-        "                 [--irq N:M]... [--nmi N]... [--no-bridge] PROG.s19...\n"
+        "                 [--irq N:M]... [--nmi N]... [--no-bridge]\n"
+        "                 [--sp SP] [--push WORD]... [--pc PC] [--script FILE] PROG.s19...\n"
         "  Loads S-records (RAM/ROM only) and an optional 8 KiB ROM image at $E000,\n"
         "  resets through $FFFE and prints one JSON line per instruction.\n");
     exit(2);
@@ -295,6 +382,8 @@ static void usage(void)
 int main(int argc, char *argv[])
 {
     unsigned long max = 1000000, n = 0;
+    long start_pc = -1, start_sp = -1;
+    unsigned pushes[16], npush = 0;
     unsigned long cycles = 0;
     int nprog = 0;
 
@@ -327,6 +416,11 @@ int main(int argc, char *argv[])
             if (e == argv[i] || *e) usage();
             stim_add(k, S_NMI);
         } else if (!strcmp(argv[i], "--no-bridge")) bridge = 0;
+        else if (!strcmp(argv[i], "--script") && i + 1 < argc) load_script(argv[++i]);
+        else if (!strcmp(argv[i], "--pc") && i + 1 < argc) start_pc = strtol(argv[++i], NULL, 0);
+        else if (!strcmp(argv[i], "--sp") && i + 1 < argc) start_sp = strtol(argv[++i], NULL, 0);
+        else if (!strcmp(argv[i], "--push") && i + 1 < argc && npush < 16)
+            pushes[npush++] = (unsigned)strtoul(argv[++i], NULL, 0);
         else if (argv[i][0] == '-') usage();
         else { load_s19(argv[i]); nprog++; }
     }
@@ -338,6 +432,14 @@ int main(int argc, char *argv[])
      * keeps them in cpu.p and clears them at reset, so SWI/WAI would push $0x-$3x until a
      * TAP or RTI sets them. Force them here and after every instruction. */
     cpu.p |= 0xC0;
+    /* Start elsewhere, e.g. as the monitor's G command does (LDS #USTACK, JSR 0,X):
+     * --sp $7EFF --push <return address> --pc <program>. */
+    if (start_sp >= 0) cpu.s = (uint16_t)start_sp;
+    for (unsigned i = 0; i < npush; i++) {
+        mem[cpu.s] = pushes[i] & 0xFF; valid[cpu.s] = 1; cpu.s--;
+        mem[cpu.s] = pushes[i] >> 8;   valid[cpu.s] = 1; cpu.s--;
+    }
+    if (start_pc >= 0) cpu.pc = (uint16_t)start_pc;
     printf("{\"reset\":1,"); state(); printf(",\"cyc\":0}\n");
 
     const char *why = "max";
@@ -412,6 +514,7 @@ int main(int argc, char *argv[])
         logs();
         printf("}\n");
         apply_stimuli(n);
+        script_poll();
         if (stim_full) { why = "stimuli"; break; }     /* more BEL/DC1 than the table holds */
         if (op == 0x20 && cpu.pc == epc && !intr) { why = "halt"; break; }
     }

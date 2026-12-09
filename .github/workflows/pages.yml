@@ -1,0 +1,47 @@
+# Builds the web simulator (web/build.py) and publishes it with GitHub Pages.
+# One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
+name: Web simulator (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch the Pyodide runtime (served from the site itself, not from a CDN)
+        run: |
+          PYV=$(python3 -c "import sys; sys.path.insert(0, 'web'); import build; print(build.PYODIDE_VERSION)")
+          npm install --prefix pyodide-npm "pyodide@$PYV"
+      - name: Build the site (runs the boot ROM to the monitor prompt for the snapshot)
+        run: python3 web/build.py --local-pyodide pyodide-npm/node_modules/pyodide
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

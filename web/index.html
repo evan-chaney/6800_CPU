@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6800 discrete CPU — microcode simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>6800 discrete CPU <span class="sub">microstep simulator of the board as drawn</span></h1>
+  <div class="status"><span id="status" class="pill">loading</span>
+    <span id="counts"></span></div>
+</header>
+
+<div id="loading" class="loading">
+  <div class="spinner"></div><div id="loadtext">starting…</div>
+  <div class="hint">First load fetches Python for the browser (Pyodide, ~10 MB). Later loads are cached.</div>
+</div>
+
+<main class="grid">
+  <section class="card" id="editor">
+    <h2>Program</h2>
+    <div class="toolbar">
+      <select id="examples"><option value="">examples…</option></select>
+      <button id="assemble">Assemble</button>
+      <button id="loadrun" class="primary" title="RAM program: straight into RAM, then G; ROM program: replace the ROM and reset">Load &amp; run</button>
+      <button id="loadmon" title="RAM program: type L and the S-records into the monitor, then G (as on the board)">Load via monitor (L)</button>
+      <button id="share" title="copy a link that opens this program">Share</button>
+    </div>
+    <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <div id="asmmsg" class="msg"></div>
+    <details class="help"><summary>How programs are loaded</summary>
+      <p>Motorola syntax (the repo's <code>asm6800.py</code>): labels in column 0, <code>ORG</code>,
+      <code>EQU</code>, <code>FCB</code>, <code>FDB</code>, <code>FCC</code>, <code>RMB</code>.</p>
+      <p><b>RAM program</b> (all bytes below $8000, like the examples): the board starts again at
+      the monitor prompt, the bytes go into RAM and the monitor is sent <code>G</code> + the
+      <code>START</code> label (or the first address).</p>
+      <p><b>ROM program</b> (any bytes at $E000–$FFFF): they replace the program ROM (the rest reads
+      $FF) and the board is reset, so include a reset vector at $FFFE.</p>
+      <p>I/O: <code>$8000</code> serial data, <code>$8001</code> status (bit 0 RX ready, bit 1 TX empty),
+      <code>$8002</code> hex display.</p>
+    </details>
+  </section>
+
+  <section class="card" id="board">
+    <h2>Board</h2>
+    <div class="displaybox">
+      <svg id="display" viewBox="0 0 150 110" aria-label="7-segment display"></svg>
+      <div class="j13"><div class="j13label">J13</div><div id="j13"></div></div>
+      <div id="disphist" class="small"></div>
+    </div>
+    <div id="buses" class="buses"></div>
+    <div class="controls">
+      <button id="run" class="primary">Run</button>
+      <button id="step" title="one instruction">Step</button>
+      <button id="micro" title="one microstep (CLOCK period)">Microstep</button>
+      <label class="speed">speed
+        <select id="speed">
+          <option value="0">max</option>
+          <option value="100000">100 kHz</option>
+          <option value="10000">10 kHz</option>
+          <option value="1000">1 kHz</option>
+          <option value="100">100 Hz</option>
+          <option value="10">10 Hz</option>
+        </select></label>
+    </div>
+    <div class="controls">
+      <button id="reset" title="RESET (SW4): reset microcode, then the boot ROM's POST">Reset</button>
+      <button id="monitor" title="restore the board at the monitor prompt (POST skipped)">Monitor</button>
+      <button id="nmi" title="NMI (SW7): one edge">NMI</button>
+      <button id="irq" title="IRQ: low while held down">IRQ (hold)</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </section>
+
+  <section class="card" id="terminal">
+    <h2>Serial terminal <span class="small">(ESP32 bridge: click, then type)</span></h2>
+    <pre id="term" tabindex="0"></pre>
+    <div class="toolbar"><input id="termline" placeholder="type a line, Enter sends it with CR"
+        autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="termsend">Send</button><button id="clearterm">Clear</button></div>
+    <details class="help"><summary>Type several lines (one per <code>&gt;</code> prompt)</summary>
+      <textarea id="script" rows="4" spellcheck="false" placeholder="D0100&#10;M0200"></textarea>
+      <button id="typelines">Type them</button></details>
+    <div class="small">Or click the terminal and type directly (Enter = CR). Paste works too.
+      Monitor: <code>?</code> help, <code>D aaaa</code> dump, <code>M aaaa</code> modify,
+      <code>G aaaa</code> go, <code>R</code> registers, <code>L</code> load S19.</div>
+  </section>
+
+  <section class="card" id="cpu">
+    <h2>CPU <label class="small regtoggle"><input type="checkbox" id="regleds">
+      one light per bit</label></h2>
+    <div id="regs" class="regs"></div>
+    <div id="flags" class="flags"></div>
+    <div id="lines" class="flags"></div>
+    <h3>Disassembly <span class="small">(click a line for a breakpoint)</span></h3>
+    <div id="disasm" class="disasm"></div>
+  </section>
+
+  <section class="card" id="datapath">
+    <h2>Datapath <span class="small" id="dpwhere"></span></h2>
+    <svg id="dpsvg" viewBox="0 0 760 250" aria-label="datapath block diagram"></svg>
+    <div class="small dplegend"><span class="lg drive">drives the bus</span>
+      <span class="lg load">latches</span><span class="lg count">counts / shifts</span>
+      <span class="lg active">active</span> · after Step / Microstep it shows the step just
+      executed (with bus values), otherwise the next one.</div>
+  </section>
+
+  <section class="card" id="microview">
+    <h2>Microcode</h2>
+    <div id="next"></div>
+    <div class="toolbar"><span class="small">microstep breakpoint: block $</span>
+      <input id="mbblock" size="3" maxlength="2" placeholder="8E">
+      <span class="small">step</span><input id="mbstep" size="3" maxlength="2" placeholder="0">
+      <button id="mbadd">Add</button><button id="mbclear">Clear</button>
+      <span id="mblist" class="small mono"></span></div>
+    <h3>Last steps <span class="small">(Step / Microstep)</span></h3>
+    <pre id="trace" class="trace"></pre>
+  </section>
+
+  <section class="card" id="memory">
+    <h2>Memory</h2>
+    <div class="toolbar">$<input id="memaddr" value="0100" size="5" maxlength="4">
+      <button id="memgo">Go</button>
+      <button data-mem="0000">0000</button><button data-mem="0100">0100</button>
+      <button data-mem="7F00">7F00</button><button data-mem="E000">E000</button></div>
+    <pre id="memdump"></pre>
+  </section>
+</main>
+
+<footer>
+  Simulator: <code>sim/sim6800</code> (Python, running in your browser with Pyodide).
+  Microcode: the repo's ROM images. <span id="version"></span>
+</footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

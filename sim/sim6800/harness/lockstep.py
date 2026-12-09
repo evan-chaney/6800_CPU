@@ -12,8 +12,8 @@ from dataclasses import dataclass, field
 
 from ..core.errors import BusError, HaltedError, SimError
 from ..core.machine import Machine
-from ..core.run import Halted, Runner, Stimuli
 from ..core.memory import region
+from ..core.run import Halted, Runner, SerialScript, Stimuli
 from ..loaders.asm import Program, assemble, read_symbols
 from ..loaders.srec import load_srec_file
 from ..ref.emu import run_reference
@@ -66,6 +66,56 @@ class Result:
         return self.status == 'match'
 
 
+# The monitor's G command: LDS #USTACK; JSR 0,X (boot.asm), returning to MON's JMP.
+USTACK = 0x7EFF
+
+
+def go_start(pc, boot_program=None):
+    """Start state equivalent to typing G <pc> at the monitor prompt (POST skipped)."""
+    from .. import paths
+    prog = boot_program or assemble(os.path.join(paths.UCODE_DIR, 'boot.asm'))
+    lds = [a for a, (_f, _l, text, _b) in prog.lines.items()
+           if text.split()[:2] == ['LDS', '#USTACK']]
+    if not lds:
+        raise ValueError('go_start: no "LDS #USTACK" line in the boot program')
+    jsrs = sorted(a for a, (_f, _l, text, _b) in prog.lines.items()
+                  if a > max(lds) and 'JSR' in text.split()[:2])     # [label] JSR
+    if not jsrs:
+        raise ValueError('go_start: no JSR after "LDS #USTACK" in the boot program')
+    jsr = jsrs[0]
+    return {'pc': pc, 'sp': USTACK, 'push': [jsr + 2]}
+
+
+def monitor_start(boot_program=None):
+    """Start state at the monitor's banner (MON0, monitor stack), POST skipped."""
+    from .. import paths
+    prog = boot_program or assemble(os.path.join(paths.UCODE_DIR, 'boot.asm'))
+    return {'pc': prog.symbols['MON0'], 'sp': prog.symbols['STACK']}
+
+
+def monitor_load_script(program, go=True):
+    """Steps that load ``program`` with the monitor's L command (S-records typed in) and,
+    if ``go``, start it with G at its START label (or first address)."""
+    s19 = program.srec().replace('\n', '\r\n').encode()
+    steps = [(b'>', b'L'), (b'L', s19)]
+    if go:
+        start = program.symbols.get('START', min(program.mem))
+        steps.append((b'>', f'G{start:04X}\r'.encode()))
+    return SerialScript(steps)
+
+
+def apply_start(m, start):
+    """Set SP, push words (high byte at the lower address), set PC."""
+    if start.get('sp') is not None:
+        m.sp = start['sp']
+    for w in start.get('push', ()):
+        m.mem.load(m.sp, [w & 0xFF])
+        m.mem.load((m.sp - 1) & 0xFFFF, [w >> 8])
+        m.sp = (m.sp - 2) & 0xFFFF
+    if start.get('pc') is not None:
+        m.pc = start['pc']
+
+
 def parse_sim_args(args):
     """Options a program may carry in '* SIM:' lines: --irq N:M, --nmi N, --no-bridge."""
     out = {'irq': [], 'nmi': [], 'bridge': True}
@@ -104,14 +154,14 @@ def parse_sim_args(args):
 SREC_EXTS = ('.s19', '.s28', '.s37', '.srec', '.hex')
 
 
-def load_program(path):
+def load_program(path, defines=None):
     """.asm -> assembled in-process (Motorola syntax); S-record files (SREC_EXTS) are loaded, with
     .sym/.lst beside it if present. A Fuzix-dialect .s source is refused, not mis-assembled."""
     if path.lower().endswith('.s'):
         raise ValueError(f'{os.path.basename(path)}: .s is the Fuzix as6800 dialect, which this '
                          'tool does not assemble; use a Motorola-syntax .asm or an .s19')
     if path.lower().endswith('.asm'):
-        prog = assemble(path)
+        prog = assemble(path, defines)
     elif path.lower().endswith(SREC_EXTS):
         segs, start = load_srec_file(path)
         mem = {}
@@ -142,9 +192,13 @@ def _ccr_str(v):
 class Lockstep:
     def __init__(self, program, reset='ideal', lenient=False, rx=None, max_instr=100000,
                  allow_undocumented=False, microcode=None, resync=False, irq=None, nmi=None,
-                 bridge=None):
-        """resync: after a divergence, copy the reference state into the simulator and go
-        on, so every instruction gets a verdict (the report still shows the first one)."""
+                 bridge=None, rom=None, start=None, script=None):
+        """rom: path of an 8 KiB image for $E000 (loaded before the program). start: dict with
+        pc, sp, push (16-bit words pushed after setting sp), applied after an ideal reset on
+        both sides, e.g. go_start() for the monitor's G command. script: a SerialScript (or
+        its text form) typed into the serial port on both sides. resync: after a divergence,
+        copy the reference state into the simulator and go on, so every instruction gets a
+        verdict (the report still shows the first one)."""
         self.prog = program
         self.reset_mode = reset
         self.lenient = lenient
@@ -159,6 +213,14 @@ class Lockstep:
         self.bridge = bridge if bridge is not None else opts['bridge']
         self.runner = None
         self.m = Machine(microcode, lenient=lenient)
+        self.rom = rom
+        self.start = start
+        if isinstance(script, SerialScript):
+            script = script.to_text()
+        self.script = script
+        if rom:
+            with open(rom, 'rb') as f:
+                self.m.mem.load_rom_image(f.read())
         for a, b in program.mem.items():
             self.m.mem.load(a, [b])
         if rx:
@@ -174,8 +236,14 @@ class Lockstep:
                 rx = os.path.join(td, 'rx.bin')
                 with open(rx, 'wb') as f:
                     f.write(self.rx.encode() if isinstance(self.rx, str) else self.rx)
+            sc = None
+            if self.script:
+                sc = os.path.join(td, 'script.txt')
+                with open(sc, 'w') as f:
+                    f.write(self.script)
             return run_reference([p], self.max_instr, rx_file=rx, irq=self.irq, nmi=self.nmi,
-                                 bridge=self.bridge)
+                                 bridge=self.bridge, rom=self.rom, start=self.start,
+                                 script=sc)
 
     def _src(self, pc):
         s = self.prog.source(pc)
@@ -214,9 +282,12 @@ class Lockstep:
                         cc=reset['cc'])
         else:
             m.reset_ideal()
+            if self.start:
+                apply_start(m, self.start)
             m.set_state(pc=reset['pc'], a=reset['a'], b=reset['b'], x=reset['x'],
                         sp=reset['sp'], cc=reset['cc'])
-        self.runner = Runner(m, Stimuli(self.irq, self.nmi), bridge=self.bridge)
+        self.runner = Runner(m, Stimuli(self.irq, self.nmi), bridge=self.bridge,
+                             script=SerialScript.from_text(self.script) if self.script else None)
         # ---- instructions ----
         prev_op = None
         for d in instrs:
@@ -239,6 +310,12 @@ class Lockstep:
             if not self.resync or status == 'undocumented':
                 return res
             self._resync(d, snap)
+        if stop['stop'] == 'illegal' and res.status == 'match':
+            # undocumented opcodes are a test failure (the reference stops on them anyway)
+            res.status, res.failed_opcode = 'undocumented', stop['op']
+            res.report = (f'UNDOCUMENTED OPCODE ${stop["op"]:02X} at ${stop["pc"]:04X} after '
+                          f'{res.instructions} matching instructions: a test-program problem '
+                          f'(undocumented opcodes are a failure)')
         if res.status == 'match':
             res.report = (f'MATCH: {res.instructions} instructions, {res.microsteps} '
                           f'microsteps, reference stopped on {res.stop}')

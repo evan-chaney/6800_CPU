@@ -11,6 +11,9 @@ Compiler Kit's 6800 emulator and stops at the first instruction where they disag
 | `REPORT.md` | Generated lockstep results: per program, per opcode, ROM hashes |
 | `../tools/README.md`, `../tools/emu6800/PATCHES.md` | Reference emulator and assembler toolchain |
 
+**In a browser:** `web/` runs this simulator under Pyodide as a static site (editor, board,
+serial terminal, CPU and microcode views); see `web/README.md`.
+
 ## Quick start
 
 ```
@@ -44,15 +47,27 @@ S-record file (`.s19`, with a `.sym` beside it if you have one). Common options:
 | `--lenient` | Bus contention, floating bus and the D-01 loop become warnings instead of errors (floating reads `$FF`) |
 | `--ucode DIR` | Use other `ucode_rom0..5.bin` images, e.g. a microcode variant |
 | `--rx TEXT` | Bytes the ESP32 stub delivers on `$8000` |
+| `--go ADDR` | Start a RAM program as the monitor's `G` does: boot ROM loaded, SP = `$7EFF`, monitor return address pushed, POST skipped. For the programs in `examples/` |
+| `--rom FILE` | Load an 8 KiB image at `$E000` (`--go` uses `out/boot.bin`) |
+| `-D NAME=VALUE` | Override an `EQU` when assembling, e.g. `-D DELAY=1` to shorten a delay loop |
 | `--resync` | (`compare`) after a divergence, copy the reference state into the simulator and keep going, listing every failing instruction |
 
 Exit codes: 0 = full match / ran cleanly, 1 = divergence or simulator fault, 2 = usage or setup
-error.
+error. Executing an undocumented opcode is a failure (exit 1) in `run` and `compare`, and stops
+the web page; `--allow-undocumented` lets `run` carry on.
 
 A divergence report gives the instruction (disassembly and source line), expected vs actual
 PC/A/B/X/SP/CCR and memory writes, and the microstep trace: ROM address, block.step, raw
 control word, bus value in each half, bus driver, registers after the step and the asserted
 signal names.
+
+## Monitor sessions
+
+`harness.lockstep.monitor_start()` starts at the monitor's banner (POST skipped) and
+`monitor_load_script(program)` types `L`, the program's S-records and `G` into it. A
+`core.run.SerialScript` (or `board6800 --script`) types each step when the serial output ends
+with its prompt and RX is empty, identically on both sides, so whole monitor sessions run in
+lockstep (`tests/test_script.py`).
 
 ## Model
 
@@ -138,7 +153,13 @@ sim6800/variants.py microcode images for other ucode_gen.CFG settings
 sim6800/cli.py      bin/sim6800 wrapper
 programs/           test programs (asm6800 syntax); gen_matrix.py writes alu_matrix/rmw.asm
 tests/              pytest
+tools/              kinet.py (KiCad netlist extractor), netq.py (netlist queries)
 ```
+
+`python3 tools/netq.py U28 U7` lists those parts' pins and what each connects to;
+`python3 tools/netq.py -n NMI` finds nets by name. `tests/test_netlist.py` rebuilds the netlist
+from the schematics and checks the facts the model depends on (D-01, D-14, the display latch
+clock, the GAL-to-LED wiring, the bus pull-ups, the NMI input).
 
 ## Test programs
 

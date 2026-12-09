@@ -1,4 +1,4 @@
-# Tests for the simulator.
+# Tests for the simulator, the FPGA design and the web page.
 name: Tests
 
 on:
@@ -27,6 +27,48 @@ jobs:
       - run: pip install pytest
       - name: Build the reference emulator and Fuzix assembler (pinned sources)
         run: tools/setup.sh
-      - name: pytest (ROM hashes, lockstep, programs)
+      - name: pytest (ROM hashes, lockstep, programs, examples, netlist, web session)
         working-directory: sim
         run: python -m pytest -o addopts="" -q
+
+  fpga:
+    name: FPGA (fpga/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Icarus Verilog, Verilator, cocotb
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q iverilog verilator
+          pip install pytest cocotb
+      - name: pytest (generated files, RTL vs Python model per microstep, whole-system test)
+        working-directory: fpga/sim
+        run: python -m pytest -o addopts="" -q
+
+  web:
+    name: Web page (web/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit tests (terminal, worker run loop)
+        run: node web/term_test.js
+      - name: Build the site (Pyodide from the CDN)
+        run: python web/build.py
+      - name: Install Playwright and Chromium
+        working-directory: web
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: node web/ui_test.js

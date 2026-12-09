@@ -1,0 +1,37 @@
+# Board test: which pins have clocks, serial echo, key states (see ../boardtest/boardtest.v)
+# device and configuration-pin settings
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE6E22C8
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "3.3-V LVTTL"
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED"
+set_global_assignment -name CYCLONEII_RESERVE_NCEO_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name RESERVE_DATA0_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name RESERVE_DATA1_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name RESERVE_FLASH_NCE_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name RESERVE_DCLK_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name ENABLE_CONFIGURATION_PINS OFF
+set_global_assignment -name ENABLE_BOOT_SEL_PIN OFF
+set_global_assignment -name TOP_LEVEL_ENTITY boardtest
+set_global_assignment -name VERILOG_FILE ../boardtest/boardtest.v
+set_global_assignment -name VERILOG_FILE ../rtl/uart.v
+set_global_assignment -name SDC_FILE boardtest.sdc
+set_location_assignment PIN_24 -to clk24
+set_location_assignment PIN_25 -to clk25
+set_location_assignment PIN_90 -to clk90
+set_location_assignment PIN_91 -to clk91
+set_location_assignment PIN_23 -to uart_rx
+set_location_assignment PIN_10 -to uart_tx
+set_location_assignment PIN_73 -to key73
+set_location_assignment PIN_80 -to key80
+set_location_assignment PIN_88 -to key88
+set_location_assignment PIN_89 -to key89
+set_location_assignment PIN_1 -to led[0]
+set_location_assignment PIN_2 -to led[1]
+set_location_assignment PIN_3 -to led[2]
+set_location_assignment PIN_7 -to led[3]
+set_location_assignment PIN_11 -to led[4]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to key73
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to key80
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to key88
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to key89
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to uart_rx
