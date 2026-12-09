@@ -60,7 +60,6 @@ module boardtest (
     reg echo_pending = 0;
     always @(posedge clk24) begin
         tx_start <= 1'b0;
-        if (rx_valid) begin echo <= rx_byte; echo_pending <= 1'b1; end
         if (!printing && (c24 == 0 || keys != last)) begin
             printing <= 1'b1;
             idx <= 0;
@@ -78,6 +77,8 @@ module boardtest (
                 echo_pending <= 1'b0;
             end
         end
+        // last, so a byte that arrives in the very cycle the previous echo starts is kept
+        if (rx_valid) begin echo <= rx_byte; echo_pending <= 1'b1; end
     end
 endmodule
 `default_nettype wire

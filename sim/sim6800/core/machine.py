@@ -512,7 +512,8 @@ class Machine:
     def restore(self, d):
         import base64
         for k in self._STATE:
-            setattr(self, k, d[k] if k in d else d['ir'])   # older snapshots lack last_ir
+            # snapshots from before last_ir existed lack it; any other missing field is an error
+            setattr(self, k, d.get(k, d['ir']) if k == 'last_ir' else d[k])
         self.ccr = dict(d['ccr'])
         mm, mem = d['mem'], self.mem
         mem.ram[:] = base64.b64decode(mm['ram'])

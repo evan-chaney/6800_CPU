@@ -76,8 +76,13 @@ def go_start(pc, boot_program=None):
     prog = boot_program or assemble(os.path.join(paths.UCODE_DIR, 'boot.asm'))
     lds = [a for a, (_f, _l, text, _b) in prog.lines.items()
            if text.split()[:2] == ['LDS', '#USTACK']]
-    jsr = sorted(a for a, (_f, _l, text, _b) in prog.lines.items()
-                 if a > lds[-1] and text.split()[0] == 'JSR')[0]
+    if not lds:
+        raise ValueError('go_start: no "LDS #USTACK" line in the boot program')
+    jsrs = sorted(a for a, (_f, _l, text, _b) in prog.lines.items()
+                  if a > lds[-1] and 'JSR' in text.split()[:2])     # [label] JSR
+    if not jsrs:
+        raise ValueError('go_start: no JSR after "LDS #USTACK" in the boot program')
+    jsr = jsrs[0]
     return {'pc': pc, 'sp': USTACK, 'push': [jsr + 2]}
 
 

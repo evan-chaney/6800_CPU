@@ -56,7 +56,16 @@ function tick() {
   const dt = Math.min(0.1, (now - lastTick) / 1000);
   lastTick = now;
   const budget = speed ? Math.max(1, Math.round(speed * dt)) : 1e9;
-  const st = JSON.parse(S.run(budget, 40));
+  let st;
+  try {
+    st = JSON.parse(S.run(budget, 40));
+  } catch (err) {              // ticks come from timers, outside onmessage's try/catch
+    stopRun();
+    post('error', { text: String(err) });
+    try { post('state', { state: JSON.parse(S.state()), running: false }); }
+    catch (_e) { post('state', { state: null, running: false }); }
+    return;
+  }
   if (st.status !== 'running') {
     // stopped, faulted, or waiting in WAI: nothing more to simulate until the user acts (a WAI
     // also ends on NMI/IRQ, which restarts the run)
@@ -92,14 +101,17 @@ self.onmessage = (e) => {
       case 'send': S.send(m.text); break;
       case 'breakpoints': S.set_breakpoints(m.addrs); break;
       case 'microbreaks': S.set_micro_breaks(m.addrs); break;
-      case 'typelines': post('asm', { result: { ok: true, info: true }, message: S.type_lines(m.text) }); break;
+      case 'typelines': post('asm', { result: { ok: true, info: true }, message: S.type_lines(m.text) }); startRun(); break;
       case 'memory': S.set_memory(m.addr); break;
       case 'assemble': {
         const r = JSON.parse(S.assemble(m.source));
         let message = '';
         if (r.ok && m.run === 'monitor') { stopRun(); message = S.load_via_monitor(); }
         else if (r.ok && m.run) { stopRun(); message = S.load_and_run(); }
-        post('asm', { result: r, message, loaded: !!(r.ok && m.run && S.last_load_ok) });
+        const loaded = !!(r.ok && m.run && S.last_load_ok);
+        post('asm', { result: r, message, loaded });
+        if (loaded) startRun();            // the worker owns the run state: no stale 'stopped' state follows
+
         break;
       }
     }

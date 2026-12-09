@@ -18,3 +18,14 @@ def test_rx_fifo(tmp_path):
     assert r.returncode == 0, r.stderr
     r = subprocess.run(['vvp', out], capture_output=True, text=True)
     assert 'PASS' in r.stdout and 'FAIL' not in r.stdout, r.stdout
+
+
+@pytest.mark.skipif(shutil.which('iverilog') is None, reason='iverilog not installed')
+def test_boardtest_echoes_back_to_back_bytes(tmp_path):
+    out = str(tmp_path / 'bt.vvp')
+    bt = os.path.join(os.path.dirname(SIM), 'boardtest', 'boardtest.v')
+    r = subprocess.run(['iverilog', '-g2012', '-o', out, os.path.join(SIM, 'boardtest_tb.v'), bt,
+                        os.path.join(RTL, 'uart.v')], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    r = subprocess.run(['vvp', out], capture_output=True, text=True)
+    assert 'PASS' in r.stdout and 'FAIL' not in r.stdout, r.stdout

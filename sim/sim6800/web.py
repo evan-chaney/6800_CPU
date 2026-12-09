@@ -23,7 +23,7 @@ from .core.errors import BusError, SimError
 from .core.machine import Machine
 from .core.memory import region
 from .core.microcode import Microcode, MAR_SEL_NAMES
-from .core.run import Halted, Runner, SerialScript, Stimuli
+from .core.run import Halted, Runner, SerialScript, Stimuli, UndocumentedOpcode, documented
 from .harness.disasm import disasm
 from .harness.lockstep import monitor_load_script
 from .loaders.asm import assemble
@@ -79,6 +79,7 @@ class Session:
         self.tx_sent = len(self.m.mem.tx_log)
         self.instructions = 0
         self.last_trace, self.last_micro = [], None
+        self._ipc = 0                   # PC of the instruction the microstep runner is in
         self.last_load_ok = False       # did the last load_and_run/load_via_monitor load?
         self.status, self.message = 'stopped', msg
 
@@ -211,7 +212,12 @@ class Session:
                     f'microstep breakpoint: block ${a >> 5:02X} step {a & 31}'
                 break
             first = False
-            if not self._micro_one(record=False):
+            rec = self._micro_one(record=False)
+            if rec is None:
+                break
+            if rec.uend and self.breakpoints and m.pc in self.breakpoints \
+                    and not m.int_taking:
+                self.status, self.message = 'stopped', f'breakpoint at ${m.pc:04X}'
                 break
         return self.state()
 
@@ -223,9 +229,15 @@ class Session:
         try:
             if m.uc.word(m.rom_addr).sig['UEND'] and not m.halt:
                 r._apply(r.k + 1)
+            if m.step_ctr == 0 and not m.int_taking:
+                self._ipc = m.pc                      # where this instruction starts
+            in_reset = m.reset_latch
             rec = m.step()
             r._bridge(rec, r.k)
             if rec.uend:
+                if not in_reset and not documented(m.last_ir):     # as Runner.record does
+                    raise UndocumentedOpcode(
+                        f'undocumented opcode ${m.last_ir:02X} at ${self._ipc:04X}')
                 r.k += 1
                 self.instructions += 1
                 if r.script is not None:
@@ -331,7 +343,7 @@ class Session:
 
     def disassembly(self, count=14):
         m = self.m
-        rd = m.mem.peek_or_ff
+        rd = lambda x: m.mem.peek_or_ff(x & 0xFFFF)     # PC near $FFFF: never index past ROM
         lines, pc = [], m.pc
         # a few lines before PC, found by walking forward from a known instruction start
         back = []

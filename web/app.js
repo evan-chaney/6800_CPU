@@ -304,7 +304,7 @@ worker.onmessage = (e) => {
       r.ranges.map(([a, b]) => `$${hex(a, 4)}-$${hex(b, 4)}`).join(', ') +
       (r.rom ? '  (ROM program)' : `  (RAM program, start $${hex(r.start, 4)})`) +
       (m.message ? `\n${m.message}` : '');
-    if (m.loaded) { clearTerm(); worker.postMessage({ cmd: 'run' }); setRunning(true); }
+    if (m.loaded) { clearTerm(); setRunning(true); }       // the worker starts the run
   } else if (m.type === 'error') {
     $('loadtext').textContent = m.text;
     $('msg').textContent = m.text;
@@ -344,8 +344,8 @@ $('regleds').onchange = (e) => {
   if (lastState) render(lastState);
 };
 $('typelines').onclick = () => {
-  send('typelines', { text: $('script').value });
-  if (!running) { send('run'); setRunning(true); }
+  send('typelines', { text: $('script').value });      // the worker starts the run
+  setRunning(true);
 };
 let microBreaks = [];
 const showMicroBreaks = () => {
@@ -353,8 +353,10 @@ const showMicroBreaks = () => {
   send('microbreaks', { addrs: microBreaks });
 };
 $('mbadd').onclick = () => {
-  const blk = parseInt($('mbblock').value, 16), st = parseInt($('mbstep').value || '0', 10);
-  if (Number.isNaN(blk) || Number.isNaN(st) || st > 31) return;
+  const blkText = $('mbblock').value.trim(), stText = ($('mbstep').value.trim() || '0');
+  if (!/^[0-9a-f]{1,2}$/i.test(blkText) || !/^\d{1,2}$/.test(stText)) return;   // block hex, step 0-31
+  const blk = parseInt(blkText, 16), st = parseInt(stText, 10);
+  if (st > 31) return;
   const a = ((blk & 0xFF) << 5) | st;
   if (!microBreaks.includes(a)) microBreaks.push(a);
   showMicroBreaks();

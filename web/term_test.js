@@ -31,7 +31,7 @@ function worker(runResults) {
     run: () => { calls.run++; return JSON.stringify({ status: typeof status === 'function' ? status() : status }); },
     pause: () => JSON.stringify({ status: 'stopped' }), state: () => JSON.stringify({ status: 'stopped' }),
     nmi: () => null, irq: () => null, step: () => '{}', reset: () => null,
-    last_load_ok: false,
+    last_load_ok: false, state: () => JSON.stringify({ status: 'stopped' }),
     assemble: () => JSON.stringify({ ok: true }),
     load_via_monitor: () => { S.last_load_ok = calls.refuse ? false : true; return calls.refuse ? 'only RAM programs' : 'monitor: L'; },
   };
@@ -79,4 +79,22 @@ w.calls.refuse = false;
 w.send('assemble', { source: '', run: 'monitor' });
 asm = w.posted.filter((m) => m.type === 'asm').pop();
 assert.strictEqual(asm.loaded, true);
+
+// a loaded program is started by the worker itself (no stale 'stopped' state follows)
+w = worker('running');
+w.send('assemble', { source: '', run: 'monitor' });
+assert.strictEqual(w.timers.size, 1, 'worker starts the run after a successful load');
+assert.ok(!w.posted.some((m) => m.type === 'state' && m.running === false));
+
+// an exception inside a timer-driven tick is reported and stops the run
+w = worker('running');
+w.send('run');
+w.setStatus(() => { throw new Error('boom'); });
+w.fire();
+assert.strictEqual(w.timers.size, 0, 'no further tick after an error');
+assert.ok(w.posted.some((m) => m.type === 'error' && /boom/.test(m.text)));
+assert.ok(w.posted.some((m) => m.type === 'state' && m.running === false));
+w.setStatus('running');
+w.send('run');
+assert.strictEqual(w.timers.size, 1, 'Run works again after the error');
 console.log('term_test: ok');
