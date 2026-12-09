@@ -37,7 +37,7 @@
  *   {"i":N,"pc0":..,"op":..,"pc":..,"a":..,"b":..,"x":..,"sp":..,"cc":..,"cyc":..,
  *    "w":[[addr,val],..],"ev":[[kind,addr,val],..]}
  *   ev kinds: "float" (read of an undriven address), "uninit" (read of RAM never written
- *   or loaded), "romw" (write to ROM ignored), "nullw" (write to an unmapped address),
+ *   or loaded, or of a ROM byte never loaded: those read $FF, like erased flash), "romw" (write to ROM ignored), "nullw" (write to an unmapped address),
  *   "tx" (console byte), "disp" (display latch write), "rx" (console byte read).
  * Stop reasons: "halt" (BRA to itself), "wai", "max" (instruction limit).
  */
@@ -57,7 +57,7 @@ static unsigned rx_head, rx_len;
 static void rx_add(const unsigned char *p, size_t n);
 
 /* interrupt stimuli: applied "after instruction k" */
-#define MAXSTIM 4096
+#define MAXSTIM 65536
 enum { S_IRQ_ON, S_IRQ_OFF, S_NMI };
 static struct { unsigned long k; int kind, done; } stim[MAXSTIM];
 static unsigned nstim;
@@ -126,7 +126,11 @@ static void script_poll(void)
 
 static void stim_add(unsigned long k, int kind)
 {
-    if (nstim < MAXSTIM) { stim[nstim].k = k; stim[nstim].kind = kind; stim[nstim].done = 0; nstim++; }
+    if (nstim >= MAXSTIM) {
+        fprintf(stderr, "board6800: stimulus table full (%d entries)\n", MAXSTIM);
+        exit(2);
+    }
+    stim[nstim].k = k; stim[nstim].kind = kind; stim[nstim].done = 0; nstim++;
 }
 
 /* per-instruction logs */
@@ -186,6 +190,8 @@ static uint8_t bus_read(uint16_t addr, int debug)
             ev("float", addr, 0xFF);
         return 0xFF;
     }
+    if (!valid[addr] && !debug)
+        ev("uninit", addr, mem[addr]);      /* erased ROM byte (reads $FF) */
     return mem[addr];
 }
 
@@ -236,6 +242,13 @@ static int hexv(const char *p, int n)
     return v;
 }
 
+static int hexv_or_die(const char *fn, int ln, const char *p, int n)
+{
+    int v = hexv(p, n);
+    if (v < 0) { fprintf(stderr, "%s:%d: bad hex digit\n", fn, ln); exit(2); }
+    return v;
+}
+
 static void load_s19(const char *fn)
 {
     char line[600];
@@ -249,21 +262,21 @@ static void load_s19(const char *fn)
         if (!L) continue;
         if (line[0] != 'S') { fprintf(stderr, "%s:%d: not an S-record\n", fn, ln); exit(2); }
         int cnt = hexv(line + 2, 2);
-        if (cnt < 0 || (size_t)(4 + cnt * 2) != L) {
+        if (cnt < 3 || (size_t)(4 + cnt * 2) != L) {
             fprintf(stderr, "%s:%d: bad length\n", fn, ln); exit(2);
         }
         int sum = 0;
-        for (int i = 0; i <= cnt; i++) sum += hexv(line + 2 + i * 2, 2);
+        for (int i = 0; i <= cnt; i++) sum += hexv_or_die(fn, ln, line + 2 + i * 2, 2);
         if ((sum & 0xFF) != 0xFF) { fprintf(stderr, "%s:%d: bad checksum\n", fn, ln); exit(2); }
         if (line[1] == '1') {
-            int addr = hexv(line + 4, 4);
+            int addr = hexv_or_die(fn, ln, line + 4, 4);
             for (int i = 0; i < cnt - 3; i++) {
                 unsigned a = (addr + i) & 0xFFFF;
                 if (a >= 0x8000 && a < 0xE000) {
                     fprintf(stderr, "%s:%d: data at $%04X is not RAM or ROM\n", fn, ln, a);
                     exit(2);
                 }
-                mem[a] = hexv(line + 8 + i * 2, 2);
+                mem[a] = hexv_or_die(fn, ln, line + 8 + i * 2, 2);
                 valid[a] = 1;
             }
         } else if (line[1] != '0' && line[1] != '9' && line[1] != '5') {
@@ -349,6 +362,7 @@ int main(int argc, char *argv[])
     unsigned long cycles = 0;
     int nprog = 0;
 
+    memset(mem + 0xE000, 0xFF, 0x2000);     /* erased AT28C64B, as Memory.rom in the simulator */
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-n") && i + 1 < argc) max = strtoul(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "--rom") && i + 1 < argc) load_rom(argv[++i]);
@@ -361,13 +375,21 @@ int main(int argc, char *argv[])
             while ((k = fread(buf, 1, sizeof buf, f)) > 0) rx_add(buf, k);
             fclose(f);
         } else if (!strcmp(argv[i], "--irq") && i + 1 < argc) {
-            char *e;
+            /* N or N:M; "N:" (empty M) means no release, as in the simulator's Stimuli */
+            char *e, *e2;
             unsigned long a = strtoul(argv[++i], &e, 0), b = (unsigned long)-1;
-            if (*e == ':') b = strtoul(e + 1, NULL, 0);
+            if (e == argv[i] || (*e && *e != ':')) usage();
+            if (*e == ':' && e[1]) {
+                b = strtoul(e + 1, &e2, 0);
+                if (e2 == e + 1 || *e2) usage();
+            }
             stim_add(a, S_IRQ_ON);
             if (b != (unsigned long)-1) stim_add(b, S_IRQ_OFF);
         } else if (!strcmp(argv[i], "--nmi") && i + 1 < argc) {
-            stim_add(strtoul(argv[++i], NULL, 0), S_NMI);
+            char *e;
+            unsigned long k = strtoul(argv[++i], &e, 0);
+            if (e == argv[i] || *e) usage();
+            stim_add(k, S_NMI);
         } else if (!strcmp(argv[i], "--no-bridge")) bridge = 0;
         else if (!strcmp(argv[i], "--script") && i + 1 < argc) load_script(argv[++i]);
         else if (!strcmp(argv[i], "--pc") && i + 1 < argc) start_pc = strtol(argv[++i], NULL, 0);

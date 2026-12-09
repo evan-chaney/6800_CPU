@@ -84,6 +84,7 @@ class Machine:
         self.pc = 0
         self.step_ctr = 0
         self.halt = 0
+        self._nmi_phase_b = False       # a pending CLOCK-low NMI edge does not survive reset
         self.ea_carry = 0
         self.int_taking_raw = 0
         self.int_taking = 0

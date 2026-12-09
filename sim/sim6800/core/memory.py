@@ -53,6 +53,7 @@ class Memory:
         self.ram = bytearray(0x8000)
         self.rom = bytearray([0xFF]) * 0x2000
         self.ram_init = bytearray(0x8000)    # 1 = written or loaded
+        self.rom_init = bytearray(0x2000)    # 1 = loaded (unloaded ROM reads as erased, $FF)
         self.display = display or Display()
         self.rx_queue = bytearray()
         self.rx_last = 0x00
@@ -71,6 +72,7 @@ class Memory:
                 self.ram_init[a] = 1
             elif r == 'rom':
                 self.rom[a - ROM_BASE] = b
+                self.rom_init[a - ROM_BASE] = 1
             else:
                 raise ValueError(f'load at ${a:04X}: not RAM or ROM')
 
@@ -78,6 +80,17 @@ class Memory:
         if len(data) != 0x2000:
             raise ValueError('ROM image must be 8 KiB')
         self.rom[:] = data
+        self.rom_init[:] = b'\x01' * 0x2000
+
+    def io_state(self):
+        """Snapshot of the serial and display state (for lockstep resync)."""
+        return (bytes(self.rx_queue), self.rx_last, self.rx_ready, self.tx_empty,
+                bytes(self.tx_log), self.display.latch)
+
+    def set_io_state(self, st):
+        q, self.rx_last, self.rx_ready, self.tx_empty, tx, self.display.latch = st
+        self.rx_queue = bytearray(q)
+        self.tx_log = bytearray(tx)
 
     def rx_add(self, data):
         self.rx_queue += bytes(data)
@@ -117,6 +130,8 @@ class Memory:
             return ev
         if r == 'ram' and not self.ram_init[addr]:
             return ('uninit', addr, self.ram[addr])
+        if r == 'rom' and not self.rom_init[addr - ROM_BASE]:
+            return ('uninit', addr, self.rom[addr - ROM_BASE])
         return None
 
     def write(self, addr, value):

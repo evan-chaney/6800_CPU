@@ -42,6 +42,7 @@ S-record file (`.s19`, with a `.sym` beside it if you have one). Common options:
 
 | Option | Effect |
 |---|---|
+| `--board-reset` | Run the reset microcode (the default; accepted for old scripts) |
 | `--ideal-reset` | Skip the reset microcode: PC from `$FFFE`, I set. Default: run it from `RESET_BAR`, as the board does |
 | `--lenient` | Bus contention, floating bus and the D-01 loop become warnings instead of errors (floating reads `$FF`) |
 | `--ucode DIR` | Use other `ucode_rom0..5.bin` images, e.g. a microcode variant |
@@ -168,3 +169,8 @@ images. If a program is expected to fail on some images, list it in `tests/test_
 (`KNOWN`): it then reports as xfail only while the first failure stays at the recorded opcode.
 `SIM6800_UCODE=DIR` runs the program tests on other images, and `SIM6800_EXPECT_PASS=1` ignores
 `KNOWN`.
+
+Fixing a discrepancy in the microcode changes the ROM images, which `tests/test_roms.py` pins to
+`tests/rom_baseline.json`. In the same commit: regenerate the baseline
+(`python -m sim6800.tools.update_baseline`) and remove or update any affected `KNOWN` entry.
+`SIM6800_ROM_BASELINE=skip` disables the two hash tests while iterating.

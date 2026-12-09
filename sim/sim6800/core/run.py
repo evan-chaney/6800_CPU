@@ -216,8 +216,9 @@ class Runner:
         raise SimError(f'no UEND within {limit} microsteps (block ${recs[-1].block:02X})')
 
     def record(self):
-        """Run one record. Returns (records, kind) where kind is None, 'irq', 'nmi' or
-        'wai-wake'. Raises Halted when WAI can no longer be woken."""
+        """Run one record. Returns (records, kind) where kind is None, 'irq', 'nmi', or
+        'wai-irq' / 'wai-nmi' when the record starts by waking from WAI. Raises Halted when
+        WAI can no longer be woken."""
         m = self.m
         k = self.k + 1
         recs = []
@@ -228,7 +229,7 @@ class Runner:
                 if nxt is None:
                     raise Halted('WAI with nothing left to wake the CPU')
                 self._apply(nxt)
-            kind = 'nmi' if m.nmi_pending else 'irq'
+            kind = 'wai-nmi' if m.nmi_pending else 'wai-irq'
             self._sequence(recs, k, final=False)       # rest of WAI: vector fetch
         elif m.int_taking:
             kind = 'nmi' if m.nmi_pending else 'irq'

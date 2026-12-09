@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from ..core.errors import BusError, HaltedError, SimError
 from ..core.machine import Machine
+from ..core.memory import region
 from ..core.run import Halted, Runner, SerialScript, Stimuli
 from ..loaders.asm import Program, assemble, read_symbols
 from ..loaders.srec import load_srec_file
@@ -114,11 +115,29 @@ def parse_sim_args(args):
     """Options a program may carry in '* SIM:' lines: --irq N:M, --nmi N, --no-bridge."""
     out = {'irq': [], 'nmi': [], 'bridge': True}
     it = iter(args)
+
+    def arg(opt, what):
+        try:
+            return next(it)
+        except StopIteration:
+            raise ValueError(f'SIM option {opt} needs {what}') from None
+
     for a in it:
         if a == '--irq':
-            out['irq'].append(next(it))
+            v = arg(a, 'N or N:M')
+            try:
+                for part in v.split(':', 1):
+                    if part:
+                        int(part, 0)
+            except ValueError:
+                raise ValueError(f'SIM option --irq: bad value {v!r} (want N or N:M)') from None
+            out['irq'].append(v)
         elif a == '--nmi':
-            out['nmi'].append(int(next(it), 0))
+            v = arg(a, 'N')
+            try:
+                out['nmi'].append(int(v, 0))
+            except ValueError:
+                raise ValueError(f'SIM option --nmi: bad value {v!r} (want N)') from None
         elif a == '--no-bridge':
             out['bridge'] = False
         else:
@@ -129,15 +148,21 @@ def parse_sim_args(args):
 def load_program(path, defines=None):
     """.asm -> assembled in-process; .s19 -> loaded, with .sym/.lst beside it if present."""
     if path.lower().endswith(('.asm', '.s')):
-        return assemble(path, defines)
-    segs, start = load_srec_file(path)
-    mem = {}
-    for a, d in segs:
-        for i, b in enumerate(d):
-            mem[(a + i) & 0xFFFF] = b
-    base = os.path.splitext(path)[0]
-    syms = read_symbols(base + '.sym') if os.path.exists(base + '.sym') else {}
-    return Program(os.path.basename(path), mem, syms)
+        prog = assemble(path, defines)
+    else:
+        segs, start = load_srec_file(path)
+        mem = {}
+        for a, d in segs:
+            for i, b in enumerate(d):
+                mem[(a + i) & 0xFFFF] = b
+        base = os.path.splitext(path)[0]
+        syms = read_symbols(base + '.sym') if os.path.exists(base + '.sym') else {}
+        prog = Program(os.path.basename(path), mem, syms)
+    bad = sorted(a for a in prog.mem if region(a) not in ('ram', 'rom'))
+    if bad:
+        raise ValueError(f'{prog.name}: data at ${bad[0]:04X} is not RAM or ROM '
+                         f'({len(bad)} byte(s) in $8000-$DFFF)')
+    return prog
 
 
 def _fmt_writes(ws):
@@ -248,9 +273,12 @@ class Lockstep:
         self.runner = Runner(m, Stimuli(self.irq, self.nmi), bridge=self.bridge,
                              script=SerialScript.from_text(self.script) if self.script else None)
         # ---- instructions ----
+        prev_op = None
         for d in instrs:
             n, pc0, op = d['i'], d['pc0'], d['op']
-            snap = (bytes(m.mem.ram), bytes(m.mem.ram_init)) if self.resync else None
+            before, prev_op = prev_op, op
+            snap = ((bytes(m.mem.ram), bytes(m.mem.ram_init), m.mem.io_state())
+                    if self.resync else None)
             fail = self._one(d, res)
             if fail is None:
                 res.instructions += 1
@@ -258,7 +286,7 @@ class Lockstep:
                 continue
             status, report, summary = fail
             res.divergences.append({'i': n, 'pc0': pc0, 'op': op, 'status': status,
-                                    'summary': summary, 'int': d.get('int'),
+                                    'summary': summary, 'int': d.get('int'), 'prev_op': before,
                                     'source': self.prog.source(pc0)})
             res.failed[op] = res.failed.get(op, 0) + 1
             if res.status == 'match':
@@ -282,12 +310,18 @@ class Lockstep:
         m = self.m
         m.mem.ram[:] = snap[0]
         m.mem.ram_init[:] = snap[1]
+        m.mem.set_io_state(snap[2])
+        # Replay the reference's I/O: RX reads pop the queue; TX and display writes land.
+        for kind, _a, _v in d['ev']:
+            if kind == 'rx' and m.mem.rx_queue:
+                m.mem.rx_last = m.mem.rx_queue.pop(0)
+                m.mem.rx_ready = 1 if m.mem.rx_queue else 0
         for a, v in d['w']:
             if a < 0x8000:
                 m.mem.ram[a] = v
                 m.mem.ram_init[a] = 1
-            else:
-                m.mem.display_write(a, v)
+            elif not m.mem.display_write(a, v):
+                m.mem.write(a, v)          # TX (io_data); other regions ignore the write
         m.set_state(pc=d['pc'], a=d['a'], b=d['b'], x=d['x'], sp=d['sp'], cc=d['cc'])
         m.step_ctr = 0
         m.halt = 0
@@ -324,8 +358,9 @@ class Lockstep:
         exp_int = d.get('int')
         int_note = None
         if (exp_int is None) != (kind is None):
-            int_note = (f'interrupt entry: reference {exp_int or "none"}, simulator '
-                        f'{"none" if kind is None else ("WAI wake" if kind == "wai-wake" else kind)}')
+            sim_int = ('none' if kind is None else
+                       f'WAI wake ({kind[4:]})' if kind.startswith('wai-') else kind)
+            int_note = f'interrupt entry: reference {exp_int or "none"}, simulator {sim_int}'
         res.microsteps += len(recs)
         for r in recs:
             res.warnings += [f'#{n} ${pc0:04X} step {r.step}: {i}' for i in r.issues]

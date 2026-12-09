@@ -16,9 +16,30 @@ from .disasm import _m6800
 from .lockstep import UNDEFINED_FLAGS, Lockstep, load_program
 
 
+D09_OPS = (0x0E, 0x0F, 0x06, 0x3B)       # CLI, SEI, TAP, RTI: they load I (D-09)
+
+
+def is_d09(d):
+    """A pure interrupt-entry mismatch right after an instruction that loads I: the sample
+    vs I-flag race of D-09. Anything else with an interrupt is not explained by it."""
+    return (d['summary'].startswith('interrupt entry') and '; ' not in d['summary']
+            and d.get('prev_op') in D09_OPS)
+
+
+def cause(d):
+    if is_d09(d):
+        return 'D-09 (interrupt sample vs I)'
+    if d['summary'].startswith('interrupt entry'):
+        return 'unexplained'
+    return attribution(d['op']) if d['op'] in _m6800().OPCODES else 'undocumented'
+
+
 def attribution(op):
     """Which logged discrepancy explains a failure of this opcode (by opcode class)."""
-    mn, mode = _m6800().OPCODES[op]
+    info = _m6800().OPCODES.get(op)
+    if info is None:
+        return 'undocumented'
+    mn, mode = info
     if mode == 'REL':
         return 'D-01, D-14' + (' (+D-02 across pages)' if mn != 'BSR' else '')
     if mn in ('JMP', 'JSR'):
@@ -49,7 +70,8 @@ def build_report(ucode_dir=None, slow=False):
     uc = Microcode.from_dir(ucode_dir) if ucode_dir else Microcode.from_dir()
     progs = sorted(glob.glob(os.path.join(paths.SIM_DIR, 'programs', '*.asm')))
     rows, executed, matched, failed, first_fail = [], {}, {}, {}, {}
-    int_divs = []                    # divergences in records with an interrupt entry
+    int_divs = []                    # D-09 interrupt-entry races (see is_d09)
+    unexpl_divs = []                 # divergences nothing in DISCREPANCIES.md explains
     for path in progs:
         name = os.path.basename(path)
         strict = Lockstep(load_program(path), microcode=uc).run()
@@ -58,10 +80,12 @@ def build_report(ucode_dir=None, slow=False):
             matched[op] = matched.get(op, 0) + k
             executed[op] = executed.get(op, 0) + k
         for d in full.divergences:
-            if d.get('int') or d['summary'].startswith('interrupt entry'):
+            if is_d09(d):
                 int_divs.append((name, d))
                 continue
             op = d['op']
+            if cause(d) == 'unexplained':
+                unexpl_divs.append((name, d))
             failed[op] = failed.get(op, 0) + 1
             executed[op] = executed.get(op, 0) + 1
             first_fail.setdefault(op, (name, d))
@@ -71,12 +95,10 @@ def build_report(ucode_dir=None, slow=False):
         else:
             d = full.divergences[0]
             mn = m.OPCODES.get(d['op'], ('?',))[0]
-            if d.get('int') or d['summary'].startswith('interrupt entry'):
-                cause = 'D-09 (interrupt sample vs I)'
+            if d['summary'].startswith('interrupt entry'):
                 mn = f'{(d.get("int") or "interrupt").upper()} entry'
-            else:
-                cause = attribution(d['op']) if d['op'] in m.OPCODES else 'undocumented'
-            verdict = (f'**FAIL** at #{d["i"]} ${d["pc0"]:04X} {mn} ({strict.status}); {cause}')
+            verdict = (f'**FAIL** at #{d["i"]} ${d["pc0"]:04X} {mn} ({strict.status}); '
+                       f'{cause(d)}')
         rows.append((name, total, full.instructions, len(full.divergences), verdict))
 
     out = []
@@ -141,15 +163,15 @@ def build_report(ucode_dir=None, slow=False):
       'Cause |')
     w('|---|---|---:|---|---|---|')
     for op in sorted(failed):
-        mn, mode = m.OPCODES[op]
+        mn, mode = m.OPCODES.get(op, ('?', '?'))
         name, d = first_fail[op]
         src = d['source']
         where = f'`{name}`:{src[1]}' if src else f'`{name}`'
         summ = d['summary'].replace('|', '\\|')
         w(f'| ${op:02X} | {mn} {mode} | {failed[op]} / {executed[op]} | {where} | {summ} | '
-          f'{attribution(op)} |')
-    unexplained = [op for op in failed if attribution(op) == 'unexplained']
-    w(f'\nUnexplained failures: {len(unexplained)}.\n')
+          f'{cause(d)} |')
+    n_unexpl = len(unexpl_divs)
+    w(f'\nUnexplained failures: {n_unexpl}.\n')
 
     w('## Interrupts\n')
     w('Programs carry their stimuli in `* SIM:` lines (`--irq N:M`, `--nmi N`); the ESP32 bridge '
@@ -161,7 +183,7 @@ def build_report(ucode_dir=None, slow=False):
         w('|---|---|---|---|')
         for name, d in int_divs:
             w(f'| `{name}` | #{d["i"]} ${d["pc0"]:04X} | {d["summary"].replace("|", chr(92) + "|")} '
-              f'| D-09 (interrupt sample vs I) |')
+              f'| {cause(d)} |')
         w('')
     else:
         w('No interrupt divergences.\n')

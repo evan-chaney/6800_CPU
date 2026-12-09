@@ -23,6 +23,8 @@ def parse_srec(text):
             raise SRecError(f'line {n}: length mismatch')
         if (sum(body) & 0xFF) != 0xFF:
             raise SRecError(f'line {n}: checksum')
+        if t == '1' and len(body) < 4 or t == '9' and len(body) < 3:
+            raise SRecError(f'line {n}: record too short for S{t}')
         if t == '1':
             segs.append((body[1] << 8 | body[2], body[3:-1]))
         elif t == '9':

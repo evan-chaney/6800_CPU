@@ -209,8 +209,11 @@ def main(argv=None):
         p.add_argument('prog')
         p.add_argument('-n', type=int, default=n_default,
                        help=f'instruction (microstep for "step") limit (default {n_default})')
-        p.add_argument('--ideal-reset', action='store_true',
+        g = p.add_mutually_exclusive_group()
+        g.add_argument('--ideal-reset', action='store_true',
                        help='skip the reset microcode: PC from $FFFE, I set (default: run it)')
+        g.add_argument('--board-reset', action='store_true',
+                       help='run the reset microcode (the default; kept for old scripts)')
         p.add_argument('--lenient', action='store_true',
                        help='bus contention, floating bus and loops become warnings')
         p.add_argument('--rx', help='bytes the ESP32 stub delivers on $8000')
@@ -259,7 +262,7 @@ def main(argv=None):
     try:
         return {'run': cmd_run, 'step': cmd_step, 'break': cmd_break,
                 'compare': cmd_compare}[args.cmd](args, prog)
-    except (FileNotFoundError, RefError) as e:
+    except (FileNotFoundError, RefError, ValueError) as e:
         print(f'setup error: {e}', file=sys.stderr)
         return 2
 
