@@ -9,7 +9,7 @@ Sources read (all in this repo, state of commit `4336872`; re-checked after reba
   `usim.py`, `ref6800.py`, `equiv.py`, `wai_test.py`, `system.py`, `asm6800.py`, `build_rom.py`,
   `boot.asm`, `README.md`, `out/*`).
 * All 28 KiCad schematic sheets (`*.kicad_sch`, KiCad 10 format, root `6800_CPU.kicad_sch`).
-* ESP32 bridge firmware/README (`cpu6800-bridge/`, `bridge-README.md`) for the I/O cross-check.
+* ESP32 bridge firmware/README (`cpu6800-bridge/`) for the I/O cross-check.
 
 Method for the schematic: KiCad CLI is not available for KiCad 10 files in this container, so
 the netlist was extracted with a small throw-away script (S-expression parse, pin transforms,

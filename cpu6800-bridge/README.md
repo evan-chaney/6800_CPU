@@ -34,6 +34,8 @@ After editing anything in `web/`: `python3 tools/build_web.py` (the build embeds
 <path to u6800>` then `build_web.py`.
 
 ## USB console
+The monitor commands are in `../MONITOR.md`; example programs to upload are in `../examples/`.
+
 Passthrough to the 6800 monitor by default. **Ctrl-]** toggles bridge commands:
 `wifi <ssid> [password]`, `status`, `break`, `irq on|off`, `log on|off`, `reboot`, `exit`.
 Wi-Fi credentials set here are stored in NVS and override the menuconfig defaults.
@@ -76,8 +78,8 @@ Browser -> bridge: binary = keystrokes; text JSON `{"cmd":"take"|"break"|"abort"
 `tools/host_test`: builds the protocol code (`ctrl.c`, `loader_sm.c`) for the PC and
 runs it against the real boot ROM on the Python simulators:
 ```
-cd tools/host_test && make test U6800=../../../u6800        # reference CPU
-python3 test_loader.py --u6800 ../../../u6800 --micro          # microcode simulator
+cd tools/host_test && make test U6800=../../../6800_microcode_bootrom/u6800        # reference CPU
+python3 test_loader.py --u6800 ../../../6800_microcode_bootrom/u6800 --micro          # microcode simulator
 ```
 Covers POST ENQ/ACK and IRQ, upload + autorun, a line corrupted in transit
 (retried), no monitor prompt (clear failure), and bad files.

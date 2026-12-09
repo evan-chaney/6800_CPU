@@ -8,7 +8,7 @@ corrupted line, and the failure path when no monitor prompt appears.
 import argparse, ctypes, os, sys
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--u6800', default=os.path.join(os.path.dirname(__file__), '../../../u6800'))
+ap.add_argument('--u6800', default=os.path.join(os.path.dirname(__file__), '../../../6800_microcode_bootrom/u6800'))
 ap.add_argument('--micro', action='store_true', help='use the microcode simulator (slower)')
 args = ap.parse_args()
 U = os.path.abspath(args.u6800)
