@@ -1,0 +1,88 @@
+// Browser smoke test for the built site (web/dist), with Playwright and Chromium.
+//
+//   python3 web/build.py [--local-pyodide DIR]
+//   node web/ui_test.js
+//
+// Serves web/dist on a free port, then checks: the page comes up at the monitor prompt; each
+// of the 16 digit values lights exactly the hex-font segments in both digits (the display
+// shows $00, $11, ... $FF, each written by a small ROM program); the one-light-per-bit register
+// view shows A's bits; the flags have tooltips; no page errors. Exit code 0 = pass.
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const DIST = path.join(__dirname, 'dist');
+const FONT = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg',
+              'abcdfg', 'abcefg', 'cdefg', 'adef', 'bcdeg', 'adefg', 'aefg'];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
+                '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm',
+                '.zip': 'application/zip' };
+
+function serve() {
+  const server = http.createServer((req, res) => {
+    const rel = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
+    const file = path.join(DIST, rel.endsWith('/') ? rel + 'index.html' : rel);
+    if (!file.startsWith(DIST) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((resolve) => server.listen(0, () => resolve(server)));
+}
+
+(async () => {
+  const fail = [];
+  const server = await serve();
+  const url = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(url);
+  await page.waitForSelector('#loading.hidden', { state: 'attached', timeout: 180000 });
+  await page.waitForTimeout(300);
+  if (!(await page.textContent('#term')).includes('MONITOR')) fail.push('no monitor banner');
+
+  // for each value: a ROM program that writes $vv to the display and stops (BRA *)
+  for (let v = 0; v < 16; v++) {
+    const vv = (v * 0x11).toString(16).toUpperCase().padStart(2, '0');
+    await page.fill('#src', `        ORG $E000\nSTART   LDAA #$${vv}\n        STAA $8002\n` +
+                            '        BRA *\n        ORG $FFFE\n        FDB START\n');
+    await page.click('#loadrun');
+    await page.waitForFunction((want) => document.getElementById('disphist').textContent
+      .startsWith(want), `J13 $${vv}`, { timeout: 10000 }).catch(() => fail.push(`value ${vv} never shown`));
+    for (const digit of ['led1', 'led2']) {
+      const lit = await page.$$eval(`#display .seg.on[id^="${digit}-"]`, (els) => els.map((e) => e.id.split('-')[1]));
+      const got = lit.sort().join('');
+      if (got !== FONT[v]) fail.push(`${digit} value ${vv}: lit ${got}, want ${FONT[v]}`);
+    }
+  }
+  // the last program left A = $FF; the LED view shows its 8 bits lit, PC's 16 bits
+  await page.check('#regleds');
+  await page.waitForTimeout(200);
+  const rows = await page.$$eval('#regs .ledrow', (els) => els.map((e) =>
+    [...e.querySelectorAll('.led')].map((l) => (l.classList.contains('on') ? '1' : '0')).join('')));
+  if (rows.length !== 12) fail.push(`LED rows: ${rows.length}`);
+  if (rows[1] !== '11111111') fail.push(`A as LEDs: ${rows[1]}`);
+  if (!rows[0] || rows[0].length !== 16) fail.push(`PC as LEDs: ${rows[0]}`);
+  await page.uncheck('#regleds');
+  // buses: 16 address lights, 8 data lights; the address bus is MAR
+  const bus = await page.$$eval('#buses .ledrow', (els) => els.map((e) => e.querySelectorAll('.led').length));
+  if (bus.join(',') !== '16,8') fail.push(`bus lights: ${bus}`);
+  const mar = (await page.$$eval('#regs .v', (els) => els.map((e) => e.textContent)))[7];
+  if (!(await page.textContent('#buses')).includes('$' + mar)) fail.push(`address bus != MAR ${mar}`);
+  // each condition code flag and status line has a tooltip that names it and its state
+  const tips = await page.$$eval('#flags .flag, #lines .flag', (els) =>
+    els.map((e) => [e.textContent, e.title, e.classList.contains('on')]));
+  if (tips.length !== 12) fail.push(`flag tooltips: ${tips.length} flags`);
+  for (const [name, title, on] of tips) {
+    if (!title.startsWith(name.split(' ')[0])) fail.push(`flag ${name}: tooltip '${title}'`);
+    if (!title.endsWith(on ? 'Now: set.' : 'Now: clear.')) fail.push(`flag ${name}: state in tooltip`);
+  }
+  if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
+  await browser.close();
+  server.close();
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips');
+  process.exit(fail.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

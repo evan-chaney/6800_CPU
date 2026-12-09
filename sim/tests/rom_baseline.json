@@ -1,12 +1,12 @@
 {
   "_comment": "SHA-256 of the ROM images. Regenerate with: python -m sim6800.tools.update_baseline",
   "images": {
-    "ucode_rom0.bin": "7e9644a4b3a6ccb71d36268dc1f1c067a47a5e28be262ddcc6c49395619923c8",
-    "ucode_rom1.bin": "3424205da0da07fd6aa6bf7cb18d71ec4bd43a7e79f6b8e4e97712203c101335",
-    "ucode_rom2.bin": "5e7e059305ca5df4132ecd05c5385bea4fd0933d1093d0a966d052728711590c",
-    "ucode_rom3.bin": "d3b4145af656c1dd3bcbd06d98c54a0fb8186c349cb8e6c11d068579adb5dda5",
-    "ucode_rom4.bin": "d8694b3d7f540fb64196665a54d19be69fa341e7a3fbe39af3eac152c68072a6",
-    "ucode_rom5.bin": "500648edf4bbc2adf4db7184f7e333782825153ab9dc6729f535a1c1699ad24b",
+    "ucode_rom0.bin": "01c42825e43be8e63d402f4db5f28a81a5ca2b5df43fc6aa19a1aaec2f689074",
+    "ucode_rom1.bin": "bee04aaadb1a616ab19f6663afd20a3ac3782d51a6267b633d3274f53efeaafb",
+    "ucode_rom2.bin": "7f94a7465f59b92ab86c04c4994448e010458326e215f8005718bbfcb6c45400",
+    "ucode_rom3.bin": "ad1e24d24d5cd238604b7b97539871f9f5a8bf0b0feaa7d05317acadd0d1ba15",
+    "ucode_rom4.bin": "ba2360d43655281564b7901b0b3ff8a0fe1ec3bb2d7e77a6f3e1ceddd7008110",
+    "ucode_rom5.bin": "a497c27e2d1a2d3091906a0f32da84ad0ab2189cdda870687f8c185c6e9af217",
     "boot.bin": "d4af88a0cba99dcb561a949d45fe4e858b78b214fcf376cde818f7b0361d7e6f"
   }
 }

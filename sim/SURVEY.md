@@ -76,6 +76,11 @@ Baseline (regenerated into a scratch directory with `python3 ucode_gen.py <dir>`
 | `ucode_rom5.bin` | `500648edf4bbc2adf4db7184f7e333782825153ab9dc6729f535a1c1699ad24b` |
 | `boot.bin` (program ROM) | `d4af88a0cba99dcb561a949d45fe4e858b78b214fcf376cde818f7b0361d7e6f` |
 
+> **Update 2026-12-05:** these are now the *legacy* images. The microcode workarounds were applied
+> to `ucode_gen.py` (`CFG` = the board as drawn) and `out/` was regenerated; the new hashes are in
+> `tests/test_roms.py` and `REPORT.md`. `ucode_gen` with `LEGACY_CFG` still reproduces the six
+> hashes above byte for byte. `boot.bin` is unchanged.
+
 ---
 
 ## 2. Control-word bit map (schematic vs `ucode_gen.SIGNALS`)
@@ -440,9 +445,9 @@ Segment a never lights. "1" and "7" differ only in the DP.
 
 **Digit placement** (from `6800_CPU.kicad_pcb`, D-16): LED1 (low nibble) is at x = 38.0 mm and
 LED2 (high nibble) at x = 58.2 mm, both rotated −90°, below the upright `DISPLAY` silkscreen.
-With the standard SA56-11 pinout, both digits are mounted **upside down** relative to that text:
-pin 1 sits at the top right of each digit. Read with the silkscreen upright, the low nibble is on
-the left. Read with the board turned so the digits are upright, the high nibble is on the left.
+Survey-time observation: with the standard SA56-11 pinout the digits looked upside down
+relative to that text. The board's owner has since resolved this as not an issue (D-16 in
+`DISCREPANCIES.md`); the display reads high nibble on the left.
 
 The simulator will model J13 exactly (the raw byte). It will also expose the eight segment
 lines per digit as wired, computed from the JEDEC fuse map and the board wiring above, with no
@@ -530,13 +535,17 @@ survey alone:
 ## 11. Questions for you
 
 1. **Hexseg** (answered by `f9e5dd5`, but raises D-15/D-16): the GAL pin order doesn't match the
-   board wiring, and the digits appear to be mounted upside down. The simulator will reproduce
-   the board as built. Please confirm the board you have matches the schematic and PCB here: has
+   board wiring (D-15, fixed in the PLD); the digit orientation (D-16) was resolved as not an
+   issue. The simulator will reproduce the board as built. Please confirm the board you have matches the schematic and PCB here: has
    the GAL been reprogrammed or rewired?
 2. **D-09 race** (interrupt sample vs I-flag update in the same UEND step): model it as
    "sample sees the old I" (what usim does), or flag it as indeterminate?
 3. **Undocumented opcodes**: should the harness treat executing a non-6800 opcode as a
    test failure, or just run the microcode?
+   **Answered 2026-12-08: a failure.** The lockstep harness, `sim6800 run` and the web page
+   stop on one (`--allow-undocumented` overrides it on the command line).
 4. The netlist extractor written for this survey (about 250 lines, standard library only) could be
    committed under `sim/tools/` so `SURVEY.md` claims are reproducible and the simulator's
    refdes citations can be checked automatically. OK to include it in Phase 1/2?
+   **Done 2026-12-08:** `sim/tools/kinet.py` (extractor), `sim/tools/netq.py` (queries) and
+   `sim/tests/test_netlist.py` (schematic facts the model depends on).

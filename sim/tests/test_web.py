@@ -1,0 +1,115 @@
+"""sim6800.web.Session: the API the browser worker calls."""
+import json
+import os
+
+import pytest
+
+from sim6800 import paths
+from sim6800.web import Session, boot_snapshot
+
+
+@pytest.fixture(scope='module')
+def snapshot():
+    return json.dumps(boot_snapshot())
+
+
+def test_snapshot_is_at_the_monitor_prompt(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    st = json.loads(s.state())
+    text = bytes(b for b in st['tx'] if isinstance(b, int)).decode()
+    assert 'MONITOR' in text and text.endswith('>')
+    assert st['display']['latch'] == 0xFF
+
+
+def test_ram_program_runs_through_g(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    src = open(os.path.join(paths.REPO, 'examples', '1_count.asm')).read().replace(
+        '$6000', '$0001')
+    r = json.loads(s.assemble(src))
+    assert r['ok'] and not r['rom'] and r['start'] == 0x100
+    s.load_and_run()
+    st = json.loads(s.run(400000, 10000))
+    assert st['display']['history'][-3:] and st['display']['latch'] not in (None, 0xFF)
+    assert st['regs']['pc'] in range(0x100, 0x110)
+
+
+def test_rom_program_resets_into_it():
+    s = Session()
+    r = json.loads(s.assemble('        ORG $E000\nSTART   LDAA #$5A\n        STAA $8002\n'
+                              '        BRA *\n        ORG $FFFE\n        FDB START\n'))
+    assert r['ok'] and r['rom']
+    s.load_and_run()
+    st = json.loads(s.run(1000, 1000))
+    assert st['display']['latch'] == 0x5A
+
+
+def test_assembler_error_is_reported():
+    r = json.loads(Session().assemble('        LDAA #$1G\n'))
+    assert not r['ok'] and 'line' in r['error']
+
+
+def test_step_and_microstep_traces(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    st = json.loads(s.step())
+    assert st['trace'] and st['trace'][-1]['uend']
+    st = json.loads(s.microstep())
+    assert len(st['trace']) == 1 and st['micro']['step'] == 0
+
+
+def test_nmi_wakes_wai(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.assemble(open(os.path.join(paths.REPO, 'examples', '3_button.asm')).read())
+    s.load_and_run()
+    st = json.loads(s.run(10**6, 10000))
+    assert st['status'] == 'wai'
+    s.nmi()
+    st = json.loads(s.run(10**6, 10000))
+    assert st['status'] == 'wai' and st['display']['latch'] == 0x01
+
+
+def test_load_via_monitor_types_L_and_the_records(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.assemble(open(os.path.join(paths.REPO, 'examples', '1_count.asm')).read().replace(
+        '$6000', '$0001'))
+    s.load_via_monitor()
+    st = json.loads(s.run(10**6, 20000))
+    assert st['regs']['pc'] in range(0x100, 0x110)
+    text = bytes(b for b in json.loads(s.state())['tx'] if isinstance(b, int))
+    assert st['display']['latch'] not in (None, 0xFF)          # counting
+    assert s.runner.script.done
+
+
+def test_type_lines_and_microstep_breakpoint(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.type_lines('D0100\nM0100')
+    text = b''
+    for _ in range(5):
+        st = json.loads(s.run(200000, 5000))
+        text += bytes(b for b in st['tx'] if isinstance(b, int))
+    assert b'0170 ' in text and b'>M0100' in text
+    s.set_micro_breaks([(0x86 << 5) | 2])         # LDAA immediate, first step after fetch
+    s.assemble('        ORG $E000\nSTART   LDAA #$5A\n        BRA *\n'
+               '        ORG $FFFE\n        FDB START\n')
+    s.load_and_run()
+    st = json.loads(s.run(10**5, 5000))
+    assert 'microstep breakpoint' in st['message']
+    assert st['next']['block'] == 0x86 and st['next']['step'] == 2
+
+
+def test_datapath_summary(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    st = json.loads(s.microstep())                 # fetch step 0: MAR <- PC, PC_INC
+    dp = st['datapath']
+    assert dp['executed'] and dp['blocks']['MAR']['state'] == ['load']
+    assert dp['blocks']['PC']['state'] == ['count']
+    st = json.loads(s.microstep())                 # fetch step 1: MEM -> IR
+    dp = st['datapath']
+    assert dp['blocks']['MEM']['state'] == ['drive'] and 'IR' in dp['blocks']
+    assert dp['bus_a'] is not None

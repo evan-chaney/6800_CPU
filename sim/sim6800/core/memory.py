@@ -16,6 +16,10 @@ ESP32 side (not on the schematic as logic; an ideal stub, same as the reference 
 ``tools/emu6800/board6800.c``): it re-arms TX_EMPTY before the next step, and keeps RX_READY set
 while bytes are queued. An empty RX read returns the last byte received (0 if none), which is
 what U48 would still hold.
+
+``layout='fpga'`` is the standalone FPGA version (fpga/): RAM only at $0000-$1FFF (8 KB) and
+$7C00-$7FFF (1 KB, the monitor's stack, vectors and workspace); the rest of $0000-$7FFF drives
+nothing. I/O and ROM are as on the board.
 """
 from .display import Display
 
@@ -34,8 +38,18 @@ def region(addr):
     return 'rom'
 
 
+def region_fpga(addr):
+    if addr < 0x2000 or 0x7C00 <= addr < 0x8000:
+        return 'ram'
+    if addr < RAM_END:
+        return 'none'
+    return region(addr)
+
+
 class Memory:
-    def __init__(self, display=None):
+    def __init__(self, display=None, layout='board'):
+        self.layout = layout
+        self.region = {'board': region, 'fpga': region_fpga}[layout]
         self.ram = bytearray(0x8000)
         self.rom = bytearray([0xFF]) * 0x2000
         self.ram_init = bytearray(0x8000)    # 1 = written or loaded
@@ -52,7 +66,7 @@ class Memory:
         """Load bytes into RAM or ROM (S-record loader). Anything else is an error."""
         for i, b in enumerate(data):
             a = (addr + i) & 0xFFFF
-            r = region(a)
+            r = self.region(a)
             if r == 'ram':
                 self.ram[a] = b
                 self.ram_init[a] = 1
@@ -86,7 +100,7 @@ class Memory:
     def peek(self, addr):
         """Value the device drives for a read at ``addr`` with no side effects, or None if
         nothing drives the bus."""
-        r = region(addr)
+        r = self.region(addr)
         if r == 'ram':
             return self.ram[addr]
         if r == 'rom':
@@ -104,7 +118,7 @@ class Memory:
 
     def read_side_effects(self, addr):
         """Mid-step edge of a MEM-sourced step. Returns an event tuple or None."""
-        r = region(addr)
+        r = self.region(addr)
         if r == 'io_data':
             if self.rx_queue:
                 b = self.rx_queue.pop(0)
@@ -123,7 +137,7 @@ class Memory:
     def write(self, addr, value):
         """RAM write / TX at CLOCK rising. Returns an event tuple or None.
         (Display writes are handled by ``display_write`` at the mid-step edge.)"""
-        r = region(addr)
+        r = self.region(addr)
         value &= 0xFF
         if r == 'ram':
             self.ram[addr] = value
@@ -140,7 +154,7 @@ class Memory:
         return ('nullw', addr, value)
 
     def display_write(self, addr, value):
-        if region(addr) == 'io_disp':
+        if self.region(addr) == "io_disp":
             self.display.write(value)
             return ('disp', addr, value & 0xFF)
         return None

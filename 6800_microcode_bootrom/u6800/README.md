@@ -4,9 +4,9 @@ All tools are plain Python 3, no packages needed.
 
 | File | What it does |
 |---|---|
-| `ucode_gen.py` | Microcode generator. Writes `out/ucode_rom0..5.bin/.hex` (one per AT28C64B) and `out/ucode_listing.txt`. Bit positions come from the CTRL Signal Registry sheet (48 bits, 6 ROMs). Unconfirmed board details are switches in `CFG`. |
+| `ucode_gen.py` | Microcode generator. Writes `out/ucode_rom0..5.bin/.hex` (one per AT28C64B) and `out/ucode_listing.txt`. Bit positions come from the CTRL Signal Registry sheet (48 bits, 6 ROMs). Board details are switches in `CFG`; since 2026-12-05 they describe the board as drawn (MAR readback via the mux, PC load byte select, shift carry tap, shift V from the stored C, DAA carry, interrupt sample vs I flag; see `sim/DISCREPANCIES.md`). `LEGACY_CFG` gives the images from before. |
 | `m6800.py` | 197-opcode table shared by everything. |
-| `usim.py` | Microstep simulator. Runs the ROM images byte for byte (mid-step latch commits, counters and '299 on the step boundary, INT_TAKING retimed). |
+| `usim.py` | Microstep simulator. Runs the ROM images byte for byte (mid-step latch commits, counters and '299 on the step boundary, INT_TAKING retimed). Follows the same `CFG` switches. The schematic-level model with two-phase timing, bus checks and lockstep against a reference emulator is `sim/` at the repo root. |
 | `ref6800.py` | Instruction-level reference 6800 (golden model). |
 | `equiv.py` | Random equivalence test: every opcode, random registers/memory, microcode vs reference. |
 | `asm6800.py` | Two-pass assembler. Motorola syntax, `INCLUDE`, `-D NAME=value`, `LBxx` long branches. Outputs ROM-window binary, Intel HEX, S19, listing, symbols. |
@@ -24,6 +24,7 @@ python3 system.py micro /tmp/boot_sim.bin
 
 ## Burning
 (Programmer and step-by-step: `../../ROMBurner/README.md`.)
+* The images in `out/` changed on 2026-12-05 (microcode workarounds for the board as drawn). Burn all six microcode ROMs together; the program ROM `boot.hex` did not change.
 * `out/ucode_romN.hex` -> microcode ROM N (8 KB each, address = block<<5 | step).
 * `out/boot.hex` -> program ROM (AT28C64B at $E000; file offset 0 = $E000).
 

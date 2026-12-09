@@ -15,6 +15,7 @@ class Program:
     mem: dict                                    # address -> byte
     symbols: dict                                # NAME -> value
     lines: dict = field(default_factory=dict)    # address -> (file, line, text, bytes)
+    sim_args: list = field(default_factory=list) # options from '* SIM:' comment lines
 
     def srec(self):
         return to_srec(self.mem, self.symbols.get('START', 0))
@@ -50,7 +51,11 @@ def assemble(path, defines=None):
         for (addr, bs, raw), (fn, ln, _r) in zip(a.listing, src):
             if addr is not None and bs:
                 lines[addr] = (os.path.basename(fn), ln, raw.strip(), list(bs))
-    return Program(os.path.basename(path), dict(a.mem), dict(a.sym), lines)
+    sim_args = []
+    for raw in text:
+        if raw.startswith('* SIM:'):
+            sim_args += raw[len('* SIM:'):].split()
+    return Program(os.path.basename(path), dict(a.mem), dict(a.sym), lines, sim_args)
 
 
 def read_symbols(path):

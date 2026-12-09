@@ -18,6 +18,14 @@ ESP-IDF **v5.3**.
   on-board LED for Wi-Fi (blinking = connecting, solid = connected).
 - **Firmware update** from the page (two OTA slots).
 
+## Security: bench use only
+The firmware's web server has **no authentication**. Anyone on the same Wi-Fi network can open
+the page, type into the 6800's serial port, pull the Break/IRQ lines, `POST /upload` a program
+that runs on the CPU, and `POST /ota` any firmware image (it is not signed or checked beyond
+what ESP-IDF's OTA does). Use it on a network you trust, never on a shared, public or
+internet-facing one, and do not port-forward it. Anything beyond a private bench needs a
+password or token on `/ws`, `/upload` and `/ota` first.
+
 ## Build and flash
 ```
 idf.py set-target esp32s2

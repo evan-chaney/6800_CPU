@@ -1,0 +1,419 @@
+// UI thread: renders the state the worker sends and forwards input to it.
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const hex = (v, n) => v.toString(16).toUpperCase().padStart(n, '0');
+const worker = new Worker('worker.js', { type: 'module' });
+worker.postMessage({ cmd: 'init', config: self.SIM_CONFIG });
+let running = false;
+let examples = [];
+let breakpoints = new Set();
+// Tooltips for the condition code flags and the status lines (CPU panel).
+const CCR_BIT = { h: 5, i: 4, n: 3, z: 2, v: 1, c: 0 };
+const FLAG_TIPS = {
+  h: 'H, half carry: set when an add carries out of bit 3 into bit 4. ' +
+     'Only ABA, ADD and ADC change it; DAA uses it to correct BCD results.',
+  i: 'I, interrupt mask: while set, IRQ is ignored (NMI, SWI and RESET are not masked). ' +
+     'SEI sets it, CLI clears it; taking an interrupt sets it, RTI restores it.',
+  n: 'N, negative: a copy of bit 7 of the result, so set when the result is negative ' +
+     'as a signed number. 16-bit results (CPX, LDX, LDS) use bit 15.',
+  z: 'Z, zero: set when the result is zero (all 8 or 16 bits). ' +
+     'BEQ branches when it is set, BNE when it is clear.',
+  v: 'V, overflow: set when a signed (two\'s complement) result does not fit, e.g. ' +
+     '$7F + 1. BLT, BGE, BGT and BLE use it with N; BVS and BVC test it alone.',
+  c: 'C, carry: set by a carry out of bit 7 on add, a borrow on subtract or compare, ' +
+     'or the bit shifted out by a shift or rotate. BCS/BLO and BCC/BHS test it.',
+};
+const LINE_TIPS = {
+  halt: 'HALT: the CPU is stopped in WAI, waiting for an interrupt.',
+  irq: 'IRQ: the interrupt request line is active (from the IRQ button, a program\'s ' +
+       '* SIM: stimulus or the ESP32 bridge). It is only taken while I is clear.',
+  nmi_pending: 'NMI pend: an NMI edge has been latched and will be taken at the end of ' +
+               'the current instruction.',
+  int_taking: 'INT_TAKING: the CPU is running an interrupt entry sequence ' +
+              '(pushing registers and fetching the vector).',
+  reset_latch: 'RESET_LATCH: a reset is latched; the next sequence is the reset microcode, ' +
+               'which loads PC from $FFFE.',
+  rx_ready: 'RX ready: a received serial byte is waiting to be read from SDATA ($8000); bit 0 of SSTAT ($8001).',
+};
+function flagSpan(name, on, tip) {
+  const t = (tip + (on ? ' Now: set.' : ' Now: clear.')).replace(/"/g, '&quot;');
+  return `<span class="flag${on ? ' on' : ''}" title="${t}">${name}</span>`;
+}
+
+let lastRegs = {};
+let termItems = [];       // characters (strings of length 1) and {ctl: 'ENQ'} items
+
+// ---- 7-segment display (SVG built once) ---------------------------------------------------
+function buildDisplay() {
+  const svg = $('display');
+  const H = (y) => `14,${y} 18,${y - 4} 42,${y - 4} 46,${y} 42,${y + 4} 18,${y + 4}`;
+  const V = (x, y1, y2) => `${x},${y1} ${x + 4},${y1 + 4} ${x + 4},${y2 - 4} ${x},${y2} ${x - 4},${y2 - 4} ${x - 4},${y1 + 4}`;
+  const segs = { a: H(10), g: H(50), d: H(90), f: V(12, 12, 48), b: V(48, 12, 48),
+                 e: V(12, 52, 88), c: V(48, 52, 88) };
+  let out = '';
+  for (const digit of ['led2', 'led1']) {
+    out += `<g id="${digit}-grp">`;   // not "-g": that is segment g's id
+    for (const [name, pts] of Object.entries(segs))
+      out += `<polygon class="seg" id="${digit}-${name}" points="${pts}"/>`;
+    out += `<circle class="seg" id="${digit}-dp" cx="56" cy="93" r="4"/></g>`;
+  }
+  svg.innerHTML = out;
+  // reading order: LED2 (high nibble) on the left, LED1 (low nibble) on the right
+  $('led2-grp').setAttribute('transform', 'translate(12,5)');
+  $('led1-grp').setAttribute('transform', 'translate(82,5)');
+  $('j13').innerHTML = [7, 6, 5, 4, 3, 2, 1, 0].map((b) =>
+    `<div><div class="led" id="j13-${b}"></div><div class="bit">${b}</div></div>`).join('');
+}
+
+function renderDisplay(d) {
+  for (const digit of ['led1', 'led2']) {
+    const lit = new Set(d[digit] || []);
+    for (const s of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'])
+      $(`${digit}-${s}`).classList.toggle('on', lit.has(s));
+  }
+  for (let b = 0; b < 8; b++)
+    $(`j13-${b}`).classList.toggle('on', d.latch !== null && ((d.latch >> b) & 1) === 1);
+  $('disphist').textContent = d.latch === null ? 'display not written yet'
+    : 'J13 $' + hex(d.latch, 2) + '   history: ' + d.history.map((v) => hex(v, 2)).join(' ');
+}
+
+// ---- buses ----------------------------------------------------------------------------------
+function ledRow(v, bits) {
+  let row = '';
+  for (let b = bits - 1; b >= 0; b--)
+    row += `<span class="led${v !== null && (v >> b) & 1 ? ' on' : ''}${b % 4 === 0 && b ? ' gap' : ''}" title="bit ${b}"></span>`;
+  return `<span class="ledrow">${row}</span>`;
+}
+function renderBuses(b) {
+  // The data bus is only driven during a microstep: show the last one. In its second half the
+  // bus can differ (registers latched at the mid-step edge). Floating = pull-ups R6-R13 ($FF).
+  const d = b.data_b !== null ? b.data_b : b.data_a;
+  const dtext = d === null ? '<span class="dim">not driven: pull-ups read $FF</span>'
+    : `$${hex(d, 2)} <span class="dim">from ${b.driver || '?'}` +
+      (b.data_a !== null && b.data_b !== null && b.data_a !== b.data_b
+        ? `, $${hex(b.data_a, 2)} in the first half` : '') + '</span>';
+  $('buses').innerHTML =
+    `<div class="busrow"><span class="n">address</span>${ledRow(b.address, 16)}` +
+    `<span class="v" title="the address bus is the MAR register's outputs, A15-A0">$${hex(b.address, 4)}</span><span class="dim">= MAR</span></div>` +
+    `<div class="busrow"><span class="n">data</span>${ledRow(d === null ? 0xFF : d, 8)}` +
+    `<span class="v">${dtext}</span></div>`;
+}
+
+// ---- terminal -------------------------------------------------------------------------------
+function clearTerm() {
+  termItems = [];
+  $('term').innerHTML = '<span class="cursor"> </span>';
+}
+
+// Terminal contents are a list of items: one-character strings and {ctl: 'ENQ'} objects for the
+// bridge's control bytes. Backspace and truncation only ever remove whole items.
+function termApply(list, incoming) {
+  for (const it of incoming) {
+    if (typeof it === 'string') list.push({ ctl: it });               // bridge control byte
+    else if (it === 13) continue;                                     // CR: LF follows
+    else if (it === 8) { if (list.length && typeof list[list.length - 1] === 'string') list.pop(); }
+    else list.push(String.fromCharCode(it));
+  }
+  return list.length > 20000 ? list.slice(-15000) : list;
+}
+
+function termHtml(list) {
+  return list.map((t) => typeof t !== 'string' ? `<span class="ctl">&lt;${t.ctl}&gt;</span>`
+    : t === '&' ? '&amp;' : t === '<' ? '&lt;' : t).join('');
+}
+
+function termAppend(items) {
+  if (!items.length) return;
+  termItems = termApply(termItems, items);
+  const term = $('term');
+  term.innerHTML = termHtml(termItems) + '<span class="cursor"> </span>';
+  term.scrollTop = term.scrollHeight;
+}
+
+// ---- state ----------------------------------------------------------------------------------
+let lastState = null;
+function render(st) {
+  lastState = st;
+  const s = $('status');
+  s.textContent = { running: 'running', wai: 'WAI (clock stopped)', fault: 'fault',
+                    stopped: 'stopped' }[st.status] || st.status;
+  s.className = 'pill ' + st.status;
+  const c = st.counts;
+  $('counts').textContent = `${c.instructions.toLocaleString()} instr · ` +
+    `${c.microsteps.toLocaleString()} µsteps` +
+    (running && c.rate > 0 ? ` · ${Math.round(c.rate).toLocaleString()} µsteps/s` : '');
+  $('msg').textContent = st.message || '';
+  $('msg').className = 'msg' + (st.status === 'fault' ? ' err' : '');
+  renderDisplay(st.display);
+  renderBuses(st.buses);
+  termAppend(st.tx);
+
+  const r = st.regs;
+  // name, value, hex digits, bits (the step counter is 5 bits: U56 + U67 Q0)
+  const regs = [['PC', r.pc, 4, 16], ['A', r.a, 2, 8], ['B', r.b, 2, 8], ['X', r.x, 4, 16],
+                ['SP', r.sp, 4, 16], ['CC', r.cc, 2, 8], ['IR', r.ir, 2, 8], ['MAR', r.mar, 4, 16],
+                ['TEMP', r.temp, 2, 8], ['R', r.r, 2, 8], ['299', r.q, 2, 8], ['step', r.step, 2, 5]];
+  const changed = (n, v) => lastRegs[n] !== undefined && lastRegs[n] !== v;
+  const leds = $('regleds').checked;
+  $('regs').className = leds ? 'regs bits' : 'regs';
+  $('regs').innerHTML = regs.map(([n, v, w, bits]) => {
+    const head = `<span class="n">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${hex(v, w)}</span>`;
+    if (!leds) return head;
+    let row = '';
+    for (let b = bits - 1; b >= 0; b--)
+      row += `<span class="led${(v >> b) & 1 ? ' on' : ''}${b % 4 === 0 && b ? ' gap' : ''}" title="bit ${b}"></span>`;
+    return head + `<span class="ledrow">${row}</span>`;
+  }).join('');
+  lastRegs = Object.fromEntries(regs.map(([n, v]) => [n, v]));
+  $('flags').innerHTML = ['h', 'i', 'n', 'z', 'v', 'c'].map((f) => flagSpan(
+    f.toUpperCase(), st.flags[f], FLAG_TIPS[f] + ' Bit ' + CCR_BIT[f] + ' of the CCR.')).join('');
+  const L = st.lines;
+  $('lines').innerHTML = [['HALT', L.halt, 'halt'], ['IRQ', L.irq, 'irq'],
+    ['NMI pend', L.nmi_pending, 'nmi_pending'], ['INT_TAKING', L.int_taking, 'int_taking'],
+    ['RESET_LATCH', L.reset_latch, 'reset_latch'], ['RX ready', L.rx_ready, 'rx_ready']]
+    .map(([n, v, k]) => flagSpan(n, v, LINE_TIPS[k])).join('');
+
+  $('disasm').innerHTML = st.disasm.map((d) =>
+    `<div class="${d.pc ? 'pc' : ''}${breakpoints.has(d.addr) ? ' bp' : ''}" data-addr="${d.addr}">` +
+    `${hex(d.addr, 4)}  ${d.bytes.padEnd(9)} ${d.text.padEnd(16)} <span class="src">${escapeHtml(d.src)}</span></div>`).join('');
+
+  const nx = st.next;
+  const f = nx.fields;
+  $('next').innerHTML =
+    `next microstep: ROM $${hex(nx.addr, 4)} = block $${hex(nx.block, 2)} step ${nx.step}` +
+    `  word ${nx.raw.match(/../g).join(' ')}` +
+    `<table><tr><td class="k">bus source</td><td>${f.src || '— (pull-ups $FF)'}</td>` +
+    `<td class="k">destination</td><td>${f.dst || '—'}</td><td class="k">byte</td><td>${f.byte}</td></tr>` +
+    `<tr><td class="k">ALU</td><td>${f.alu}${f.inv ? ' inv' : ''}${f.cin ? ' +C' : ''} B=${f.b}</td>` +
+    `<td class="k">MAR</td><td>${f.mar_ld ? '← ' + f.mar_sel : '—'}</td>` +
+    `<td class="k">shifter</td><td>${f.shift}</td></tr></table>` +
+    `<div class="sigs">${nx.signals.map((n) => `<span class="sig">${n}</span>`).join('')}</div>`;
+  $('trace').textContent = st.trace.length ? st.trace.map((t) => t.text).join('\n')
+    : 'Use Step or Microstep to see each microstep: ROM address, block.step, control word,\n' +
+      'bus value in each half of the step, bus driver, registers and active signals.';
+
+  if (st.memory) renderMemory(st.memory);
+  renderDatapath(st.datapath);
+}
+
+// ---- datapath block diagram ------------------------------------------------------------------
+// Blocks above the bus (top) and below it (bottom); each has a wire to the bus.
+const DP_TOP = [['A', 20, 70], ['B', 95, 70], ['TEMP', 170, 70], ['ALU', 245, 110],
+                ['R', 365, 70], ['SHIFT', 440, 75, "'299"], ['CCR', 525, 70], ['IR', 600, 65],
+                ['VEC', 675, 65]];
+const DP_BOT = [['PC', 20, 70], ['SP', 95, 70], ['X', 170, 70], ['MAR', 245, 110],
+                ['MEM', 365, 175, 'MEM (RAM/ROM/IO)'], ['SEQ', 550, 190, 'sequencer']];
+function renderDatapath(dp) {
+  const svg = $('dpsvg');
+  if (!dp) { svg.innerHTML = ''; return; }
+  $('dpwhere').textContent = (dp.executed ? 'executed: ' : 'next: ') + dp.where;
+  const B = dp.blocks;
+  const cls = (name) => (B[name] ? B[name].state.join(' ') : '');
+  const note = (name) => (B[name] ? B[name].note : '');
+  const fit = (s, w) => (s.length * 7.2 > w - 8 ? s.slice(0, Math.floor((w - 8) / 7.2) - 1) + '…' : s);
+  const busOn = Object.values(B).some((b) => b.state.includes('drive'));
+  const busVal = dp.bus_a === null ? (busOn ? '' : 'not driven ($FF pull-ups)')
+    : `$${hex(dp.bus_a, 2)}` + (dp.bus_b !== null && dp.bus_b !== dp.bus_a ? ` then $${hex(dp.bus_b, 2)}` : '');
+  let out = `<rect class="bus${busOn ? ' on' : ''}" x="10" y="112" width="740" height="22" rx="4"/>` +
+    `<text class="bustext" x="18" y="128">DATA BUS ${busVal}</text>`;
+  const block = (name, x, w, y, label) => {
+    const c = cls(name);
+    const wireY = y < 100 ? [y + 64, 112] : [134, y];
+    const wc = c.includes('drive') ? 'drive' : c.includes('load') ? 'load' : '';
+    const midx = x + w / 2;
+    let s = '';
+    if (!['ALU', 'SEQ'].includes(name))
+      s += `<line class="wire ${wc}" x1="${midx}" y1="${wireY[0]}" x2="${midx}" y2="${wireY[1]}"/>`;
+    s += `<g class="blk ${c}"><rect x="${x}" y="${y}" width="${w}" height="64"/>` +
+      `<text class="name" x="${x + 6}" y="${y + 17}">${label || name}</text>` +
+      `<text x="${x + 6}" y="${y + 36}">${escapeHtml(fit(note(name), w))}</text></g>`;
+    return s;
+  };
+  // internal paths: TEMP -> ALU (B input), bus -> ALU (A input), ALU -> R, MAR -> MEM
+  const aluOn = cls('ALU').includes('active');
+  out += `<line class="wire ${aluOn ? 'load' : ''}" x1="240" y1="40" x2="245" y2="40"/>` +
+    `<line class="wire ${aluOn ? 'load' : ''}" x1="300" y1="112" x2="300" y2="94"/>` +
+    `<line class="wire ${cls('R').includes('load') ? 'load' : ''}" x1="355" y1="40" x2="365" y2="40"/>` +
+    `<line class="wire ${cls('MEM') ? 'drive' : ''}" x1="355" y1="200" x2="365" y2="200"/>`;
+  for (const [n, x, w, label] of DP_TOP) out += block(n, x, w, 30, label);
+  for (const [n, x, w, label] of DP_BOT) out += block(n, x, w, 166, label);
+  svg.innerHTML = out;
+}
+
+// ---- share links: the program travels in the URL (#p=deflate+base64url) ----------------------
+async function packSource(text) {
+  const cs = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const buf = new Uint8Array(await new Response(cs).arrayBuffer());
+  let bin = '';
+  buf.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+const MAX_LINK_SOURCE = 256 * 1024;       // bytes of source a shared link may inflate to
+async function unpackSource(s) {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+  const buf = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const reader = ds.getReader();                 // a link must not inflate to something huge
+  const parts = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > MAX_LINK_SOURCE) { reader.cancel(); throw new Error('program in the link is too large'); }
+    parts.push(value);
+  }
+  return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+}
+
+function renderMemory(m) {
+  const lines = [];
+  for (let row = 0; row < m.bytes.length; row += 16) {
+    const bytes = m.bytes.slice(row, row + 16);
+    const ascii = bytes.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : '.')).join('');
+    lines.push(`${hex((m.addr + row) & 0xFFFF, 4)}  ${bytes.map((b) => hex(b, 2)).join(' ')}  ${ascii}`);
+  }
+  $('memdump').textContent = lines.join('\n');
+}
+
+function escapeHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+function setRunning(r) {
+  running = r;
+  $('run').textContent = r ? 'Pause' : 'Run';
+}
+
+// ---- worker messages ------------------------------------------------------------------------
+worker.onmessage = (e) => {
+  const m = e.data;
+  if (m.type === 'progress') $('loadtext').textContent = m.text;
+  else if (m.type === 'ready') {
+    $('loading').classList.add('hidden');
+    examples = m.examples;
+    $('examples').innerHTML = '<option value="">examples…</option>' +
+      examples.map((x, i) => `<option value="${i}">${x.name}</option>`).join('');
+    if (examples.length) $('src').value = examples[0].source;
+    if (location.hash.startsWith('#p=')) {
+      unpackSource(location.hash.slice(3)).then((src) => {
+        $('src').value = src;
+        $('asmmsg').className = 'msg ok';
+        $('asmmsg').textContent = 'program from the link: press Load & run';
+      }).catch(() => { $('asmmsg').textContent = 'could not read the program in the link'; });
+    }
+    $('version').textContent = m.version ? `Build ${m.version}.` : '';
+  } else if (m.type === 'state') {
+    if (m.running !== undefined) setRunning(m.running);
+    if (m.state) render(m.state);        // null after a fault that also broke state()
+  } else if (m.type === 'asm') {
+    const r = m.result;
+    const box = $('asmmsg');
+    if (r.info) { $('msg').className = 'msg'; $('msg').textContent = m.message; return; }
+    if (!r.ok) { box.className = 'msg err'; box.textContent = r.error; return; }
+    box.className = 'msg ok';
+    box.textContent = `assembled ${r.bytes} bytes: ` +
+      r.ranges.map(([a, b]) => `$${hex(a, 4)}-$${hex(b, 4)}`).join(', ') +
+      (r.rom ? '  (ROM program)' : `  (RAM program, start $${hex(r.start, 4)})`) +
+      (m.message ? `\n${m.message}` : '');
+    if (m.loaded) { clearTerm(); setRunning(true); }       // the worker starts the run
+  } else if (m.type === 'error') {
+    $('loadtext').textContent = m.text;
+    $('msg').textContent = m.text;
+    $('msg').className = 'msg err';
+  }
+};
+
+// ---- controls -------------------------------------------------------------------------------
+const send = (cmd, extra) => worker.postMessage(Object.assign({ cmd }, extra || {}));
+$('run').onclick = () => { send(running ? 'pause' : 'run'); setRunning(!running); };
+$('step').onclick = () => send('step');
+$('micro').onclick = () => send('micro');
+$('reset').onclick = () => { clearTerm(); send('reset'); };
+$('monitor').onclick = () => { clearTerm(); send('monitor'); };
+$('nmi').onclick = () => send('nmi');
+const irq = $('irq');
+const irqDown = (e) => { e.preventDefault(); irq.classList.add('held'); send('irq', { level: 1 }); };
+const irqUp = () => { if (irq.classList.contains('held')) { irq.classList.remove('held'); send('irq', { level: 0 }); } };
+irq.addEventListener('pointerdown', irqDown);
+irq.addEventListener('pointerup', irqUp);
+irq.addEventListener('pointerleave', irqUp);
+irq.addEventListener('pointercancel', irqUp);     // a touch the browser took over (scroll, dialog)
+window.addEventListener('blur', irqUp);
+$('speed').onchange = (e) => send('speed', { value: Number(e.target.value) });
+$('assemble').onclick = () => send('assemble', { source: $('src').value, run: false });
+$('loadrun').onclick = () => send('assemble', { source: $('src').value, run: true });
+$('loadmon').onclick = () => send('assemble', { source: $('src').value, run: 'monitor' });
+$('share').onclick = async () => {
+  const url = location.href.split('#')[0] + '#p=' + await packSource($('src').value);
+  history.replaceState(null, '', url);
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { /* not allowed */ }
+  $('asmmsg').className = 'msg ok';
+  $('asmmsg').textContent = ok ? 'link copied to the clipboard' : 'link is in the address bar';
+};
+$('regleds').checked = localStorage.getItem('regleds') === '1';
+$('regleds').onchange = (e) => {
+  localStorage.setItem('regleds', e.target.checked ? '1' : '0');
+  if (lastState) render(lastState);
+};
+$('typelines').onclick = () => {
+  send('typelines', { text: $('script').value });      // the worker starts the run
+  setRunning(true);
+};
+let microBreaks = [];
+const showMicroBreaks = () => {
+  $('mblist').textContent = microBreaks.map((a) => `$${hex(a >> 5, 2)}.${a & 31}`).join(' ');
+  send('microbreaks', { addrs: microBreaks });
+};
+$('mbadd').onclick = () => {
+  const blkText = $('mbblock').value.trim(), stText = ($('mbstep').value.trim() || '0');
+  if (!/^[0-9a-f]{1,2}$/i.test(blkText) || !/^\d{1,2}$/.test(stText)) return;   // block hex, step 0-31
+  const blk = parseInt(blkText, 16), st = parseInt(stText, 10);
+  if (st > 31) return;
+  const a = ((blk & 0xFF) << 5) | st;
+  if (!microBreaks.includes(a)) microBreaks.push(a);
+  showMicroBreaks();
+};
+$('mbclear').onclick = () => { microBreaks = []; showMicroBreaks(); };
+$('examples').onchange = (e) => {
+  if (e.target.value !== '') $('src').value = examples[Number(e.target.value)].source;
+};
+const sendLine = () => {
+  const el = $('termline');
+  send('send', { text: el.value + '\r' });
+  el.value = '';
+};
+$('termsend').onclick = sendLine;
+$('termline').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendLine(); } };
+$('clearterm').onclick = clearTerm;
+$('disasm').onclick = (e) => {
+  const div = e.target.closest('div[data-addr]');
+  if (!div) return;
+  const a = Number(div.dataset.addr);
+  breakpoints.has(a) ? breakpoints.delete(a) : breakpoints.add(a);
+  send('breakpoints', { addrs: [...breakpoints] });
+};
+const memGo = (v) => {
+  const a = parseInt(v, 16);
+  if (!Number.isNaN(a)) { $('memaddr').value = hex(a & 0xFFFF, 4); send('memory', { addr: a & 0xFFFF }); }
+};
+$('memgo').onclick = () => memGo($('memaddr').value);
+$('memaddr').onkeydown = (e) => { if (e.key === 'Enter') memGo(e.target.value); };
+document.querySelectorAll('button[data-mem]').forEach((b) => { b.onclick = () => memGo(b.dataset.mem); });
+
+// Terminal keyboard: printable keys, Enter = CR, Backspace = BS; paste sends the text.
+const term = $('term');
+term.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  let t = null;
+  if (e.key === 'Enter') t = '\r';
+  else if (e.key === 'Backspace') t = '\b';
+  else if (e.key.length === 1) t = e.key;
+  if (t !== null) { e.preventDefault(); send('send', { text: t }); }
+});
+term.addEventListener('paste', (e) => {
+  e.preventDefault();
+  send('send', { text: e.clipboardData.getData('text').replace(/\r?\n/g, '\r') });
+});
+
+buildDisplay();

@@ -1,0 +1,65 @@
+# The discrete 6800 board as a standalone FPGA computer, on the EP4CE6E22C8N dev board.
+# Pins read from the board's silkscreen: check them with ../boardtest first (fpga/README.md).
+# device and configuration-pin settings
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE6E22C8
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "3.3-V LVTTL"
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED"
+set_global_assignment -name CYCLONEII_RESERVE_NCEO_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name RESERVE_DATA0_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name RESERVE_DATA1_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name RESERVE_FLASH_NCE_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name RESERVE_DCLK_AFTER_CONFIGURATION "USE AS REGULAR IO"
+set_global_assignment -name ENABLE_CONFIGURATION_PINS OFF
+set_global_assignment -name ENABLE_BOOT_SEL_PIN OFF
+set_global_assignment -name TOP_LEVEL_ENTITY cpu6800_top
+set_global_assignment -name VERILOG_FILE cpu6800_top.v
+set_global_assignment -name VERILOG_FILE ../rtl/cpu6800_fpga.v
+set_global_assignment -name VERILOG_FILE ../rtl/cpu6800_core.v
+set_global_assignment -name VERILOG_FILE ../rtl/step_timer2.v
+set_global_assignment -name VERILOG_FILE ../rtl/ucode_rom.v
+set_global_assignment -name VERILOG_FILE ../rtl/uart.v
+set_global_assignment -name VERILOG_FILE ../rtl/rx_fifo.v
+set_global_assignment -name SEARCH_PATH ../rtl
+set_global_assignment -name SDC_FILE cpu6800.sdc
+
+# 50 MHz oscillator ("50M 24/25"; the board test shows which pin it is)
+set_location_assignment PIN_24 -to clk
+# CH340 USB serial ("RX 23 / TX_10" jumpers; pin 23 is input-only)
+set_location_assignment PIN_23 -to uart_rx
+set_location_assignment PIN_10 -to uart_tx
+# keys on the board
+set_location_assignment PIN_73 -to key_reset_n
+set_location_assignment PIN_80 -to key_nmi_n
+set_location_assignment PIN_88 -to key_irq_n
+set_location_assignment PIN_89 -to key_step_n
+# LEDs on the board: run mode, WAI, TX, RX, heartbeat
+set_location_assignment PIN_1 -to led[0]
+set_location_assignment PIN_2 -to led[1]
+set_location_assignment PIN_3 -to led[2]
+set_location_assignment PIN_7 -to led[3]
+set_location_assignment PIN_11 -to led[4]
+# bottom header: display latch D0-D7, then the extra inputs and outputs
+set_location_assignment PIN_38 -to disp[0]
+set_location_assignment PIN_39 -to disp[1]
+set_location_assignment PIN_42 -to disp[2]
+set_location_assignment PIN_43 -to disp[3]
+set_location_assignment PIN_44 -to disp[4]
+set_location_assignment PIN_46 -to disp[5]
+set_location_assignment PIN_49 -to disp[6]
+set_location_assignment PIN_50 -to disp[7]
+set_location_assignment PIN_51 -to ext_nmi_n
+set_location_assignment PIN_52 -to ext_irq_n
+set_location_assignment PIN_53 -to fast_n
+set_location_assignment PIN_54 -to step_mode_n
+set_location_assignment PIN_55 -to halt_out
+# inputs that may be left open: weak pull-ups
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to key_reset_n
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to key_nmi_n
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to key_irq_n
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to key_step_n
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to step_mode_n
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to ext_nmi_n
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to ext_irq_n
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to fast_n
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to uart_rx

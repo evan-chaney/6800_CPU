@@ -50,92 +50,60 @@ SCHEMATIC_ALIASES = {'VEC_B0': 'EXPANSION_4'}
 
 class ControlWord:
     """One decoded 48-bit control word. ``sig[name]`` is True when the function is asserted
-    (active-low bits already inverted). Field properties follow the schematic."""
+    (active-low bits already inverted). The field attributes follow the schematic. Everything
+    is decoded once, when the word is first used (``Microcode.word`` caches it)."""
 
-    __slots__ = ('raw', 'sig', 'extra')
+    __slots__ = ('raw', 'sig', 'extra', 'src_code', 'src', 'dst', 'dst_raw', 'byte_hi',
+                 'mar_sel', 'alu_op', 'inv', 'b_sel', 'ccr_sel', 'sh_mode', 'sh_src',
+                 '_active', '_fields')
 
     def __init__(self, raw, signals):
         self.raw = bytes(raw)
-        self.sig = {}
+        sig = self.sig = {}
         for name, (rom, bit, al) in signals.items():
-            self.sig[name] = bool((self.raw[rom] >> bit) & 1) ^ al
+            sig[name] = bool((self.raw[rom] >> bit) & 1) ^ al
         self.extra = [n for (rom, bit), n in EXPANSION_BITS.items() if (self.raw[rom] >> bit) & 1]
+        # Bus source: U26 group enables + U52/U53 '139 halves (code = SRC_3..SRC_0).
+        self.src_code = sig['SRC_3'] << 3 | sig['SRC_2'] << 2 | sig['SRC_1'] << 1 | sig['SRC_0']
+        self.src = SRC_NAMES.get(self.src_code)
+        # Bus destination: U54 '139; 'A', 'B', 'PC', 'SP', 'X', or None (disabled,
+        # unconnected or the CCR label).
+        self.dst_raw = ((int(sig['DST_1']), int(sig['DST_0']), int(sig['DST_2']))
+                        if sig['DST_EN'] else None)
+        self.dst = DST_NAMES.get(self.dst_raw) if self.dst_raw else None
+        # CTRL_BYTE_SEL: 1 = high byte for every byte user except the PC load (D-14).
+        self.byte_hi = sig['BYTE_SEL']
+        self.mar_sel = sig['MAR_SEL_1'] << 1 | sig['MAR_SEL_0']
+        self.alu_op = sig['ALU_OP_1'] << 1 | sig['ALU_OP_0']
+        self.inv = sig['ALU_OP_2']                     # CTRL_ALU_OP_SEL_2: invert B
+        self.b_sel = sig['B_SEL_2'] << 2 | sig['B_SEL_1'] << 1 | sig['B_SEL_0']
+        self.ccr_sel = sig['CCR_SEL_1'] << 1 | sig['CCR_SEL_0']
+        self.sh_mode = sig['SH_MODE_1'] << 1 | sig['SH_MODE_0']
+        self.sh_src = sig['SH_SRC_1'] << 1 | sig['SH_SRC_0']
+        self._active = None
+        self._fields = None
 
     def __getitem__(self, name):
         return self.sig[name]
 
     def active(self):
         """Names of asserted signals, with schematic names where they differ."""
-        out = [SCHEMATIC_ALIASES.get(n, n) for n, v in self.sig.items() if v]
-        return out + self.extra
-
-    # ---- fields ------------------------------------------------------------------------
-    @property
-    def src_code(self):
-        s = self.sig
-        return s['SRC_3'] << 3 | s['SRC_2'] << 2 | s['SRC_1'] << 1 | s['SRC_0']
-
-    @property
-    def src(self):
-        return SRC_NAMES.get(self.src_code)
-
-    @property
-    def dst(self):
-        """'A', 'B', 'PC', 'SP', 'X', or None (disabled, unconnected or the CCR label)."""
-        s = self.sig
-        if not s['DST_EN']:
-            return None
-        return DST_NAMES.get((int(s['DST_1']), int(s['DST_0']), int(s['DST_2'])))
-
-    @property
-    def dst_raw(self):
-        s = self.sig
-        return (int(s['DST_1']), int(s['DST_0']), int(s['DST_2'])) if s['DST_EN'] else None
-
-    @property
-    def byte_hi(self):
-        """CTRL_BYTE_SEL: 1 = high byte for every byte user except the PC load (D-14)."""
-        return self.sig['BYTE_SEL']
-
-    @property
-    def mar_sel(self):
-        return self.sig['MAR_SEL_1'] << 1 | self.sig['MAR_SEL_0']
-
-    @property
-    def alu_op(self):
-        return self.sig['ALU_OP_1'] << 1 | self.sig['ALU_OP_0']
-
-    @property
-    def inv(self):
-        return self.sig['ALU_OP_2']  # CTRL_ALU_OP_SEL_2: invert B
-
-    @property
-    def b_sel(self):
-        s = self.sig
-        return s['B_SEL_2'] << 2 | s['B_SEL_1'] << 1 | s['B_SEL_0']
-
-    @property
-    def ccr_sel(self):
-        return self.sig['CCR_SEL_1'] << 1 | self.sig['CCR_SEL_0']
-
-    @property
-    def sh_mode(self):
-        return self.sig['SH_MODE_1'] << 1 | self.sig['SH_MODE_0']
-
-    @property
-    def sh_src(self):
-        return self.sig['SH_SRC_1'] << 1 | self.sig['SH_SRC_0']
+        if self._active is None:
+            self._active = [SCHEMATIC_ALIASES.get(n, n) for n, v in self.sig.items() if v] \
+                + self.extra
+        return list(self._active)
 
     def fields(self):
         """Plain dict of the decoded fields (for step records)."""
-        return {
-            'src': self.src if self.src_code in SRC_NAMES else None,
-            'dst': self.dst, 'byte': 'H' if self.byte_hi else 'L',
-            'mar_ld': self.sig['MAR_LD'], 'mar_sel': MAR_SEL_NAMES[self.mar_sel],
-            'alu': ALU_OP_NAMES[self.alu_op], 'inv': self.inv, 'cin': self.sig['ALU_CIN'],
-            'b': B_SEL_NAMES[self.b_sel], 'ccr_sel': self.ccr_sel,
-            'shift': SH_MODE_NAMES[self.sh_mode], 'sh_src': self.sh_src,
-        }
+        if self._fields is None:
+            self._fields = {
+                'src': self.src, 'dst': self.dst, 'byte': 'H' if self.byte_hi else 'L',
+                'mar_ld': self.sig['MAR_LD'], 'mar_sel': MAR_SEL_NAMES[self.mar_sel],
+                'alu': ALU_OP_NAMES[self.alu_op], 'inv': self.inv, 'cin': self.sig['ALU_CIN'],
+                'b': B_SEL_NAMES[self.b_sel], 'ccr_sel': self.ccr_sel,
+                'shift': SH_MODE_NAMES[self.sh_mode], 'sh_src': self.sh_src,
+            }
+        return dict(self._fields)
 
 
 class Microcode:
