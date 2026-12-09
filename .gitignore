@@ -55,3 +55,9 @@ pyodide-npm/
 
 # Per-user editor settings (they hold local install paths)
 cpu6800-bridge/.vscode/
+
+# KiCad restore points and project archives (duplicates of the sources)
+*.bak.kicad_*
+*_restore_backup_*/
+/6800_CPU.zip
+/ROMBurner/ROMBurner.zip
