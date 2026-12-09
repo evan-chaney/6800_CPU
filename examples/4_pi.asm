@@ -1,4 +1,4 @@
- * Bellard's algorithm
+* Bellard's algorithm
 SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
@@ -34,11 +34,14 @@ PI_DIG 	LDAA	DIGITS
 P_LOOP	LDAB	P
 	ADDB	BASE
 	ADDB	$0002
-	BGE	P_END
+	BLT	P_TOP
+	
+	JMP	P_END
+	
 
 
 * (d4, base-1,-1)					
-	LDAA	D4
+P_TOP	LDAA	D4
 	STAA	d_IN
 	LDAA	BASE
 	SUBA	$0001
@@ -51,9 +54,10 @@ P_LOOP	LDAB	P
 	
 * (d4 + 2, base-6 ,-1)					
 	LDAA	D4
+	ADDA	2
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	$0001
+	SUBA	$0006
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
@@ -61,21 +65,21 @@ P_LOOP	LDAB	P
 	STAA	SIGN
 
 * (d10, base+2,1)					
-	LDAA	D4
+	LDAA	D10
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	$0001
+	ADDA	2	
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
-	LDAA	$0000	
+	LDAA	$0001
 	STAA	SIGN
 
 * (d10+2, base,-1)					
-	LDAA	D4
+	LDAA	D10
+	ADDA	0002
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	$0001
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
@@ -83,10 +87,11 @@ P_LOOP	LDAB	P
 	STAA	SIGN
 
 * (d10+4, base-4,-1)					
-	LDAA	D4
+	LDAA	D10
+	ADDA	0004
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	0001
+	SUBA	0004
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
@@ -94,10 +99,11 @@ P_LOOP	LDAB	P
 	STAA	SIGN
 
 * (d10+6, base-4,-1)					
-	LDAA	D4
+	LDAA	D10
+	ADDA	0006
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	0001
+	SUBA	0004
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
@@ -105,10 +111,11 @@ P_LOOP	LDAB	P
 	STAA	SIGN
 
 * (d10+8, base-6,1)					
-	LDAA	D4
+	LDAA	D10
+	ADDA	0008
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	0001
+	SUBA	0006
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
@@ -240,4 +247,19 @@ SUB_R_D	SUBB 	d_IN
 	
 RET RTS
 
-
+* Set all my vars
+COUNT	RMB	1
+d_IN	RMB	1
+R	RMB	1
+TERMBITS_OUT	RMB	1
+P	RMB	1
+E	RMB	1
+E_IN	RMB	1
+TOTAL	RMB	1
+BASE	RMB	1
+SIGN	RMB	1
+N_ODD	RMB	1
+D4	RMB	1
+D10	RMB	1
+P_INT	RMB	1
+	END	PI_DIG
