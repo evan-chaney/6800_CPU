@@ -29,12 +29,21 @@ def run_reference(s19_paths, max_instr=100000, rom=None, rx=None, exe=paths.BOAR
     if rx:
         cmd += ['--rx-file', rx] if os.path.exists(str(rx)) else ['--rx', rx]
     cmd += list(s19_paths)
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RefError(f'board6800 timed out after {timeout}s: lower -n or raise the timeout') \
+            from None
     if p.returncode != 0:
         raise RefError(f'board6800 failed ({p.returncode}): {p.stderr.strip()}')
     reset, instrs, stop = None, [], None
     for line in p.stdout.splitlines():
-        d = json.loads(line)
+        if not line.strip():
+            continue
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            raise RefError(f'board6800 printed a non-JSON line: {line[:80]!r}') from None
         if 'reset' in d:
             reset = d
         elif 'stop' in d:

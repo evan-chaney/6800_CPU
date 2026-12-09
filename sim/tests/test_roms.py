@@ -1,21 +1,31 @@
 """ROM images: byte-identical to the baseline, and reproducible from their sources."""
 import hashlib
+import json
 import os
 import sys
 
+import pytest
+
 from sim6800 import paths
 
-# Baseline: the images in out/ since 2026-12-05 (ucode_gen.CFG = the board as drawn, with the
+# Baseline (tests/rom_baseline.json): the images in out/ since 2026-12-05 (ucode_gen.CFG = the board as drawn, with the
 # D-01/D-03/D-04/D-05/D-09/D-14 workarounds; boot.bin unchanged).
-BASELINE = {
-    'ucode_rom0.bin': '01c42825e43be8e63d402f4db5f28a81a5ca2b5df43fc6aa19a1aaec2f689074',
-    'ucode_rom1.bin': 'bee04aaadb1a616ab19f6663afd20a3ac3782d51a6267b633d3274f53efeaafb',
-    'ucode_rom2.bin': '7f94a7465f59b92ab86c04c4994448e010458326e215f8005718bbfcb6c45400',
-    'ucode_rom3.bin': 'ad1e24d24d5cd238604b7b97539871f9f5a8bf0b0feaa7d05317acadd0d1ba15',
-    'ucode_rom4.bin': 'ba2360d43655281564b7901b0b3ff8a0fe1ec3bb2d7e77a6f3e1ceddd7008110',
-    'ucode_rom5.bin': 'a497c27e2d1a2d3091906a0f32da84ad0ab2189cdda870687f8c185c6e9af217',
-    'boot.bin': 'd4af88a0cba99dcb561a949d45fe4e858b78b214fcf376cde818f7b0361d7e6f',
-}
+BASELINE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rom_baseline.json')
+
+
+def load_baseline():
+    with open(BASELINE_FILE) as f:
+        return json.load(f)['images']
+
+
+BASELINE = load_baseline()
+
+# A deliberate microcode change (e.g. fixing a KNOWN discrepancy) changes the images:
+# regenerate the baseline in the same commit (python -m sim6800.tools.update_baseline), or run
+# with SIM6800_ROM_BASELINE=skip while iterating.
+skip_baseline = pytest.mark.skipif(os.environ.get('SIM6800_ROM_BASELINE') == 'skip',
+                                   reason='SIM6800_ROM_BASELINE=skip')
+
 # The images before 2026-12-05 (main at 95c9fd9). ucode_gen with LEGACY_CFG must still give
 # exactly these, which shows the port touched nothing beyond its switches.
 LEGACY = [
@@ -32,12 +42,14 @@ def sha(b):
     return hashlib.sha256(bytes(b)).hexdigest()
 
 
+@skip_baseline
 def test_images_match_baseline():
     for name, h in BASELINE.items():
         with open(os.path.join(paths.UCODE_OUT, name), 'rb') as f:
             assert sha(f.read()) == h, name
 
 
+@skip_baseline
 def test_microcode_regenerates_identically():
     if paths.UCODE_DIR not in sys.path:
         sys.path.insert(0, paths.UCODE_DIR)

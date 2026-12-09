@@ -18,7 +18,10 @@ from .lockstep import UNDEFINED_FLAGS, Lockstep, load_program
 
 def attribution(op):
     """Which logged discrepancy explains a failure of this opcode (by opcode class)."""
-    mn, mode = _m6800().OPCODES[op]
+    info = _m6800().OPCODES.get(op)
+    if info is None:
+        return 'undocumented'
+    mn, mode = info
     if mode == 'REL':
         return 'D-01, D-14' + (' (+D-02 across pages)' if mn != 'BSR' else '')
     if mn in ('JMP', 'JSR'):
@@ -141,7 +144,7 @@ def build_report(ucode_dir=None, slow=False):
       'Cause |')
     w('|---|---|---:|---|---|---|')
     for op in sorted(failed):
-        mn, mode = m.OPCODES[op]
+        mn, mode = m.OPCODES.get(op, ('?', '?'))
         name, d = first_fail[op]
         src = d['source']
         where = f'`{name}`:{src[1]}' if src else f'`{name}`'

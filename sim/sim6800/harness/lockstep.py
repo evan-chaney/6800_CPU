@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from ..core.errors import BusError, HaltedError, SimError
 from ..core.machine import Machine
 from ..core.run import Halted, Runner, Stimuli
+from ..core.memory import region
 from ..loaders.asm import Program, assemble, read_symbols
 from ..loaders.srec import load_srec_file
 from ..ref.emu import run_reference
@@ -84,15 +85,21 @@ def parse_sim_args(args):
 def load_program(path):
     """.asm -> assembled in-process; .s19 -> loaded, with .sym/.lst beside it if present."""
     if path.lower().endswith(('.asm', '.s')):
-        return assemble(path)
-    segs, start = load_srec_file(path)
-    mem = {}
-    for a, d in segs:
-        for i, b in enumerate(d):
-            mem[(a + i) & 0xFFFF] = b
-    base = os.path.splitext(path)[0]
-    syms = read_symbols(base + '.sym') if os.path.exists(base + '.sym') else {}
-    return Program(os.path.basename(path), mem, syms)
+        prog = assemble(path)
+    else:
+        segs, start = load_srec_file(path)
+        mem = {}
+        for a, d in segs:
+            for i, b in enumerate(d):
+                mem[(a + i) & 0xFFFF] = b
+        base = os.path.splitext(path)[0]
+        syms = read_symbols(base + '.sym') if os.path.exists(base + '.sym') else {}
+        prog = Program(os.path.basename(path), mem, syms)
+    bad = sorted(a for a in prog.mem if region(a) not in ('ram', 'rom'))
+    if bad:
+        raise ValueError(f'{prog.name}: data at ${bad[0]:04X} is not RAM or ROM '
+                         f'({len(bad)} byte(s) in $8000-$DFFF)')
+    return prog
 
 
 def _fmt_writes(ws):
@@ -184,7 +191,8 @@ class Lockstep:
         # ---- instructions ----
         for d in instrs:
             n, pc0, op = d['i'], d['pc0'], d['op']
-            snap = (bytes(m.mem.ram), bytes(m.mem.ram_init)) if self.resync else None
+            snap = ((bytes(m.mem.ram), bytes(m.mem.ram_init), m.mem.io_state())
+                    if self.resync else None)
             fail = self._one(d, res)
             if fail is None:
                 res.instructions += 1
@@ -210,12 +218,18 @@ class Lockstep:
         m = self.m
         m.mem.ram[:] = snap[0]
         m.mem.ram_init[:] = snap[1]
+        m.mem.set_io_state(snap[2])
+        # Replay the reference's I/O: RX reads pop the queue; TX and display writes land.
+        for kind, _a, _v in d['ev']:
+            if kind == 'rx' and m.mem.rx_queue:
+                m.mem.rx_last = m.mem.rx_queue.pop(0)
+                m.mem.rx_ready = 1 if m.mem.rx_queue else 0
         for a, v in d['w']:
             if a < 0x8000:
                 m.mem.ram[a] = v
                 m.mem.ram_init[a] = 1
-            else:
-                m.mem.display_write(a, v)
+            elif not m.mem.display_write(a, v):
+                m.mem.write(a, v)          # TX (io_data); other regions ignore the write
         m.set_state(pc=d['pc'], a=d['a'], b=d['b'], x=d['x'], sp=d['sp'], cc=d['cc'])
         m.step_ctr = 0
         m.halt = 0

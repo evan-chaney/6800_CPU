@@ -147,3 +147,8 @@ images. If a program is expected to fail on some images, list it in `tests/test_
 (`KNOWN`): it then reports as xfail only while the first failure stays at the recorded opcode.
 `SIM6800_UCODE=DIR` runs the program tests on other images, and `SIM6800_EXPECT_PASS=1` ignores
 `KNOWN`.
+
+Fixing a discrepancy in the microcode changes the ROM images, which `tests/test_roms.py` pins to
+`tests/rom_baseline.json`. In the same commit: regenerate the baseline
+(`python -m sim6800.tools.update_baseline`) and remove or update any affected `KNOWN` entry.
+`SIM6800_ROM_BASELINE=skip` disables the two hash tests while iterating.
