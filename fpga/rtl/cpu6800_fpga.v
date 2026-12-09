@@ -117,27 +117,16 @@ module cpu6800_fpga #(
     wire rx_valid;
     uart_rx #(.CLK_HZ(CLK_HZ), .BAUD(BAUD)) urx (.clk(clk), .rx(uart_rx), .data(rx_byte),
                                                  .valid(rx_valid));
-    reg [7:0] fifo [0:1023];
-    reg [9:0] wp = 0, rp = 0;
-    reg [7:0] rx_head = 8'h00, rx_last = 8'h00;
-    wire fifo_empty = (wp == rp);
+    wire fifo_empty;
+    wire [7:0] rx_head, rx_last;
     wire tx_bridge_byte = (bus == 8'h05) | (bus == 8'h07) | (bus == 8'h11);
     wire tx_write = mem_we_end & io_data;
     wire push_ack = tx_write & (bus == 8'h05);                  // ENQ -> ACK
     wire pop = mem_rd_mid & io_data & ~fifo_empty;
+    rx_fifo fifo_i (.clk(clk), .rst(rst), .push_ack(push_ack), .rx_valid(rx_valid),
+                    .rx_byte(rx_byte), .pop(pop), .empty(fifo_empty), .head(rx_head),
+                    .last(rx_last));
     always @(posedge clk) begin
-        if (push_ack) begin
-            fifo[wp] <= 8'h06;
-            wp <= wp + 1'b1;
-        end else if (rx_valid && (wp + 1'b1) != rp) begin
-            fifo[wp] <= rx_byte;
-            wp <= wp + 1'b1;
-        end
-        rx_head <= fifo[rp];
-        if (pop) begin
-            rx_last <= rx_head;
-            rp <= rp + 1'b1;
-        end
         if (tx_write & (bus == 8'h07)) irq_bridge <= 1'b1;      // BEL: IRQ low
         if (tx_write & (bus == 8'h11)) irq_bridge <= 1'b0;      // DC1: release
         if (rst) irq_bridge <= 1'b0;

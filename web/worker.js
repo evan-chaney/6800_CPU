@@ -5,6 +5,8 @@ let config = null;
 
 let S = null;              // Python Session proxy
 let running = false;
+let timer = null;          // the one pending tick() timer
+let wakeOnInt = false;     // stopped in WAI: an NMI/IRQ restarts the run
 let speed = 0;             // microsteps per second, 0 = as fast as possible
 let lastTick = 0;
 
@@ -33,16 +35,37 @@ S = Session()
   state(S.state());
 }
 
+function startRun() {
+  if (running) return;
+  wakeOnInt = false;
+  running = true;
+  lastTick = performance.now();
+  tick();
+}
+
+function stopRun() {          // cancels the pending timer, so a later Run can't leave two chains
+  running = false;
+  wakeOnInt = false;
+  if (timer !== null) { clearTimeout(timer); timer = null; }
+}
+
 function tick() {
+  timer = null;
   if (!running) return;
   const now = performance.now();
   const dt = Math.min(0.1, (now - lastTick) / 1000);
   lastTick = now;
   const budget = speed ? Math.max(1, Math.round(speed * dt)) : 1e9;
   const st = JSON.parse(S.run(budget, 40));
-  if (st.status !== 'running' && st.status !== 'wai') running = false;
+  if (st.status !== 'running') {
+    // stopped, faulted, or waiting in WAI: nothing more to simulate until the user acts (a WAI
+    // also ends on NMI/IRQ, which restarts the run)
+    const wai = st.status === 'wai';
+    stopRun();
+    wakeOnInt = wai;
+  }
   post('state', { state: st, running });
-  setTimeout(tick, speed ? 16 : 0);
+  if (running) timer = setTimeout(tick, speed ? 16 : 0);
 }
 
 self.onmessage = (e) => {
@@ -57,15 +80,15 @@ self.onmessage = (e) => {
   let res = null;            // state JSON returned by the Python call, if any
   try {
     switch (m.cmd) {
-      case 'run': if (!running) { running = true; lastTick = performance.now(); tick(); } return;
+      case 'run': startRun(); return;
       case 'speed': speed = m.value; return;
-      case 'pause': running = false; res = S.pause(); break;
-      case 'step': running = false; res = S.step(); break;
-      case 'micro': running = false; res = S.microstep(); break;
-      case 'reset': running = false; S.reset(); break;
-      case 'monitor': running = false; S.monitor(); break;
-      case 'nmi': S.nmi(); break;
-      case 'irq': S.irq(m.level ? 1 : 0); break;
+      case 'pause': stopRun(); res = S.pause(); break;
+      case 'step': stopRun(); res = S.step(); break;
+      case 'micro': stopRun(); res = S.microstep(); break;
+      case 'reset': stopRun(); S.reset(); break;
+      case 'monitor': stopRun(); S.monitor(); break;
+      case 'nmi': S.nmi(); if (wakeOnInt) startRun(); break;
+      case 'irq': S.irq(m.level ? 1 : 0); if (m.level && wakeOnInt) startRun(); break;
       case 'send': S.send(m.text); break;
       case 'breakpoints': S.set_breakpoints(m.addrs); break;
       case 'microbreaks': S.set_micro_breaks(m.addrs); break;
@@ -74,8 +97,8 @@ self.onmessage = (e) => {
       case 'assemble': {
         const r = JSON.parse(S.assemble(m.source));
         let message = '';
-        if (r.ok && m.run === 'monitor') { running = false; message = S.load_via_monitor(); }
-        else if (r.ok && m.run) { running = false; message = S.load_and_run(); }
+        if (r.ok && m.run === 'monitor') { stopRun(); message = S.load_via_monitor(); }
+        else if (r.ok && m.run) { stopRun(); message = S.load_and_run(); }
         post('asm', { result: r, message });
         break;
       }

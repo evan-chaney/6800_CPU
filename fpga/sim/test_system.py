@@ -29,7 +29,7 @@ def sys_tb():
            f'-GINDEX_HEX="{MEM}/ucode_index.hex"', f'-GWORDS_HEX="{MEM}/ucode_words.hex"',
            f'-GBOOT_HEX="{MEM}/boot_rom.hex"'] + \
         [os.path.join(RTL, f) for f in ('cpu6800_fpga.v', 'cpu6800_core.v', 'step_timer2.v',
-                                         'ucode_rom.v', 'uart.v')] + \
+                                         'ucode_rom.v', 'uart.v', 'rx_fifo.v')] + \
         [os.path.join(SIM, 'sys_tb.cpp'), '-o', 'sys_tb']
     r = subprocess.run(cmd, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]

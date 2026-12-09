@@ -84,7 +84,12 @@ static size_t unescape(const char *s, size_t n, unsigned char *out)
     for (size_t i = 0; i < n; i++) {
         if (s[i] == '\\' && i + 1 < n) {
             char c = s[++i];
-            if (c == 'x' && i + 2 < n + 1) {
+            if (c == 'x') {
+                if (i + 2 >= n || !isxdigit((unsigned char)s[i + 1])
+                    || !isxdigit((unsigned char)s[i + 2])) {
+                    fprintf(stderr, "board6800: script: \\x needs two hex digits\n");
+                    exit(2);
+                }
                 char h[3] = { s[i + 1], s[i + 2], 0 };
                 out[k++] = (unsigned char)strtoul(h, NULL, 16);
                 i += 2;

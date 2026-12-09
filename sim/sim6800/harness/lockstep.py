@@ -180,9 +180,9 @@ class Lockstep:
         """rom: path of an 8 KiB image for $E000 (loaded before the program). start: dict with
         pc, sp, push (16-bit words pushed after setting sp), applied after an ideal reset on
         both sides, e.g. go_start() for the monitor's G command. script: a SerialScript (or
-        its text form) typed into the serial port on both sides."""
-        """resync: after a divergence, copy the reference state into the simulator and go
-        on, so every instruction gets a verdict (the report still shows the first one)."""
+        its text form) typed into the serial port on both sides. resync: after a divergence,
+        copy the reference state into the simulator and go on, so every instruction gets a
+        verdict (the report still shows the first one)."""
         self.prog = program
         self.reset_mode = reset
         self.lenient = lenient

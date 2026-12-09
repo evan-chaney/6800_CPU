@@ -55,6 +55,7 @@ class Machine:
         self.mar = 0
         self.q = 0                  # '299 contents
         self.ir = 0
+        self.last_ir = 0            # last opcode latched (IR is cleared at UEND when an interrupt follows)
         self.step_ctr = 0
         self.ea_carry = 0
         self.int_taking = 0
@@ -329,7 +330,7 @@ class Machine:
             if s['TEMP_LD']:
                 self.temp = bus
             if s['IR_LD'] and not (self.reset_latch or self.int_taking):
-                self.ir = bus
+                self.ir = self.last_ir = bus
             if s['RES_LD']:
                 self.r = res.result
             if s['MAR_LD']:

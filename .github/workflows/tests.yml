@@ -61,6 +61,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Unit tests (terminal, worker run loop)
+        run: node web/term_test.js
       - name: Build the site (Pyodide from the CDN)
         run: python web/build.py
       - name: Install Playwright and Chromium

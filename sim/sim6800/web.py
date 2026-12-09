@@ -21,6 +21,7 @@ from . import paths
 from .core.display import render_digit
 from .core.errors import BusError, SimError
 from .core.machine import Machine
+from .core.memory import region
 from .core.microcode import Microcode, MAR_SEL_NAMES
 from .core.run import Halted, Runner, SerialScript, Stimuli
 from .harness.disasm import disasm
@@ -28,6 +29,9 @@ from .harness.lockstep import monitor_load_script
 from .loaders.asm import assemble
 
 CONTROL_BYTES = {5: 'ENQ', 6: 'ACK', 7: 'BEL', 0x11: 'DC1'}
+
+
+DATA_DIRECTIVES = ('FCB', 'FDB', 'FCC', 'RMB', 'FILL')
 
 
 class Session:
@@ -80,16 +84,22 @@ class Session:
     # ---- programs ------------------------------------------------------------------------
     def assemble(self, source):
         """Assemble source text. Returns JSON: ok, error, start, ranges, rom (bool)."""
-        d = tempfile.mkdtemp()
-        path = os.path.join(d, 'program.asm')
-        with open(path, 'w') as f:
-            f.write(source)
-        try:
-            prog = assemble(path)
-        except Exception as e:                       # AsmError and friends
-            return json.dumps({'ok': False, 'error': str(e).replace(path, 'line')})
-        self.program = prog
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'program.asm')
+            with open(path, 'w') as f:
+                f.write(source)
+            try:
+                prog = assemble(path)
+            except Exception as e:                   # AsmError and friends
+                return json.dumps({'ok': False, 'error': str(e).replace(path, 'line')})
         addrs = sorted(prog.mem)
+        if not addrs:
+            return json.dumps({'ok': False, 'error': 'the source produces no bytes'})
+        bad = [a for a in addrs if region(a) not in ('ram', 'rom')]
+        if bad:
+            return json.dumps({'ok': False, 'error': f'data at ${bad[0]:04X} is not RAM or ROM '
+                               f'(the board has nothing in $8000-$DFFF)'})
+        self.program = prog
         ranges, lo = [], None
         for i, a in enumerate(addrs):
             if lo is None:
@@ -122,7 +132,7 @@ class Session:
         self.monitor()
         for a, b in prog.mem.items():
             self.m.mem.load(a, [b])
-        start = prog.symbols.get('START', min(prog.mem))
+        start = prog.symbols.get('START', min(prog.mem, default=0))
         self.m.mem.rx_add(f'G{start:04X}\r'.encode())
         self.message = f'loaded into RAM, monitor told G{start:04X}'
         return self.message
@@ -318,8 +328,12 @@ class Session:
         lines, pc = [], m.pc
         # a few lines before PC, found by walking forward from a known instruction start
         back = []
-        if self.program:
-            back = [a for a in sorted(self.program.lines) if a < pc][-4:]
+        prog = self.program
+        if prog and pc in prog.mem:          # only when PC is inside the user's program
+            near = [a for a in sorted(prog.lines) if a < pc and pc - a <= 32]
+            # data directives can misalign the walk: start after the last one
+            data = [a for a in near if self._is_data(prog.lines[a])]
+            back = [a for a in near if not data or a > data[-1]][-4:]
         a = back[0] if back else pc
         for _ in range(count):
             text, n = disasm(rd, a)
@@ -328,6 +342,11 @@ class Session:
                           'bp': a in self.breakpoints})
             a = (a + n) & 0xFFFF
         return lines
+
+    @staticmethod
+    def _is_data(line):
+        parts = str(line[2]).split(';')[0].split()
+        return any(p.upper() in DATA_DIRECTIVES for p in parts[:2])   # [label] directive
 
     def memory(self, addr, n=128):
         rd = self.m.mem.peek_or_ff

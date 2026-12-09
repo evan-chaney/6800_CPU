@@ -9,7 +9,7 @@ let running = false;
 let examples = [];
 let breakpoints = new Set();
 let lastRegs = {};
-let termText = '';
+let termItems = [];       // characters (strings of length 1) and {ctl: 'ENQ'} items
 
 // ---- 7-segment display (SVG built once) ---------------------------------------------------
 function buildDisplay() {
@@ -69,23 +69,32 @@ function renderBuses(b) {
 
 // ---- terminal -------------------------------------------------------------------------------
 function clearTerm() {
-  termText = '';
+  termItems = [];
   $('term').innerHTML = '<span class="cursor"> </span>';
+}
+
+// Terminal contents are a list of items: one-character strings and {ctl: 'ENQ'} objects for the
+// bridge's control bytes. Backspace and truncation only ever remove whole items.
+function termApply(list, incoming) {
+  for (const it of incoming) {
+    if (typeof it === 'string') list.push({ ctl: it });               // bridge control byte
+    else if (it === 13) continue;                                     // CR: LF follows
+    else if (it === 8) { if (list.length && typeof list[list.length - 1] === 'string') list.pop(); }
+    else list.push(String.fromCharCode(it));
+  }
+  return list.length > 20000 ? list.slice(-15000) : list;
+}
+
+function termHtml(list) {
+  return list.map((t) => typeof t !== 'string' ? `<span class="ctl">&lt;${t.ctl}&gt;</span>`
+    : t === '&' ? '&amp;' : t === '<' ? '&lt;' : t).join('');
 }
 
 function termAppend(items) {
   if (!items.length) return;
-  for (const it of items) {
-    if (typeof it === 'string') termText += `\u0000${it}\u0001`;      // bridge control byte
-    else if (it === 13) continue;                                     // CR: LF follows
-    else if (it === 8) termText = termText.slice(0, -1);
-    else termText += String.fromCharCode(it);
-  }
-  if (termText.length > 20000) termText = termText.slice(-15000);
-  const esc = termText.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/\u0000(\w+)\u0001/g, '<span class="ctl">&lt;$1&gt;</span>');
+  termItems = termApply(termItems, items);
   const term = $('term');
-  term.innerHTML = esc + '<span class="cursor"> </span>';
+  term.innerHTML = termHtml(termItems) + '<span class="cursor"> </span>';
   term.scrollTop = term.scrollHeight;
 }
 

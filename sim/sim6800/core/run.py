@@ -90,7 +90,10 @@ class SerialScript:
             if c == '\\' and i + 1 < len(s):
                 n = s[i + 1]
                 if n == 'x':
-                    out.append(int(s[i + 2:i + 4], 16))
+                    h = s[i + 2:i + 4]
+                    if len(h) != 2 or any(ch not in '0123456789abcdefABCDEF' for ch in h):
+                        raise ValueError(f'script: \\x needs two hex digits, got {s[i:i + 4]!r}')
+                    out.append(int(h, 16))
                     i += 4
                     continue
                 out += {'r': b'\r', 'n': b'\n', 't': b'\t', '\\': b'\\'}.get(n, n.encode())
@@ -238,8 +241,8 @@ class Runner:
         pc0 = m.pc
         self._sequence(recs, k, final=True)
         self.k = k
-        if self.strict_opcodes and not reset and not documented(m.ir):
-            raise UndocumentedOpcode(f'undocumented opcode ${m.ir:02X} at ${pc0:04X}')
+        if self.strict_opcodes and not reset and not documented(m.last_ir):
+            raise UndocumentedOpcode(f'undocumented opcode ${m.last_ir:02X} at ${pc0:04X}')
         if self.script is not None:
             self.script.poll(m.mem)
         return recs, kind
