@@ -3,8 +3,8 @@ SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
 DELAY   EQU     $4000
-DIGITS	EQU	$0100
-GUARD	EQU	$0064
+DIGITS	EQU	0100
+GUARD	EQU	0064
         ORG     $0100
 
 * Beginning of the PI Digits function
@@ -27,26 +27,151 @@ PI_DIG 	LDAA	DIGITS
 	STAA	D4
 	STAA	D10
 
-* While loop
+* While loop, each loop is d,E,sign
+* For this sign is written as -1 in comments
+* but 0 in variables because it significantly
+* simplifies the logic
 P_LOOP	LDAB	P
 	ADDB	BASE
 	ADDB	$0002
 	BGE	P_END
-	
-					
+
+
+* (d4, base-1,-1)					
 	LDAA	D4
 	STAA	d_IN
 	LDAA	BASE
 	SUBA	$0001
 * do I need to check for negative here?
 	STAA	E_IN
-	JSR	TRMBTS	
-	LDAB	TERMBITS_OUT
-* Check the sign TODO	
-	LDDA	$-0001
+*Sign 0
+	LDAA	$0000	
+	STAA	SIGN
+
 	
+* (d4 + 2, base-6 ,-1)					
+	LDAA	D4
+	STAA	d_IN
+	LDAA	BASE
+	SUBA	$0001
+* do I need to check for negative here?
+	STAA	E_IN
+*Sign 0
+	LDAA	$0000	
+	STAA	SIGN
+
+* (d10, base+2,1)					
+	LDAA	D4
+	STAA	d_IN
+	LDAA	BASE
+	SUBA	$0001
+* do I need to check for negative here?
+	STAA	E_IN
+*Sign 0
+	LDAA	$0000	
+	STAA	SIGN
+
+* (d10+2, base,-1)					
+	LDAA	D4
+	STAA	d_IN
+	LDAA	BASE
+	SUBA	$0001
+* do I need to check for negative here?
+	STAA	E_IN
+*Sign 0
+	LDAA	$0000	
+	STAA	SIGN
+
+* (d10+4, base-4,-1)					
+	LDAA	D4
+	STAA	d_IN
+	LDAA	BASE
+	SUBA	0001
+* do I need to check for negative here?
+	STAA	E_IN
+*Sign 0
+	LDAA	0000	
+	STAA	SIGN
+
+* (d10+6, base-4,-1)					
+	LDAA	D4
+	STAA	d_IN
+	LDAA	BASE
+	SUBA	0001
+* do I need to check for negative here?
+	STAA	E_IN
+*Sign 0
+	LDAA	$0000	
+	STAA	SIGN
+
+* (d10+8, base-6,1)					
+	LDAA	D4
+	STAA	d_IN
+	LDAA	BASE
+	SUBA	0001
+* do I need to check for negative here?
+	STAA	E_IN
+*Sign 0
+	LDAA	0001
+	STAA	SIGN
+
+* Send total to display
+	LDAA	TOTAL
+	STAA	DISP
+
+* Increment D4
+	LDAB	D4
+	ADDB	0004
+	STAB	D4
+* Increment D10
+	LDAB	D10
+	ADDB	0010
+	STAB	D10
+* Decrement BASE
+	LDAB	BASE
+	SUBB	0010
+	STAB	BASE
+
+* Flip N_ODD by XOR with 0001
+	LDAB	N_ODD
+	EORB	$0001		
+
+* Go back to the top of the ROW section
+	JMP	P_LOOP
+	
+* TODO write some output
 
 P_END	NOP
+
+* P_LOOP Runner
+P_LP_RN	JSR	TRMBTS	
+
+* Check the sign
+* If n_odd is 1 and sign is 1 then total += TERMBITS_OUT
+* If n_odd is 0 and sign is 0 (negative) then total -= TERMBITS_OUT
+
+	JSR	PRC_TB
+	RTS
+
+
+* Process Term bits output
+* Inputs TERMBITS_OUT, TOTAL
+* Clobbers A,B
+PRC_TB	LDAB	N_ODD	
+	LDAA	TOTAL
+	ADDB	SIGN
+	BEQ	PRC_TB2
+	
+* If N_ODD and SIGN are both one
+	ADDA 	TERMBITS_OUT
+	STAA	TOTAL
+	RTS
+
+* If N_ODD and SIGN are both zero
+PRC_TB2
+	SUBA	TERMBITS_OUT
+	STAA	TOTAL
+	RTS
 
 * Term bits function
 * Inputs d, E, P -- suffixed _IN except for P
@@ -60,7 +185,7 @@ TRMBTS 	LDAA	P
 	BLT	RET_0 
 
 * If d is 1, shift count times and return
-	LDAA 	#$0001
+	LDAA 	0001
 * TODO: add actual check if d is 1 here
 	CMPA 	d_IN
 	BNE	TMB_ST1
@@ -84,14 +209,14 @@ RET_0	CLRA
 
 * Clear A and init TERMBITS_OUT
 TMB_ST1	CLRA
-	STAA TERMBITS_OUT
+	STAA 	TERMBITS_OUT
 
 * Loop counter
-	LDX COUNT
-	LDAB #$0001	R
+	LDX 	COUNT
+	LDAB 	$0001		R
 * Quick check if count is 0 before running the loop	
-X_LP_2	CPX #$0000,X
-	BEQ RET
+X_LP_2	CPX 	$0000
+	BEQ 	RET
 
 	ASLB
 	DEX
@@ -113,7 +238,6 @@ SUB_R_D	SUBB 	d_IN
 	STAA	TERMBITS_OUT
 	JMP 	X_LP_2
 	
-
-
-* TODO: check term_bits return
 RET RTS
+
+
