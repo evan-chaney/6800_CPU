@@ -57,7 +57,7 @@ static unsigned rx_head, rx_len;
 static void rx_add(const unsigned char *p, size_t n);
 
 /* interrupt stimuli: applied "after instruction k" */
-#define MAXSTIM 4096
+#define MAXSTIM 65536
 enum { S_IRQ_ON, S_IRQ_OFF, S_NMI };
 static struct { unsigned long k; int kind, done; } stim[MAXSTIM];
 static unsigned nstim;
@@ -66,7 +66,11 @@ static unsigned long cur_instr;           /* instruction being executed (1-based
 
 static void stim_add(unsigned long k, int kind)
 {
-    if (nstim < MAXSTIM) { stim[nstim].k = k; stim[nstim].kind = kind; stim[nstim].done = 0; nstim++; }
+    if (nstim >= MAXSTIM) {
+        fprintf(stderr, "board6800: stimulus table full (%d entries)\n", MAXSTIM);
+        exit(2);
+    }
+    stim[nstim].k = k; stim[nstim].kind = kind; stim[nstim].done = 0; nstim++;
 }
 
 /* per-instruction logs */
@@ -307,13 +311,21 @@ int main(int argc, char *argv[])
             while ((k = fread(buf, 1, sizeof buf, f)) > 0) rx_add(buf, k);
             fclose(f);
         } else if (!strcmp(argv[i], "--irq") && i + 1 < argc) {
-            char *e;
+            /* N or N:M; "N:" (empty M) means no release, as in the simulator's Stimuli */
+            char *e, *e2;
             unsigned long a = strtoul(argv[++i], &e, 0), b = (unsigned long)-1;
-            if (*e == ':') b = strtoul(e + 1, NULL, 0);
+            if (e == argv[i] || (*e && *e != ':')) usage();
+            if (*e == ':' && e[1]) {
+                b = strtoul(e + 1, &e2, 0);
+                if (e2 == e + 1 || *e2) usage();
+            }
             stim_add(a, S_IRQ_ON);
             if (b != (unsigned long)-1) stim_add(b, S_IRQ_OFF);
         } else if (!strcmp(argv[i], "--nmi") && i + 1 < argc) {
-            stim_add(strtoul(argv[++i], NULL, 0), S_NMI);
+            char *e;
+            unsigned long k = strtoul(argv[++i], &e, 0);
+            if (e == argv[i] || *e) usage();
+            stim_add(k, S_NMI);
         } else if (!strcmp(argv[i], "--no-bridge")) bridge = 0;
         else if (argv[i][0] == '-') usage();
         else { load_s19(argv[i]); nprog++; }

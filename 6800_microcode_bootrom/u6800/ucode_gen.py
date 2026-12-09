@@ -774,6 +774,9 @@ IDLE_END = st(end=True)
 
 def build():
     errors.clear(); warnings.clear(); UNVERIFIED.clear()
+    if CFG['SHIFT_C_TAP'] == 'SWAPPED' and CFG['SHIFT_V_C'] != 'CCR_C':
+        errors.append("CFG: SHIFT_C_TAP='SWAPPED' only has a sequence with SHIFT_V_C='CCR_C'; "
+                      "with 'ALU_C' LSR/ASR would take C from the swapped tap unchanged")
     blocks = {}
     for op in OPCODES:
         blocks[op] = FETCH + body_for(op)

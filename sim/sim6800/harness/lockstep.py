@@ -70,11 +70,29 @@ def parse_sim_args(args):
     """Options a program may carry in '* SIM:' lines: --irq N:M, --nmi N, --no-bridge."""
     out = {'irq': [], 'nmi': [], 'bridge': True}
     it = iter(args)
+
+    def arg(opt, what):
+        try:
+            return next(it)
+        except StopIteration:
+            raise ValueError(f'SIM option {opt} needs {what}') from None
+
     for a in it:
         if a == '--irq':
-            out['irq'].append(next(it))
+            v = arg(a, 'N or N:M')
+            try:
+                for part in v.split(':', 1):
+                    if part:
+                        int(part, 0)
+            except ValueError:
+                raise ValueError(f'SIM option --irq: bad value {v!r} (want N or N:M)') from None
+            out['irq'].append(v)
         elif a == '--nmi':
-            out['nmi'].append(int(next(it), 0))
+            v = arg(a, 'N')
+            try:
+                out['nmi'].append(int(v, 0))
+            except ValueError:
+                raise ValueError(f'SIM option --nmi: bad value {v!r} (want N)') from None
         elif a == '--no-bridge':
             out['bridge'] = False
         else:
@@ -189,8 +207,10 @@ class Lockstep:
                         sp=reset['sp'], cc=reset['cc'])
         self.runner = Runner(m, Stimuli(self.irq, self.nmi), bridge=self.bridge)
         # ---- instructions ----
+        prev_op = None
         for d in instrs:
             n, pc0, op = d['i'], d['pc0'], d['op']
+            before, prev_op = prev_op, op
             snap = ((bytes(m.mem.ram), bytes(m.mem.ram_init), m.mem.io_state())
                     if self.resync else None)
             fail = self._one(d, res)
@@ -200,7 +220,7 @@ class Lockstep:
                 continue
             status, report, summary = fail
             res.divergences.append({'i': n, 'pc0': pc0, 'op': op, 'status': status,
-                                    'summary': summary, 'int': d.get('int'),
+                                    'summary': summary, 'int': d.get('int'), 'prev_op': before,
                                     'source': self.prog.source(pc0)})
             res.failed[op] = res.failed.get(op, 0) + 1
             if res.status == 'match':
@@ -266,8 +286,9 @@ class Lockstep:
         exp_int = d.get('int')
         int_note = None
         if (exp_int is None) != (kind is None):
-            int_note = (f'interrupt entry: reference {exp_int or "none"}, simulator '
-                        f'{"none" if kind is None else ("WAI wake" if kind == "wai-wake" else kind)}')
+            sim_int = ('none' if kind is None else
+                       f'WAI wake ({kind[4:]})' if kind.startswith('wai-') else kind)
+            int_note = f'interrupt entry: reference {exp_int or "none"}, simulator {sim_int}'
         res.microsteps += len(recs)
         for r in recs:
             res.warnings += [f'#{n} ${pc0:04X} step {r.step}: {i}' for i in r.issues]

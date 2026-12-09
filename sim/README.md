@@ -39,6 +39,7 @@ S-record file (`.s19`, with a `.sym` beside it if you have one). Common options:
 
 | Option | Effect |
 |---|---|
+| `--board-reset` | Run the reset microcode (the default; accepted for old scripts) |
 | `--ideal-reset` | Skip the reset microcode: PC from `$FFFE`, I set. Default: run it from `RESET_BAR`, as the board does |
 | `--lenient` | Bus contention, floating bus and the D-01 loop become warnings instead of errors (floating reads `$FF`) |
 | `--ucode DIR` | Use other `ucode_rom0..5.bin` images, e.g. a microcode variant |
