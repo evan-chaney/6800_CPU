@@ -81,6 +81,7 @@ pre#term .cursor { background: #9cf0a8; color: #050806; animation: blink 1s step
 .flag { font-family: var(--mono); font-size: 12px; padding: 1px 6px; border-radius: 4px;
   background: #222a33; color: #56606c; }
 .flag.on { background: #1f4f74; color: #fff; }
+.flag[title] { cursor: help; }
 .disasm { font-family: var(--mono); font-size: 12.5px; }
 .disasm div { padding: 1px 4px; border-radius: 3px; white-space: pre; overflow: hidden;
   text-overflow: ellipsis; cursor: pointer; }
