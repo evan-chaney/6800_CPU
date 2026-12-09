@@ -18,7 +18,7 @@ emulator, a browser version of that simulator, and a Verilog port for an FPGA bo
 |---|---|
 | Load and run a program with the monitor | `MONITOR.md`, `examples/README.md` |
 | Simulate the board on a PC, checked against a reference 6800 | `sim/README.md` |
-| Try the simulator in a browser | `web/README.md` |
+| Try the simulator in a browser, no install | https://evan-chaney.github.io/6800_CPU/ (build and details: `web/README.md`) |
 | Run the design on an FPGA board | `fpga/README.md` |
 | Rebuild the microcode and boot ROM | `6800_microcode_bootrom/u6800/README.md` |
 | Burn the ROMs, program the display GALs | `ROMBurner/README.md`, `HEXSEG/README.md` |
@@ -39,7 +39,7 @@ the POST stages and ends on `FF`, and the terminal shows the monitor prompt.
 | `ROMBurner/` | A small EEPROM programmer board, its Arduino sketch and PC tool (`ROMBurner/README.md`) |
 | `cpu6800-bridge/` | ESP32-S2 firmware: Wi-Fi terminal, S-record upload, machine-state dashboard |
 | `sim/` | `sim6800`, the microstep simulator and lockstep harness (start with `sim/README.md`) |
-| `web/` | The simulator in a browser through Pyodide (`web/README.md`) |
+| `web/` | The simulator in a browser through Pyodide: [live site](https://evan-chaney.github.io/6800_CPU/), docs in `web/README.md` |
 | `fpga/` | Verilog port for the EP4CE6E22C8N dev board (`fpga/README.md`) |
 | `tools/` | Builds the reference emulator from the Fuzix Compiler Kit (`tools/README.md`) |
 | `examples/` | Small programs (`.asm` and `.s19`; see `examples/README.md`) |
