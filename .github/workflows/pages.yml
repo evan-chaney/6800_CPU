@@ -20,11 +20,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
       - name: Fetch the Pyodide runtime (served from the site itself, not from a CDN)
@@ -33,7 +33,7 @@ jobs:
           npm install --prefix pyodide-npm "pyodide@$PYV"
       - name: Build the site (runs the boot ROM to the monitor prompt for the snapshot)
         run: python3 web/build.py --local-pyodide pyodide-npm/node_modules/pyodide
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
   deploy:
@@ -44,4 +44,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
