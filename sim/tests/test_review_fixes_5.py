@@ -93,3 +93,27 @@ def test_go_start_errors_are_clear():
 def test_consumer_sets_are_pure_functions_of_the_control_word():
     for name in ('_consumers_a', '_consumers_b'):
         assert isinstance(Machine.__dict__[name], staticmethod)     # no access to machine state
+
+
+# ---- review round 4 ------------------------------------------------------------------------
+def test_monitor_without_snapshot_is_a_clear_error():
+    from sim6800.web import Session
+    with pytest.raises(RuntimeError, match='snapshot'):
+        Session().monitor()
+
+
+def test_serial_script_rejects_waits_longer_than_its_tail():
+    from sim6800.core.run import SerialScript, TAIL_MAX
+    with pytest.raises(ValueError, match='longer'):
+        SerialScript([(b'x' * (TAIL_MAX + 1), b'y')])
+    SerialScript([(b'x' * TAIL_MAX, b'y')])
+
+
+def test_go_start_uses_the_highest_lds_line():
+    from sim6800.harness.lockstep import go_start
+    from sim6800.loaders.asm import Program
+    lines = {0xE100: ('f', 1, 'LDS #USTACK', b''), 0xE200: ('f', 2, 'JSR 0,X', b''),
+             0xE010: ('f', 3, 'LDS #USTACK', b''), 0xE020: ('f', 4, 'JSR 0,X', b'')}
+    p = Program('t', {}, {})
+    p.lines = lines
+    assert go_start(0x100, p)['push'] == [0xE202]

@@ -62,6 +62,8 @@ class Session:
 
     def monitor(self):
         """Fresh machine at the monitor prompt (from the snapshot)."""
+        if self.snapshot_data is None:
+            raise RuntimeError('no boot snapshot loaded: call load_snapshot() first')
         self.m.restore(self.snapshot_data)
         self.m.mem.load_rom_image(open(paths.BOOT_BIN, 'rb').read())
         self._fresh('at the monitor prompt (POST skipped)')
@@ -232,14 +234,16 @@ class Session:
             if m.step_ctr == 0 and not m.int_taking:
                 self._ipc = m.pc                      # where this instruction starts
             in_reset = m.reset_latch
+            entering = m.int_taking or m.halt     # interrupt entry / WAI wake: part of the next record
             rec = m.step()
             r._bridge(rec, r.k)
             if rec.uend:
                 if not in_reset and not documented(m.last_ir):     # as Runner.record does
                     raise UndocumentedOpcode(
                         f'undocumented opcode ${m.last_ir:02X} at ${self._ipc:04X}')
-                r.k += 1
-                self.instructions += 1
+                if not entering:            # Runner.record counts entry + handler's first one
+                    r.k += 1
+                    self.instructions += 1
                 if r.script is not None:
                     r.script.poll(m.mem)
             return rec

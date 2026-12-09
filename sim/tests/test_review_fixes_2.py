@@ -11,6 +11,7 @@ from sim6800.harness.lockstep import Lockstep, parse_sim_args
 from sim6800.harness.report import cause, is_d09
 from sim6800.loaders.asm import Program
 from sim6800.loaders.srec import to_srec
+from sim6800.ref.emu import RefError
 from sim6800.ref.emu import run_reference
 from test_interrupts import build, run_to, step
 
@@ -59,7 +60,16 @@ def test_bad_stimulus_arguments_are_rejected(tmp_path, bad):
 def test_full_stimulus_table_is_an_error(tmp_path):
     args = ['--nmi', '1'] * 66000
     r = subprocess.run([paths.BOARD6800, *args, _prog(tmp_path)], capture_output=True, text=True)
-    assert r.returncode == 2 and 'stimulus table full' in r.stderr
+    assert r.returncode == 0 and '"stop":"stimuli"' in r.stdout      # stops cleanly, no exit(2)
+    with pytest.raises(RefError, match='stimuli'):
+        run_reference([_prog(tmp_path)], irq=['1'] * 66000)
+
+
+def test_irq_needs_a_first_field_like_the_reference():
+    from sim6800.harness.lockstep import parse_sim_args
+    with pytest.raises(ValueError, match='--irq'):
+        parse_sim_args(['--irq', ':5'])
+    assert parse_sim_args(['--irq', '5:'])['irq'] == ['5:']
 
 
 # ---- 4: unsupported generator combination --------------------------------------------------

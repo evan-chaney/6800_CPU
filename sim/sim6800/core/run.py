@@ -67,6 +67,7 @@ class Stimuli:
 
 
 BRIDGE_BYTES = (0x05, 0x07, 0x11)
+TAIL_MAX = 256                  # output bytes kept for matching a wait
 
 
 class SerialScript:
@@ -80,6 +81,10 @@ class SerialScript:
 
     def __init__(self, steps=()):
         self.steps = [(bytes(w), bytes(t)) for w, t in steps]
+        for w, _ in self.steps:
+            if len(w) > TAIL_MAX:
+                raise ValueError(f'script: wait text of {len(w)} bytes is longer than the '
+                                 f'{TAIL_MAX} bytes of output that are kept for matching')
         self.tail = b''
 
     @staticmethod
@@ -134,11 +139,11 @@ class SerialScript:
     def output(self, data, bridge=True):
         for b in data:
             if not (bridge and b in BRIDGE_BYTES):
-                self.tail = (self.tail + bytes([b]))[-256:]
+                self.tail = (self.tail + bytes([b]))[-TAIL_MAX:]
 
     def seed(self, data, bridge=True):
         """Start matching from output that is already there (e.g. a prompt on screen)."""
-        self.output(data[-256:], bridge)
+        self.output(data[-TAIL_MAX:], bridge)
 
     def poll(self, mem):
         if self.steps and not mem.rx_queue and self.tail.endswith(self.steps[0][0]):

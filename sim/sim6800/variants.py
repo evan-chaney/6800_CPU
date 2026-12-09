@@ -9,6 +9,7 @@ module and ``out/`` are untouched), so any combination can be run here before bu
 """
 import argparse
 import ast
+import functools
 import importlib.util
 import os
 import sys
@@ -27,9 +28,14 @@ def load_generator(name='ucode_gen_variant'):
     return mod
 
 
+@functools.lru_cache(maxsize=None)
+def _legacy_cfg():
+    return tuple(load_generator('ucode_gen_presets').LEGACY_CFG.items())
+
+
 def presets():
     """name -> CFG overrides. Single-fix presets start from the legacy settings."""
-    legacy = dict(load_generator('ucode_gen_presets').LEGACY_CFG)
+    legacy = dict(_legacy_cfg())
     return {
         'board': {},
         'legacy': legacy,
