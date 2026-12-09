@@ -20,7 +20,7 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 | D-04 | High | Shift-V XOR uses stored C; script `CFG['SHIFT_V_C']='ALU_C'` claims otherwise | No | **Config set to the board** (`SHIFT_V_C='CCR_C'`) |
 | D-05 | **High** (was Medium) | DAA: C flag has no "OR old C" path; C is cleared on every decimal carry | No | **Worked around in microcode** (DAA +3 steps) |
 | D-15 | Medium | Hexseg GAL pin order ≠ board wiring: digits are scrambled, segment a never lights | No | **PLD fixed** (rev 02, `hexseg.jed` regenerated): reprogram U107/U108 |
-| D-16 | Low | Both 7-segment digits are mounted upside down; low nibble is on the left | No | Deferred: confirm on board |
+| D-16 | ~~Low~~ Resolved | Both 7-segment digits are mounted upside down; low nibble is on the left | — | Resolved 2026-12-09: not an issue |
 | D-10 | ~~Medium~~ Resolved | Hexseg GAL source added in `f9e5dd5` | — | — |
 | D-11 | ~~Medium~~ Resolved | ESP32 firmware expander map fixed in `0bea205` | — | — |
 | D-09 | Medium (was Low) | Interrupt sample vs I-flag update race in the same UEND step; seen in lockstep (boot ROM IRQ test, `d09.asm`) | No | **Worked around in microcode** (`I_LOAD_BEFORE_UEND`: CLI/SEI/TAP +1 step) |
@@ -257,7 +257,10 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
   (`.doc`, `.sim`, `.abs`, …) are from the rev 01 compile. Both GALs (U107, U108) need
   reprogramming.
 
-## D-16 — 7-segment digit orientation and order (Low)
+## D-16 — 7-segment digit orientation and order (Resolved: not an issue)
+
+Resolved 2026-12-09 as not an issue (decided by the board's owner). The analysis below is kept
+for the record; nothing needs changing in the PLD, the PCB or the simulator.
 
 * **PCB** `6800_CPU.kicad_pcb`: LED1 (U107, low nibble) is at (38.0, 26.7) and LED2 (U108, high
   nibble) at (58.2, 26.7). Both use footprint `DIP10_SA56-11_KNB`, rotated −90°, under an

@@ -136,8 +136,8 @@ def render_digit(lit):
 
 def render(display):
     """The two digits in reading order (LED2 = high nibble on the left, LED1 = low nibble on
-    the right), upright. On the PCB both digits sit upside down under the silkscreen (D-16),
-    so this is the view with the board turned to read them."""
+    the right), upright. The orientation of the digits on the PCB (D-16) was resolved as not an
+    issue; this is simply the reading order."""
     d = display.digits()
     left, right = render_digit(d['LED2']), render_digit(d['LED1'])
     return [f'{l:4s} {r}' for l, r in zip(left, right)]
