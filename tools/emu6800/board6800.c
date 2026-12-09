@@ -26,7 +26,7 @@
  *   {"i":N,"pc0":..,"op":..,"pc":..,"a":..,"b":..,"x":..,"sp":..,"cc":..,"cyc":..,
  *    "w":[[addr,val],..],"ev":[[kind,addr,val],..]}
  *   ev kinds: "float" (read of an undriven address), "uninit" (read of RAM never written
- *   or loaded), "romw" (write to ROM ignored), "nullw" (write to an unmapped address),
+ *   or loaded, or of a ROM byte never loaded: those read $FF, like erased flash), "romw" (write to ROM ignored), "nullw" (write to an unmapped address),
  *   "tx" (console byte), "disp" (display latch write), "rx" (console byte read).
  * Stop reasons: "halt" (BRA to itself), "wai", "max" (instruction limit).
  */
@@ -101,6 +101,8 @@ static uint8_t bus_read(uint16_t addr, int debug)
             ev("float", addr, 0xFF);
         return 0xFF;
     }
+    if (!valid[addr] && !debug)
+        ev("uninit", addr, mem[addr]);      /* erased ROM byte (reads $FF) */
     return mem[addr];
 }
 
@@ -145,6 +147,13 @@ static int hexv(const char *p, int n)
     return v;
 }
 
+static int hexv_or_die(const char *fn, int ln, const char *p, int n)
+{
+    int v = hexv(p, n);
+    if (v < 0) { fprintf(stderr, "%s:%d: bad hex digit\n", fn, ln); exit(2); }
+    return v;
+}
+
 static void load_s19(const char *fn)
 {
     char line[600];
@@ -158,21 +167,21 @@ static void load_s19(const char *fn)
         if (!L) continue;
         if (line[0] != 'S') { fprintf(stderr, "%s:%d: not an S-record\n", fn, ln); exit(2); }
         int cnt = hexv(line + 2, 2);
-        if (cnt < 0 || (size_t)(4 + cnt * 2) != L) {
+        if (cnt < 3 || (size_t)(4 + cnt * 2) != L) {
             fprintf(stderr, "%s:%d: bad length\n", fn, ln); exit(2);
         }
         int sum = 0;
-        for (int i = 0; i <= cnt; i++) sum += hexv(line + 2 + i * 2, 2);
+        for (int i = 0; i <= cnt; i++) sum += hexv_or_die(fn, ln, line + 2 + i * 2, 2);
         if ((sum & 0xFF) != 0xFF) { fprintf(stderr, "%s:%d: bad checksum\n", fn, ln); exit(2); }
         if (line[1] == '1') {
-            int addr = hexv(line + 4, 4);
+            int addr = hexv_or_die(fn, ln, line + 4, 4);
             for (int i = 0; i < cnt - 3; i++) {
                 unsigned a = (addr + i) & 0xFFFF;
                 if (a >= 0x8000 && a < 0xE000) {
                     fprintf(stderr, "%s:%d: data at $%04X is not RAM or ROM\n", fn, ln, a);
                     exit(2);
                 }
-                mem[a] = hexv(line + 8 + i * 2, 2);
+                mem[a] = hexv_or_die(fn, ln, line + 8 + i * 2, 2);
                 valid[a] = 1;
             }
         } else if (line[1] != '0' && line[1] != '9' && line[1] != '5') {
@@ -232,6 +241,7 @@ int main(int argc, char *argv[])
     unsigned long cycles = 0;
     int nprog = 0;
 
+    memset(mem + 0xE000, 0xFF, 0x2000);     /* erased AT28C64B, as Memory.rom in the simulator */
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-n") && i + 1 < argc) max = strtoul(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "--rom") && i + 1 < argc) load_rom(argv[++i]);

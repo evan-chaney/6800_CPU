@@ -177,7 +177,7 @@ def main(argv=None):
     try:
         return {'run': cmd_run, 'step': cmd_step, 'break': cmd_break,
                 'compare': cmd_compare}[args.cmd](args, prog)
-    except (FileNotFoundError, RefError) as e:
+    except (FileNotFoundError, RefError, ValueError) as e:
         print(f'setup error: {e}', file=sys.stderr)
         return 2
 
