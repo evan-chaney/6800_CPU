@@ -3,6 +3,13 @@
 
 const $ = (id) => document.getElementById(id);
 const hex = (v, n) => v.toString(16).toUpperCase().padStart(n, '0');
+// Number format for the CPU and Datapath cards (each has its own selector): hex, dec or bin.
+const fmtNum = (v, hexDigits, bits, base) => base === 'dec' ? String(v)
+  : base === 'bin' ? v.toString(2).padStart(bits, '0') : hex(v, hexDigits);
+const getBase = (id) => $(id).value;
+// "$XX" / "$XXXX" tokens in a datapath note, rewritten in the chosen base
+const noteBase = (s, base) => base === 'hex' ? s : s.replace(/\$([0-9A-F]{4}|[0-9A-F]{2})\b/g,
+  (_m, h) => fmtNum(parseInt(h, 16), h.length, h.length * 4, base));
 const worker = new Worker('worker.js', { type: 'module' });
 worker.postMessage({ cmd: 'init', config: self.SIM_CONFIG });
 let running = false;
@@ -158,7 +165,7 @@ function render(st) {
   const leds = $('regleds').checked;
   $('regs').className = leds ? 'regs bits' : 'regs';
   $('regs').innerHTML = regs.map(([n, v, w, bits]) => {
-    const head = `<span class="n">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${hex(v, w)}</span>`;
+    const head = `<span class="n">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${fmtNum(v, w, bits, getBase('cpubase'))}</span>`;
     if (!leds) return head;
     let row = '';
     for (let b = bits - 1; b >= 0; b--)
@@ -210,11 +217,13 @@ function renderDatapath(dp) {
   $('dpwhere').textContent = (dp.executed ? 'executed: ' : 'next: ') + dp.where;
   const B = dp.blocks;
   const cls = (name) => (B[name] ? B[name].state.join(' ') : '');
-  const note = (name) => (B[name] ? B[name].note : '');
+  const note = (name) => (B[name] ? noteBase(B[name].note, getBase('dpbase')) : '');
   const fit = (s, w) => (s.length * 7.2 > w - 8 ? s.slice(0, Math.floor((w - 8) / 7.2) - 1) + '…' : s);
   const busOn = Object.values(B).some((b) => b.state.includes('drive'));
+  const base = getBase('dpbase');
+  const bv = (v) => (base === 'hex' ? `$${hex(v, 2)}` : fmtNum(v, 2, 8, base));
   const busVal = dp.bus_a === null ? (busOn ? '' : 'not driven ($FF pull-ups)')
-    : `$${hex(dp.bus_a, 2)}` + (dp.bus_b !== null && dp.bus_b !== dp.bus_a ? ` then $${hex(dp.bus_b, 2)}` : '');
+    : bv(dp.bus_a) + (dp.bus_b !== null && dp.bus_b !== dp.bus_a ? ` then ${bv(dp.bus_b)}` : '');
   let out = `<rect class="bus${busOn ? ' on' : ''}" x="10" y="112" width="740" height="22" rx="4"/>` +
     `<text class="bustext" x="18" y="128">DATA BUS ${busVal}</text>`;
   const block = (name, x, w, y, label) => {
@@ -225,7 +234,7 @@ function renderDatapath(dp) {
     let s = '';
     if (!['ALU', 'SEQ'].includes(name))
       s += `<line class="wire ${wc}" x1="${midx}" y1="${wireY[0]}" x2="${midx}" y2="${wireY[1]}"/>`;
-    s += `<g class="blk ${c}"><rect x="${x}" y="${y}" width="${w}" height="64"/>` +
+    s += `<g class="blk ${c}"><title>${escapeHtml(note(name))}</title><rect x="${x}" y="${y}" width="${w}" height="64"/>` +
       `<text class="name" x="${x + 6}" y="${y + 17}">${label || name}</text>` +
       `<text x="${x + 6}" y="${y + 36}">${escapeHtml(fit(note(name), w))}</text></g>`;
     return s;
@@ -279,9 +288,16 @@ function renderMemory(m) {
 
 function escapeHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
+// Memory, Datapath and Microcode only refresh between batches while running; at max speed
+// that is too fast to follow, so flag it on those cards.
+function updateLiveNotes() {
+  const stale = running && $('speed').value === '0';
+  document.querySelectorAll('.livenote').forEach((el) => { el.hidden = !stale; });
+}
 function setRunning(r) {
   running = r;
   $('run').textContent = r ? 'Pause' : 'Run';
+  updateLiveNotes();
 }
 
 // ---- worker messages ------------------------------------------------------------------------
@@ -339,7 +355,11 @@ irq.addEventListener('pointerup', irqUp);
 irq.addEventListener('pointerleave', irqUp);
 irq.addEventListener('pointercancel', irqUp);     // a touch the browser took over (scroll, dialog)
 window.addEventListener('blur', irqUp);
-$('speed').onchange = (e) => send('speed', { value: Number(e.target.value) });
+$('speed').onchange = (e) => { send('speed', { value: Number(e.target.value) }); updateLiveNotes(); };
+for (const id of ['cpubase', 'dpbase']) {
+  $(id).value = localStorage.getItem(id) || 'hex';
+  $(id).onchange = (e) => { localStorage.setItem(id, e.target.value); if (lastState) render(lastState); };
+}
 $('assemble').onclick = () => send('assemble', { source: $('src').value, run: false });
 $('loadrun').onclick = () => send('assemble', { source: $('src').value, run: true });
 $('loadmon').onclick = () => send('assemble', { source: $('src').value, run: 'monitor' });

@@ -48,6 +48,9 @@ either way).
 * **Microcode:** the next control word decoded with its signals, microstep breakpoints
   (block/step), and the microstep trace.
 * **Memory:** hex dump anywhere.
+* **Number format:** the CPU and Datapath cards each have a HEX / DEC / BIN selector (remembered
+  in the browser). At *max* speed, Datapath, Microcode and Memory only refresh between batches, so
+  each shows a "not live at max speed" note while running there; Pause or Step for exact values.
 
 The simulator in the page is the same code `pytest` checks; `sim6800/web.py` is the thin API
 the worker calls. The board starts from the snapshot so it's at the monitor prompt at once;

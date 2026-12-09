@@ -140,3 +140,9 @@ footer { color: var(--dim); font-size: 12px; padding: 4px 16px 16px; }
 .buses .led { width: 11px; height: 11px; border-radius: 50%; background: #222; border: 1px solid #444; }
 .buses .led.on { background: #3ecf74; box-shadow: 0 0 5px #3ecf74; }
 .buses .led.gap { margin-right: 5px; }
+
+.basewrap { margin-left: 10px; font-weight: normal; }
+.basesel { font-size: 12px; padding: 1px 2px; }
+.livenote { font-size: 12px; color: var(--warn); border: 1px solid var(--warn); border-radius: 4px;
+  padding: 2px 8px; margin: 0 0 8px; }
+.livenote[hidden] { display: none; }
