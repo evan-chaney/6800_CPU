@@ -20,6 +20,7 @@ PI_DIG 	LDAA	#DIGITS
 	STAA 	P
 * Set total, d4, d10 and base variables
 	LDAA	$0000
+	STAA	TOTAL
 	STAA	TOTAL+1
 	STAA	BASE
 	STAA	N_ODD
@@ -171,13 +172,21 @@ PRC_TB	LDAB	N_ODD
 	
 * If N_ODD and SIGN are both one
 	ADDA 	TERMBITS_OUT
+	
 	STAA	TOTAL+1
+* Also increase the top half of TOTAL if carry is set	
+	LDAA	TOTAL
+	ADCA	$0000
+	STAA	TOTAL
 	RTS
 
 * If N_ODD and SIGN are both zero
 PRC_TB2 SUBA	TERMBITS_OUT
-	STAA	TOTAL+1
-	RTS
+		STAA	TOTAL+1
+		LDAA	TOTAL
+		SBCA	$0000
+		STAA	TOTAL
+		RTS
 
 * Term bits function
 * Inputs d, E, P -- suffixed _IN except for P
@@ -246,6 +255,7 @@ SUB_R_D	SUBB 	d_IN
 	JMP 	X_LP_2
 	
 RET RTS
+
 
 * Set all my vars
 COUNT	RMB	2
