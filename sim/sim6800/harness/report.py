@@ -16,6 +16,11 @@ from .disasm import _m6800
 from .lockstep import UNDEFINED_FLAGS, Lockstep, load_program
 
 
+def cell(s):
+    """Escape text that comes from a run so it cannot break a markdown table cell."""
+    return ''.join('\\' + c if c in '|`*_<>' else c for c in s)
+
+
 def attribution(op):
     """Which logged discrepancy explains a failure of this opcode (by opcode class)."""
     info = _m6800().OPCODES.get(op)
@@ -75,14 +80,15 @@ def build_report(ucode_dir=None):
                            f'{attribution(d["op"]) if d["op"] in m.OPCODES else "undocumented"}')
             else:       # the strict run failed (setup or reference error) but resync recorded nothing
                 first = (strict.report.splitlines() or [''])[0]
-                verdict = f'**FAIL** ({strict.status}): {first}'.replace('|', '\\|')
+                verdict = f'**FAIL** ({strict.status}): {cell(first)}'
         rows.append((name, total, full.instructions, len(full.divergences), verdict))
 
     out = []
     w = out.append
     head = _git('rev-parse', '--short', 'HEAD')
+    dirty = ' plus uncommitted changes' if _git('status', '--porcelain', '--', 'sim') not in ('', '?') else ''
     w('# Lockstep report — microcode simulator vs reference emulator\n')
-    w(f'Generated {datetime.date.today().isoformat()} at commit `{head}` by '
+    w(f'Generated {datetime.date.today().isoformat()} from the tree at commit `{head}`{dirty} by '
       '`python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.\n')
     w('Simulator: the board as drawn (`sim/sim6800`), microcode from '
       f'`{os.path.relpath(ucode_dir or paths.UCODE_OUT, paths.REPO)}`, **ideal reset** '
@@ -145,7 +151,7 @@ def build_report(ucode_dir=None):
         name, d = first_fail[op]
         src = d['source']
         where = f'`{name}`:{src[1]}' if src else f'`{name}`'
-        summ = d['summary'].replace('|', '\\|')
+        summ = cell(d['summary'])
         w(f'| ${op:02X} | {mn} {mode} | {failed[op]} / {executed[op]} | {where} | {summ} | '
           f'{attribution(op)} |')
     unexplained = [op for op in failed if attribution(op) == 'unexplained']

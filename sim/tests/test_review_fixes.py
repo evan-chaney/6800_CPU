@@ -166,29 +166,26 @@ def test_fuzix_dialect_s_files_are_refused(tmp_path):
         load_program(str(p))
 
 
-def test_rx_text_is_never_taken_for_a_path(tmp_path):
+def test_rx_text_is_never_taken_for_a_path(tmp_path, monkeypatch):
     stub = tmp_path / 'stub'
-    stub.write_text(f'#!/bin/sh\necho "$@" > {tmp_path}/args\n')
+    stub.write_text(f'#!/bin/sh\necho "$@" > "{tmp_path}/args"\n')
     stub.chmod(stub.stat().st_mode | stat.S_IXUSR)
     os.makedirs(tmp_path / 'tools')                      # a directory named like the text
-    cwd = os.getcwd()
-    os.chdir(tmp_path)
-    try:
-        with pytest.raises(RefError):                    # the stub prints no JSON
-            run_reference([], rx_text='tools', exe=str(stub))
-    finally:
-        os.chdir(cwd)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(RefError):                        # the stub prints no JSON
+        run_reference([], rx_text='tools', exe=str(stub))
     args = (tmp_path / 'args').read_text().split()
     assert args[args.index('--rx') + 1] == 'tools' and '--rx-file' not in args
 
 
-def test_rmw_matrix_runs_every_value_and_is_not_stale():
-    import sys
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'programs'))
+def test_rmw_matrix_runs_every_value_and_is_not_stale(monkeypatch):
+    monkeypatch.syspath_prepend(
+        os.path.join(os.path.dirname(os.path.dirname(__file__)), 'programs'))
     import gen_matrix
     text = gen_matrix.rmw()
     for v in ('$80', '$FF', '$5A'):
         assert f'LDAA    #{v}' in text
     with open(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'programs',
                            'rmw.asm')) as f:
-        assert f.read() == text                          # committed file = generator output
+        assert f.read() == text, ('sim/programs/rmw.asm is stale: rerun '
+                                  '`cd sim/programs && python3 gen_matrix.py`')
