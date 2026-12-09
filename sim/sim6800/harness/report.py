@@ -10,10 +10,28 @@ import hashlib
 import os
 import subprocess
 
-from .. import paths
+from .. import paths, variants
 from ..core.microcode import Microcode
 from .disasm import _m6800
 from .lockstep import UNDEFINED_FLAGS, Lockstep, load_program
+
+
+D09_OPS = (0x0E, 0x0F, 0x06, 0x3B)       # CLI, SEI, TAP, RTI: they load I (D-09)
+
+
+def is_d09(d):
+    """A pure interrupt-entry mismatch right after an instruction that loads I: the sample
+    vs I-flag race of D-09. Anything else with an interrupt is not explained by it."""
+    return (d['summary'].startswith('interrupt entry') and '; ' not in d['summary']
+            and d.get('prev_op') in D09_OPS)
+
+
+def cause(d):
+    if is_d09(d):
+        return 'D-09 (interrupt sample vs I)'
+    if d['summary'].startswith('interrupt entry'):
+        return 'unexplained'
+    return attribution(d['op']) if d['op'] in _m6800().OPCODES else 'undocumented'
 
 
 def cell(s):
@@ -52,11 +70,13 @@ def _git(*args):
         return '?'
 
 
-def build_report(ucode_dir=None):
+def build_report(ucode_dir=None, slow=False):
     m = _m6800()
     uc = Microcode.from_dir(ucode_dir) if ucode_dir else Microcode.from_dir()
     progs = sorted(glob.glob(os.path.join(paths.SIM_DIR, 'programs', '*.asm')))
     rows, executed, matched, failed, first_fail = [], {}, {}, {}, {}
+    int_divs = []                    # D-09 interrupt-entry races (see is_d09)
+    unexpl_divs = []                 # divergences nothing in DISCREPANCIES.md explains
     for path in progs:
         name = os.path.basename(path)
         strict = Lockstep(load_program(path), microcode=uc).run()
@@ -65,7 +85,12 @@ def build_report(ucode_dir=None):
             matched[op] = matched.get(op, 0) + k
             executed[op] = executed.get(op, 0) + k
         for d in full.divergences:
+            if is_d09(d):
+                int_divs.append((name, d))
+                continue
             op = d['op']
+            if cause(d) == 'unexplained':
+                unexpl_divs.append((name, d))
             failed[op] = failed.get(op, 0) + 1
             executed[op] = executed.get(op, 0) + 1
             first_fail.setdefault(op, (name, d))
@@ -76,8 +101,10 @@ def build_report(ucode_dir=None):
             if full.divergences:
                 d = full.divergences[0]
                 mn = m.OPCODES.get(d['op'], ('?',))[0]
+                if d['summary'].startswith('interrupt entry'):
+                    mn = f'{(d.get("int") or "interrupt").upper()} entry'
                 verdict = (f'**FAIL** at #{d["i"]} ${d["pc0"]:04X} {mn} ({strict.status}); '
-                           f'{attribution(d["op"]) if d["op"] in m.OPCODES else "undocumented"}')
+                           f'{cause(d)}')
             else:       # the strict run failed (setup or reference error) but resync recorded nothing
                 first = (strict.report.splitlines() or [''])[0]
                 verdict = f'**FAIL** ({strict.status}): {cell(first)}'
@@ -91,9 +118,8 @@ def build_report(ucode_dir=None):
     w(f'Generated {datetime.date.today().isoformat()} from the tree at commit `{head}`{dirty} by '
       '`python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.\n')
     w('Simulator: the board as drawn (`sim/sim6800`), microcode from '
-      f'`{os.path.relpath(ucode_dir or paths.UCODE_OUT, paths.REPO)}`, **ideal reset** '
-      '(PC from `$FFFE`, I set), because the reset microcode itself stops on D-14/D-01 '
-      '(`sim6800 run --board-reset` shows it). Reference: Fuzix Compiler Kit 6800 core in '
+      f'`{os.path.relpath(ucode_dir or paths.UCODE_OUT, paths.REPO)}`, **board reset** (the '
+      'reset microcode runs, from `RESET_BAR`). Reference: Fuzix Compiler Kit 6800 core in '
       '`tools/build/bin/board6800`. Compared after every instruction: PC, A, B, X, SP, CCR '
       '(less undefined flags) and the memory writes.\n')
 
@@ -153,10 +179,29 @@ def build_report(ucode_dir=None):
         where = f'`{name}`:{src[1]}' if src else f'`{name}`'
         summ = cell(d['summary'])
         w(f'| ${op:02X} | {mn} {mode} | {failed[op]} / {executed[op]} | {where} | {summ} | '
-          f'{attribution(op)} |')
-    unexplained = [op for op in failed if attribution(op) == 'unexplained']
-    w(f'\nUnexplained failures: {len(unexplained)}.\n')
+          f'{cause(d)} |')
+    n_unexpl = len(unexpl_divs)
+    w(f'\nUnexplained failures: {n_unexpl}.\n')
 
+    w('## Interrupts\n')
+    w('Programs carry their stimuli in `* SIM:` lines (`--irq N:M`, `--nmi N`); the ESP32 bridge '
+      '(ENQ→ACK, BEL/DC1 = IRQ) is on. Both sides sample interrupts after instruction k '
+      '(the board: in the UEND step of instruction k). A record with an interrupt is the entry '
+      'plus the first handler instruction.\n')
+    if int_divs:
+        w('| Program | Record | Expected vs simulator | Cause |')
+        w('|---|---|---|---|')
+        for name, d in int_divs:
+            w(f'| `{name}` | #{d["i"]} ${d["pc0"]:04X} | {d["summary"].replace("|", chr(92) + "|")} '
+              f'| {cause(d)} |')
+        w('')
+    else:
+        w('No interrupt divergences.\n')
+    w('Directed microstep tests (`tests/test_interrupts.py`, simulator only) sweep an NMI edge '
+      'across every microstep of an instruction, of SWI entry and of IRQ entry, between '
+      'microsteps and in the CLOCK-low half, plus the WAI halt/wake and the IRQ level sample. '
+      'One window loses an NMI: the CLOCK-low half of the vector-fetch step that asserts '
+      'NMI_CLR (D-17).\n')
     w('## Undefined-flag masks\n')
     w('| Opcode | Ignored CCR bits | Source |')
     w('|---|---|---|')
@@ -177,6 +222,7 @@ def build_report(ucode_dir=None):
     with open(paths.BOOT_BIN, 'rb') as f:
         w(f'| `boot.bin` | `{hashlib.sha256(f.read()).hexdigest()}` |')
     w('')
+    out += variants_section(progs, slow)
     vers = os.path.join(paths.REPO, 'tools', 'build', 'VERSIONS')
     if os.path.exists(vers):
         w('## Reference toolchain\n')
@@ -186,12 +232,83 @@ def build_report(ucode_dir=None):
     return '\n'.join(out)
 
 
+def _block_name(m, b):
+    if b == 0:
+        return 'RESET'
+    if b == 2:
+        return 'IRQ/NMI'
+    mn, mode = m.OPCODES[b]
+    return mn if mode in ('INH', 'REL') else f'{mn} {mode}'
+
+
+def variants_section(progs, slow=False):
+    """The repo images against the legacy images and single-fix variants."""
+    m = _m6800()
+    out = []
+    w = out.append
+    w('## Microcode variants\n')
+    w('Since 2026-12-05 `ucode_gen.CFG` describes the board as drawn and applies the D-01, '
+      'D-03, D-04, D-05, D-09 and D-14 workarounds; `LEGACY_CFG` reproduces the images from before '
+      '(byte for byte, `tests/test_roms.py`). `sim6800.variants` builds any setting from a '
+      'private copy of the generator: `python3 -m sim6800.variants -o DIR --preset legacy`, '
+      'then `sim6800 compare --ucode DIR`.\n')
+    pre = variants.presets()
+    sets = [('legacy', pre['legacy']), ('legacy + D04', pre['legacy+D04']),
+            ('legacy + D04 + D03', pre['legacy+D04+D03']), ('legacy + D05', pre['legacy+D05']),
+            ('legacy + D01 + D14', pre['legacy+D01+D14']), ('legacy + D09', pre['legacy+D09']),
+            ('**repo images**', None)]
+    names = [os.path.basename(p)[:-4] for p in progs]
+    w('First divergence per program (strict, ideal reset, since the legacy reset sequence '
+      'itself fails); `ok` = full match.\n')
+    w('| Images | ' + ' | '.join(names) + ' |')
+    w('|---|' + '---|' * len(names))
+    for label, cfg in sets:
+        uc = Microcode.from_dir() if cfg is None else Microcode(variants.build_images(cfg)[1])
+        cells = []
+        for p in progs:
+            r = Lockstep(load_program(p), reset='ideal', microcode=uc).run()
+            cells.append('ok' if r.ok else
+                         f'{m.OPCODES.get(r.failed_opcode, ("?",))[0]} ({r.status})')
+        w(f'| {label} | ' + ' | '.join(cells) + ' |')
+    w('')
+    n_boot = 760000 if slow else 20000
+    boot_path = os.path.join(paths.UCODE_DIR, 'boot.asm')
+    boot = Lockstep(load_program(boot_path), reset='board', microcode=Microcode.from_dir(),
+                    max_instr=n_boot).run()
+    w(f'Boot ROM on the repo images, board reset, lockstep, with the ESP32 bridge: '
+      f'{boot.report.splitlines()[0]}' +
+      ('. POST passes, including the link check and the IRQ test, and the monitor waits at '
+       'its prompt.' if boot.ok and slow else '.'))
+    if not slow:
+        w('\nRun `python3 -m sim6800.harness.report --slow` for the whole boot (760,000 '
+          'instructions).')
+    w('')
+    w('DAA on the repo images matches `ref6800.py` (the 6800 correction logic) on all 1024 '
+      '(A, H, C) inputs, including the 640 outside Motorola\'s table '
+      '(`tests/test_variants.py`).\n')
+    base = variants.build_images(pre['legacy'])[0]
+    blocks = variants.build_images({})[0]
+    groups = {}
+    for b in sorted(blocks):
+        if len(blocks[b]) != len(base[b]):
+            groups.setdefault((len(base[b]), len(blocks[b])), []).append(_block_name(m, b))
+    w('Microsteps per instruction, legacy → repo images (including the 2 fetch steps):\n')
+    w('| Before → after | Instructions |')
+    w('|---|---|')
+    for (o, n), bs in sorted(groups.items(), key=lambda kv: (kv[0][1] - kv[0][0], kv[0][0])):
+        w(f'| {o} → {n} ({n - o:+d}) | {", ".join(bs)} |')
+    longest = max(len(s) for s in blocks.values())
+    w(f'\nLongest block: {longest} steps (limit 32).\n')
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--ucode', metavar='DIR')
     ap.add_argument('-o', '--output', default=os.path.join(paths.SIM_DIR, 'REPORT.md'))
+    ap.add_argument('--slow', action='store_true', help='run the whole boot ROM POST (~90 s)')
     a = ap.parse_args(argv)
-    text = build_report(a.ucode)
+    text = build_report(a.ucode, a.slow)
     with open(a.output, 'w') as f:
         f.write(text)
     print(f'wrote {a.output}')

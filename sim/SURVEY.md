@@ -76,6 +76,11 @@ Baseline (regenerated into a scratch directory with `python3 ucode_gen.py <dir>`
 | `ucode_rom5.bin` | `500648edf4bbc2adf4db7184f7e333782825153ab9dc6729f535a1c1699ad24b` |
 | `boot.bin` (program ROM) | `d4af88a0cba99dcb561a949d45fe4e858b78b214fcf376cde818f7b0361d7e6f` |
 
+> **Update 2026-12-05:** these are now the *legacy* images. The microcode workarounds were applied
+> to `ucode_gen.py` (`CFG` = the board as drawn) and `out/` was regenerated; the new hashes are in
+> `tests/test_roms.py` and `REPORT.md`. `ucode_gen` with `LEGACY_CFG` still reproduces the six
+> hashes above byte for byte. `boot.bin` is unchanged.
+
 ---
 
 ## 2. Control-word bit map (schematic vs `ucode_gen.SIGNALS`)

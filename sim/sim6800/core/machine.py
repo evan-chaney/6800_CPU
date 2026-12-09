@@ -57,6 +57,7 @@ class Machine:
         self.steps = 0
         self._partial = False
         self.trace_hook = None      # callable(StepRecord) or None
+        self._nmi_phase_b = False   # NMI edge due in the next step's CLOCK-low half
 
     # ---- reset ---------------------------------------------------------------------------
     def reset(self):
@@ -68,6 +69,7 @@ class Machine:
         self.pc = 0
         self.step_ctr = 0
         self.halt = 0
+        self._nmi_phase_b = False       # a pending CLOCK-low NMI edge does not survive reset
         self.ea_carry = 0
         self.int_taking_raw = 0
         self.int_taking = 0
@@ -132,9 +134,16 @@ class Machine:
     def rom_addr(self):
         return Microcode.address(self.ir, self.int_taking, self.step_ctr)
 
-    def nmi(self):
-        """Falling edge on NMI (U70A -> U69A clock): set NMI_PENDING."""
-        self.nmi_pending = 1
+    def nmi(self, phase=None):
+        """Falling edge on NMI (U70A -> U69A clock): set NMI_PENDING.
+
+        By default the edge falls between microsteps. ``phase='b'`` puts it in the CLOCK-low
+        half of the next microstep: if that step asserts NMI_CLR, the flop's asynchronous
+        clear (U71A -> U72A) is active at the edge and the NMI is lost."""
+        if phase == 'b':
+            self._nmi_phase_b = True
+        else:
+            self.nmi_pending = 1
 
     # ---- combinational -------------------------------------------------------------------
     def _vec(self, byte_hi):
@@ -341,6 +350,12 @@ class Machine:
         # ---------------- phase B ----------------
         if s['NMI_CLR']:
             self.nmi_pending = 0
+        if self._nmi_phase_b:
+            self._nmi_phase_b = False
+            if s['NMI_CLR']:
+                issues.append('NMI edge while NMI_CLR holds U69A clear: lost')
+            else:
+                self.nmi_pending = 1
         if self.halt:
             rec = self._record(addr, block, stp, cw, bus_a, None, driver, memlog, issues,
                                partial, halted=True)

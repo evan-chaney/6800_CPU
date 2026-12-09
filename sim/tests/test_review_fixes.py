@@ -2,6 +2,7 @@
 import json
 import os
 import stat
+import types
 
 import pytest
 
@@ -31,7 +32,7 @@ def test_report_survives_an_undocumented_failure(monkeypatch):
             pass
 
         def run(self):
-            r = Result('undocumented')
+            r = Result('undocumented', report='undocumented opcode $02')
             r.opcodes = {0x01: 1}
             r.instructions = 1
             r.divergences = [{'i': 2, 'pc0': 0x100, 'op': 0x02, 'status': 'undocumented',
@@ -46,12 +47,13 @@ def test_report_survives_an_undocumented_failure(monkeypatch):
 # ---- lockstep resync restores I/O ---------------------------------------------------------
 def test_resync_restores_rx_tx_and_display():
     ls = Lockstep(Program('t', {0x100: 0x01}, {}), rx='12')
+    ls.runner = types.SimpleNamespace(k=0)      # normally created by run()
     mem = ls.m.mem
     snap = (bytes(mem.ram), bytes(mem.ram_init), mem.io_state())
     mem.read_side_effects(0x8000)                # the failing instruction popped '1' ...
     mem.rx_queue.clear()                         # ... and then left the queue wrong
     mem.display.latch = 0x55
-    d = {'w': [[0x8000, 0x41], [0x8002, 0x7E]], 'ev': [['rx', 0x8000, 0x31]],
+    d = {'i': 1, 'w': [[0x8000, 0x41], [0x8002, 0x7E]], 'ev': [['rx', 0x8000, 0x31]],
          'pc': 0x101, 'a': 0, 'b': 0, 'x': 0, 'sp': 0x7FFF, 'cc': 0xC0}
     ls._resync(d, snap)
     assert bytes(mem.rx_queue) == b'2' and mem.rx_last == 0x31 and mem.rx_ready == 1

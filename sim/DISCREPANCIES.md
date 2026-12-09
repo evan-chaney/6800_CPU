@@ -1,8 +1,11 @@
 # Discrepancies log
 
 Each entry lists the sources that disagree, where to find them, what each says, and the
-effect. **Nothing here has been fixed.** The simulator will model the board **as drawn in the
-schematic**. Script and `usim.py` behaviour is reported only for comparison.
+effect. The simulator models the board **as drawn in the schematic**. No hardware has been
+changed. **Since 2026-12-05 the microcode works around D-01, D-02, D-03, D-04, D-05 and D-14**
+(`ucode_gen.CFG`, see "Applied" at the end); the entries below describe the hardware and what the
+legacy images did. Script and `usim.py` behaviour is reported only for comparison (`usim.py` now
+follows the same CFG switches).
 
 Severity: **Critical** = breaks basic operation (reset/fetch/jumps). **High** = wrong results
 for some instructions. **Medium** = wrong in corner cases, or blocks a milestone requirement.
@@ -10,17 +13,18 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 
 | ID | Severity | Summary | Blocks progress? | Fix path (verdict 2026-12-05) |
 |---|---|---|---|---|
-| D-14 | Critical | PC load byte select is inverted (BYTE_SEL=1 loads PC low byte) | No (simulator reproduces it) | Microcode, after D-01 |
-| D-01 | Critical | MAR→bus buffers read the MAR *mux output*, not the MAR register | No (simulator reproduces it) | Microcode workaround |
-| D-02 | High | EA_CARRY flop is clocked every step; branch page-crossing carry is lost | No | Microcode (branch reorder, comes with D-01) |
-| D-03 | High | Shifter carry-out tap (U9A) is swapped relative to shift direction | No | Microcode (bodge wire optional) |
-| D-04 | High | Shift-V XOR uses stored C; script `CFG['SHIFT_V_C']='ALU_C'` claims otherwise | No | Microcode config (board intentional) |
-| D-05 | **High** (was Medium) | DAA: C flag has no "OR old C" path; C is cleared on every decimal carry | No | Microcode (unverified sequence), software fallback |
-| D-15 | Medium | Hexseg GAL pin order ≠ board wiring: digits are scrambled, segment a never lights | No (simulator reproduces it); please confirm | PLD reprogram (deferred: confirm on board) |
+| D-14 | Critical | PC load byte select is inverted (BYTE_SEL=1 loads PC low byte) | No | **Worked around in microcode** (2026-12-05) |
+| D-01 | Critical | MAR→bus buffers read the MAR *mux output*, not the MAR register | No | **Worked around in microcode** (2026-12-05) |
+| D-02 | High | EA_CARRY flop is clocked every step; branch page-crossing carry is lost | No | **Worked around in microcode** (branch reorder) |
+| D-03 | High | Shifter carry-out tap (U9A) is swapped relative to shift direction | No | **Worked around in microcode** (bodge wire optional) |
+| D-04 | High | Shift-V XOR uses stored C; script `CFG['SHIFT_V_C']='ALU_C'` claims otherwise | No | **Config set to the board** (`SHIFT_V_C='CCR_C'`) |
+| D-05 | **High** (was Medium) | DAA: C flag has no "OR old C" path; C is cleared on every decimal carry | No | **Worked around in microcode** (DAA +3 steps) |
+| D-15 | Medium | Hexseg GAL pin order ≠ board wiring: digits are scrambled, segment a never lights | No | **PLD fixed** (rev 02, `hexseg.jed` regenerated): reprogram U107/U108 |
 | D-16 | Low | Both 7-segment digits are mounted upside down; low nibble is on the left | No | Deferred: confirm on board |
 | D-10 | ~~Medium~~ Resolved | Hexseg GAL source added in `f9e5dd5` | — | — |
 | D-11 | ~~Medium~~ Resolved | ESP32 firmware expander map fixed in `0bea205` | — | — |
-| D-09 | Low | Interrupt sample vs I-flag update race in the same UEND step | Needs a modeling decision | Simulator: model "old I" |
+| D-09 | Medium (was Low) | Interrupt sample vs I-flag update race in the same UEND step; seen in lockstep (boot ROM IRQ test, `d09.asm`) | No | **Worked around in microcode** (`I_LOAD_BEFORE_UEND`: CLI/SEI/TAP +1 step) |
+| D-17 | Low | An NMI edge in the CLOCK-low half of the NMI_CLR step (IRQ entry, WAI) is lost | No | Hardware only (inherent to clearing the edge flop); document |
 | D-06 | Low | ROM4 D7: script says `CTRL_VEC_B0`, schematic says `CTRL_EXPANSION_4` (J14 only) | No | Rename only (ROMs unchanged) |
 | D-07 | Info | PC/SP/X load timing differs from usim's "all latches mid-step" model | No | None (modeling note) |
 | D-08 | Info | ALU logic ops use un-inverted B; usim applies the inversion | No | None (by design) |
@@ -158,6 +162,35 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
 * **usim** uses the old (pre-commit) CCR.
 * **Decision needed:** model "old I" (likely, given the gate counts), or flag it as
   indeterminate?
+* **Update 2026-12-05 (interrupt lockstep):** the simulator models "old I". With IRQ already
+  low and I set, `CLI` therefore lets one more instruction run before the IRQ is taken; the
+  reference takes it straight after CLI. This shows up in `programs/d09.asm` and in the boot
+  ROM's POST stage A (BEL, then CLI). Software can't tell the difference, but on the board the
+  outcome is a race between two gates, so it may differ from board to board or with
+  temperature. The same applies to SEI and TAP in their UEND step. (RTI is not affected: it
+  pulls the CCR first.)
+* **Prototype:** `sim6800.variants` preset `board+D09` (`I_LOAD_EARLY`) moves the I load of
+  CLI, SEI and TAP into a step before UEND (+1 step each), so the sample always sees the
+  settled flag. With it `d09.asm` and all other programs match, and the boot ROM runs in
+  lockstep from reset through POST (link check and IRQ test) to the monitor prompt (760,000
+  instructions).
+* **Applied (2026-12-05, your option 1):** `ucode_gen.CFG['I_LOAD_BEFORE_UEND'] = True`
+  (`LEGACY_CFG` has it off). Only ROM3 changes. The images equal the proven prototype, every
+  program including `d09.asm` matches, and the boot ROM runs in lockstep to the monitor.
+
+## D-17 — NMI edge lost during NMI_CLR (Low)
+
+* **Schematic** `/interrupts`: NMI_PENDING is U69A ('74), clocked by the NMI edge. Its
+  asynchronous clear is `CTRL_NMI_CLR_BAR` gated with CLOCK low (U71A → U72A), asserted in the
+  `VEC.L → MAR.L` step of the IRQ/NMI entry (block `$02`) and of WAI.
+* **Effect:** an NMI edge that falls in the CLOCK-low half of that step arrives while the clear
+  is held, so the flop never sets: that NMI is lost. An edge earlier in the step steals the
+  vector and is serviced; a later one is serviced after the handler's first instruction.
+  Shown by `tests/test_interrupts.py::test_nmi_during_irq_entry`. The window is half a
+  microstep (0.5 µs at 1 MHz) once per IRQ entry or WAI wake.
+* **Fix path:** none in microcode (any clear of an edge latch has such a window); a hardware
+  change would be a second flop or a pulse-stretcher on NMI. Probably acceptable; recorded so
+  it isn't rediscovered.
 
 ## D-10 — Hexseg GAL source missing (Resolved by `f9e5dd5`)
 
@@ -209,7 +242,17 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
   DP. The full per-nibble table is in `SURVEY.md` §7.
 * **The simulator** derives the segment outputs from the JEDEC plus the netlist, so it shows
   exactly this. Fixing it needs either the PLD pins changed to `19 = !sa … 13 = !sg, 12 = DP` and
-  the GAL reprogrammed, or the board rewired. I have changed neither.
+  the GAL reprogrammed, or the board rewired.
+* **Fixed (2026-12-05):** `HEXSEG/hexseg.PLD` rev 02 has `PIN 19 = !sa … PIN 13 = !sg`, pin 12
+  (DP) unused. No CUPL compiler was available, so `hexseg.jed` was produced by moving each
+  output macrocell of the CUPL-compiled rev 01 fuse map to its new pin (`sim/tools/gal_remap.py`:
+  product-term rows, XOR, AC1 and PTD bits). That keeps CUPL's verified logic unchanged; the
+  product terms use only the pin 2–5 input columns, which don't depend on the macrocell. The
+  simulator, evaluating the new fuses through the board wiring, lights exactly the PLD's TABLE
+  for all 16 values (`tests/test_display.py`); both checksums are valid as stored. Recompiling
+  rev 02 in WinCUPL should give an equivalent map. The other CUPL outputs in `HEXSEG/`
+  (`.doc`, `.sim`, `.abs`, …) are from the rev 01 compile. Both GALs (U107, U108) need
+  reprogramming.
 
 ## D-16 — 7-segment digit orientation and order (Low)
 
@@ -221,8 +264,10 @@ for some instructions. **Medium** = wrong in corner cases, or blocks a milestone
   is rotated 180° relative to the silkscreen: upside down, with the DP at the top left.
 * **Effect:** read with the board upright, the low nibble is on the left and the digits are
   inverted. Turn the board 180° and the digits are upright with the high nibble on the left,
-  which is the correct reading order. Not a simulator issue: the CLI will print the byte and
-  the segment states, not a picture.
+  which is the correct reading order. Still unconfirmed on the board. The GAL fix (D-15) does
+  not compensate for it: if the digits really are upside down, the PLD could also rotate the
+  font (a↔d, b↔e, c↔f); the digit order can only be changed by software (swap nibbles) or
+  wiring. The CLI draws the digits upright in reading order (high nibble left).
 
 ---
 
@@ -263,6 +308,41 @@ Hardware facts these verdicts rely on (netlist):
 
 Net: no board rework is required. The two-pin swap on U9A (D-03) remains an optional
 alternative to the code fix.
+
+### Applied (2026-12-05)
+
+All of the microcode workarounds above were first prototyped on a private copy of
+`ucode_gen.py`, proven on the board-as-drawn simulator, and then (your option 2) ported into
+`ucode_gen.py` as `CFG` switches set to the board: `SHIFT_V_C='CCR_C'` (D-04),
+`SHIFT_C_TAP='SWAPPED'` (D-03), `MAR_READBACK='MUX'` (D-01, D-02), `PC_LOAD_BYTE_SWAP=True`
+(D-14), `DAA_C_OR=False` (D-05). `out/` was regenerated. The port is byte-identical to the
+proven prototype, and `LEGACY_CFG` reproduces the old images byte for byte. Evidence:
+
+* all 12 test programs match with ideal and with board reset (`tests/test_variants.py`); each
+  fix on its own fixes exactly its target programs (`REPORT.md`, "Microcode variants");
+* the boot ROM runs from a real board reset through the whole POST (733,786 instructions) in
+  lockstep;
+* DAA matches `ref6800.py` on all 1024 (A, H, C) inputs;
+* `equiv.py 200` (the repo's `usim.py`, now following the same switches, against `ref6800.py`)
+  passes all 196 opcodes, and `system.py micro` boots through every POST stage (including the
+  IRQ test with its mock ESP32) into the monitor and runs its scripted session.
+
+Differences from the sketches above, found while building them:
+
+| ID | As built in the prototype | Cost (incl. fetch) |
+|---|---|---|
+| D-04 | as proposed (`'CCR_C'`); RORA/RORB/ROR get 2 steps shorter | −2 for ROR |
+| D-03 | as proposed; C loads in its own HOLD step (the shift step can't, U9A taps the '299 there) | +1 LSR/ASR |
+| D-05 | `TEMP←A, R←A+corr`; `A←R (N,Z)` **and** `R←R−TEMP` in one step; `TEMP←R`; `R←R+TEMP`; `R+TEMP` loads C | +3 (DAA 4 → 7) |
+| D-01 vectors | as proposed: `R←VEC.L+1` in the `VEC.L→MAR.L` step, later `MAR.L←R` | 0 |
+| D-01 branches/BSR | as proposed (sign into TEMP, `R←PC.H+sign`, offset re-read, low add, `R+EA` with a dummy `MAR.H←ALU`, `PC.H←R`, low add again, `PC.L←R`) | +2 |
+| D-01 JMP/JSR IDX | target hi into R via the EA carry; JSR parks it in the '299 and moves it to TEMP for `jsr_tail` | +1 |
+| D-01 16-bit DIR/EXT | address low byte captured in the '299 by a separate `MEM→'299` step (it can't share the `MEM→MAR.L` step: the '299 loads from the **phase-B** bus, which already reads the new address). EXT keeps the high byte in R; DIR uses `$FF+1+EA` | +1 each (sketch said 0) |
+| D-01 16-bit IDX | `X_INC`, recompute `X+off`, `X_DEC` in the high-byte step; STX counts in its own step (X is on the bus while RAM latches); LDX/CPX park the high operand in the '299 | +1 each |
+| D-01 CPX EXT | no re-read needed: MAR+1 is formed right after the high operand is read, while R still holds the address high byte | +1 (sketch said ~+3) |
+| D-14 | `encode()` flips BYTE_SEL on every bus→PC step, asserting no other BYTE_SEL user in it | 0 |
+
+Longest block after all fixes: still 22 (WAI). The new images have **not been burned** yet.
 
 ## Superseded notes (from your known-issue list)
 

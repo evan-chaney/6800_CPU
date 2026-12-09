@@ -25,16 +25,39 @@ def test_gal_matches_pld_table():
             assert out[pins[name]] == (0 if want_on else 1), (nib, name)   # active low
 
 
-def test_board_wiring_reproduced():                     # D-15: PLD pins != board wiring
+def test_board_shows_the_hex_font():
+    """Rev 02 PLD (D-15 fixed): through the board's GAL -> resistor -> SA56-11 wiring, every
+    nibble lights exactly the segments of the PLD's TABLE, and DP (pin 12) stays dark."""
     pins, field, table = pld_table()
     d = Display()
-    by_pin = {p: n for n, p in pins.items()}
     for nib, val in table.items():
-        lit_pld = {by_pin[p] for p in range(12, 19)
-                   if (val >> list(reversed(field)).index(by_pin[p])) & 1}
-        expect = {LED_PIN_TO_SEGMENT[GAL_PIN_TO_LED_PIN[pins[s]]] for s in lit_pld}
-        assert d.digit(nib) == expect
-    assert d.digit(1) == {'f', 'g'}                     # '1' (b, c) lights f and g on the board
+        want = {name[1] for bit, name in enumerate(reversed(field)) if (val >> bit) & 1}
+        assert d.digit(nib) == want, hex(nib)
+    assert pins == {'d0': 2, 'd1': 3, 'd2': 4, 'd3': 5, 'sa': 19, 'sb': 18, 'sc': 17,
+                    'sd': 16, 'se': 15, 'sf': 14, 'sg': 13}
+
+
+def test_jedec_checksums():
+    """Fuse checksum (*C) and transmission checksum (after ETX) are valid as stored."""
+    from sim6800 import paths
+    raw = open(paths.HEXSEG_JED, 'rb').read()
+    etx = raw.index(b'\x03')
+    assert int(raw[etx + 1:etx + 5], 16) == sum(raw[raw.index(b'\x02'):etx + 1]) & 0xFFFF
+    fuses = __import__('sim6800.core.display', fromlist=['parse_jedec']).parse_jedec()
+    by = bytearray((len(fuses) + 7) // 8)
+    for i, b in enumerate(fuses):
+        by[i // 8] |= b << (i % 8)
+    assert int(re.search(rb'\*C([0-9A-F]{4})', raw).group(1), 16) == sum(by) & 0xFFFF
+
+
+def test_render():
+    from sim6800.core.display import render
+    d = Display()
+    d.write(0x42)
+    d.write(0x42)
+    d.write(0x08)
+    assert render(d) == [' _    _ ', '| |  |_|', '|_|  |_| ']
+    assert d.history == [0x42, 0x08]
 
 
 def test_latch_and_j13():

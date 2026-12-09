@@ -11,8 +11,8 @@ Board (sheet /serial io/7seg_display):
   (the schematic symbol only numbers its pins): 1 e, 2 d, 4 c, 5 DP, 6 b, 7 a, 9 f, 10 g.
   A segment lights when its GAL pin drives low; a pin that is not an output (high-Z) is dark.
 
-The segment logic is evaluated from the JEDEC fuse map (no hand-copied font). As built, the
-PLD's pin order does not match this wiring (D-15), and the result is reproduced here.
+The segment logic is evaluated from the JEDEC fuse map (no hand-copied font). Rev 01 of the PLD
+had its pins in the wrong order for this wiring (D-15); rev 02 (2026-12-05) matches it.
 """
 import re
 
@@ -95,9 +95,12 @@ class Display:
     def __init__(self, jedec_path=paths.HEXSEG_JED):
         self.gal = Gal16V8(parse_jedec(jedec_path))
         self.latch = None          # '374 contents; None until first written (power-up unknown)
+        self.history = []          # values written, consecutive repeats dropped
 
     def write(self, value):
         self.latch = value & 0xFF
+        if not self.history or self.history[-1] != self.latch:
+            self.history.append(self.latch)
 
     @property
     def j13(self):
@@ -119,3 +122,22 @@ class Display:
         if self.latch is None:
             return {'LED1': None, 'LED2': None}
         return {'LED1': self.digit(self.latch & 0xF), 'LED2': self.digit(self.latch >> 4)}
+
+
+def render_digit(lit):
+    """Three text rows for one digit given its lit segments (None = never written)."""
+    if lit is None:
+        lit = set()
+    on = lambda seg, ch: ch if seg in lit else ' '
+    return [' ' + on('a', '_') + ' ',
+            on('f', '|') + on('g', '_') + on('b', '|'),
+            on('e', '|') + on('d', '_') + on('c', '|') + on('dp', '.')]
+
+
+def render(display):
+    """The two digits in reading order (LED2 = high nibble on the left, LED1 = low nibble on
+    the right), upright. On the PCB both digits sit upside down under the silkscreen (D-16),
+    so this is the view with the board turned to read them."""
+    d = display.digits()
+    left, right = render_digit(d['LED2']), render_digit(d['LED1'])
+    return [f'{l:4s} {r}' for l, r in zip(left, right)]

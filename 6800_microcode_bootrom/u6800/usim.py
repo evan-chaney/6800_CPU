@@ -12,13 +12,16 @@ Timing model (per microstep):
   3. CLOCK rising (step boundary): counters (PC/SP/X inc/dec), '299 shifter
      (sees the bus and CCR_C *after* step 2), step counter / UEND, retimed
      INT_TAKING
-Hardware options (HW dict) mirror ucode_gen.CFG plus a few board details.
+Hardware options (HW dict) mirror ucode_gen.CFG plus a few board details. The CFG
+switches SHIFT_V_C, SHIFT_C_TAP, MAR_READBACK, PC_LOAD_BYTE_SWAP and DAA_C_OR are followed
+here too, so a build and this simulator always assume the same board. (The schematic-level
+model, with two-phase timing and bus checks, is sim/sim6800.)
 """
 from ucode_gen import decode, CFG
 
 HW = {
     'SEXT_TAP': 'DATA7',     # 'DATA7' (as built) or 'TEMP7'
-    'DAA_C_OR': True,        # DAA: C = old C OR adder carry
+    'EA_CARRY_EVERY_STEP': True,   # U18A clocked by CLOCK_N every step (as built, D-02)
     'DAA_HI9': True,
     'SWI_BEATS_NMI': True,   # VEC_SEL1 = RESET_LATCH OR (NMI_PENDING AND NOT SWI) - rewire on interrupts page         # DAA high-digit detect includes hi=9 & lo>9
 }
@@ -94,6 +97,13 @@ class MicroCPU:
         if src is None: return None
         if src == 'A': return self.a
         if src == 'B': return self.b
+        if src == 'MAR' and CFG['MAR_READBACK'] == 'MUX':
+            # U60/U61 read the MAR source mux (D-01): SP or PC, a loop for ALU/DATA
+            sel = self._g['MAR_SEL_1'] << 1 | self._g['MAR_SEL_0']
+            if sel >= 2:
+                raise SimError('MAR readback through its own mux (combinational loop)')
+            v = self.sp if sel == 0 else self.pc
+            return v >> 8 if hi else v & 0xFF
         if src in ('PC', 'SP', 'X', 'MAR'):
             v = getattr(self, src.lower())
             return v >> 8 if hi else v & 0xFF
@@ -112,6 +122,7 @@ class MicroCPU:
                 self.halted = False
             return False
         g = self.control()
+        self._g = g
         hi = g['BYTE_SEL']
         self._vb0 = g['VEC_B0']
         src = g['src']
@@ -148,11 +159,13 @@ class MicroCPU:
 
         shifting = g['shift'] in ('LEFT', 'RIGHT')
         if shifting:
-            c_res = (self.sh >> 7) & 1 if g['shift'] == 'LEFT' else self.sh & 1
+            out = (self.sh >> 7) & 1 if g['shift'] == 'LEFT' else self.sh & 1
+            c_res = out if CFG['SHIFT_C_TAP'] == 'SHIFTED_OUT' else \
+                (self.sh & 1 if g['shift'] == 'LEFT' else (self.sh >> 7) & 1)   # U9A, D-03
             v_res = ((d >> 7) & 1) ^ (c_res if CFG['SHIFT_V_C'] == 'ALU_C' else cflag)   # U59B
         else:
             c_res = c8 ^ inv
-            if bsel == 'DAA' and HW['DAA_C_OR']:
+            if bsel == 'DAA' and CFG['DAA_C_OR']:
                 c_res |= cflag
             v_res = av
 
@@ -169,7 +182,8 @@ class MicroCPU:
                     pass
                 else:
                     old = getattr(self, dst.lower())
-                    new[dst.lower()] = (old & 0xFF) | (d << 8) if hi else (old & 0xFF00) | d
+                    h = hi ^ (dst == 'PC' and CFG['PC_LOAD_BYTE_SWAP'])     # U84C/D, D-14
+                    new[dst.lower()] = (old & 0xFF) | (d << 8) if h else (old & 0xFF00) | d
         elif g['DST_EN']:
             raise SimError('DST code with no register')
         if g['IR_LD']:
@@ -192,6 +206,8 @@ class MicroCPU:
                 new['mar'] = (self.mar & 0xFF) | (v << 8) if hi else (self.mar & 0xFF00) | v
             if not (mar in ('ALU', 'DATA') and hi):
                 new['ea_carry'] = c8
+        if HW['EA_CARRY_EVERY_STEP']:
+            new['ea_carry'] = c8
         sel = g['sel']
         lds = [f for n, f in (('V_LD', VF), ('C_LD', CF), ('H_LD', HF), ('I_LD', IF)) if g[n]]
         cc = self.cc
