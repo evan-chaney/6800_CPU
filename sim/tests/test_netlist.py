@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(paths.SIM_DIR, 'tools'))
 @pytest.fixture(scope='module')
 def net():
     import kinet
-    n = kinet.netlist(os.path.join(paths.REPO, '6800_CPU.kicad_sch'))
+    n = kinet.netlist(os.path.join(paths.REPO, 'hardware', 'cpu-board', '6800_CPU.kicad_sch'))
     pin2net = {(r, p): nm for nm, d in n['nets'].items() for r, p in d['pins']}
     return n['components'], n['nets'], pin2net
 

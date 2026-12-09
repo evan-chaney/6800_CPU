@@ -19,7 +19,7 @@ def load(path=None):
     if path:
         return json.load(open(path))
     import kinet
-    return kinet.netlist(os.path.join(REPO, '6800_CPU.kicad_sch'))
+    return kinet.netlist(os.path.join(REPO, 'hardware', 'cpu-board', '6800_CPU.kicad_sch'))
 
 
 def natkey(k):

@@ -23,9 +23,9 @@ emulator, a browser version of that simulator, and a Verilog port for an FPGA bo
 | Rebuild the microcode and boot ROM | `6800_microcode_bootrom/u6800/README.md` |
 | Burn the ROMs, program the display GALs | `ROMBurner/README.md`, `HEXSEG/README.md` |
 | Flash the ESP32 bridge | `cpu6800-bridge/README.md` |
-| Edit the hardware | open `6800_CPU.kicad_pro` in KiCad 10 |
+| Edit the hardware | `hardware/README.md`; open `hardware/cpu-board/6800_CPU.kicad_pro` in KiCad 10 |
 
-Bringing up a board, in order: build the PCB (`jlcpcb/`), burn the six microcode ROMs and the
+Bringing up a board, in order: build the PCB (`hardware/cpu-board/fabrication/`), burn the six microcode ROMs and the
 boot ROM, program the two display GALs, flash the bridge, then reset. The display steps through
 the POST stages and ends on `FF`, and the terminal shows the monitor prompt.
 
@@ -33,10 +33,10 @@ the POST stages and ends on `FF`, and the terminal shows the monitor prompt.
 
 | Path | What |
 |---|---|
-| `*.kicad_sch`, `6800_CPU.kicad_pcb`, `jlcpcb/` | KiCad 10 schematics, PCB and fabrication files for the CPU board |
+| `hardware/` | KiCad 10 project for the CPU board, the shared symbol, footprint and 3D libraries, the ROMBurner board, and fabrication files (`hardware/README.md`) |
 | `6800_microcode_bootrom/u6800/` | Microcode generator (`ucode_gen.py`), ROM images (`out/`), assembler, boot ROM and monitor (`boot.asm`) |
 | `HEXSEG/` | CUPL source and JEDEC file for the two-digit hex display GAL (`HEXSEG/README.md`) |
-| `ROMBurner/` | A small EEPROM programmer board, its Arduino sketch and PC tool (`ROMBurner/README.md`) |
+| `ROMBurner/` | Arduino sketch and PC tool for the EEPROM programmer (`ROMBurner/README.md`); its board is in `hardware/romburner/` |
 | `cpu6800-bridge/` | ESP32-S2 firmware: Wi-Fi terminal, S-record upload, machine-state dashboard |
 | `sim/` | `sim6800`, the microstep simulator and lockstep harness (start with `sim/README.md`) |
 | `web/` | The simulator in a browser through Pyodide: [live site](https://evan-chaney.github.io/6800_CPU/), docs in `web/README.md` |

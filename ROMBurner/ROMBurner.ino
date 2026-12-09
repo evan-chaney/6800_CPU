@@ -2,7 +2,7 @@
   ROMBurner.ino - Arduino Uno R3 firmware for the ROMBurner PCB
   (AT28C64B / AT28C256 parallel EEPROM programmer)
 
-  Pin map, taken from ROMBurner.kicad_sch:
+  Pin map, taken from hardware/romburner/ROMBurner.kicad_sch:
 
     Uno pin  AVR port  Net
     -------  --------  ------------------------------------------------
