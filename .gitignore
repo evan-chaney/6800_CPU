@@ -51,3 +51,4 @@ fpga/quartus/incremental_db/
 fpga/quartus/output_files/
 fpga/quartus/*.qws
 web/node_modules/
+pyodide-npm/

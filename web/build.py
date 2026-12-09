@@ -25,6 +25,8 @@ import zipfile
 WEB = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(WEB)
 PYODIDE_VERSION = '314.0.8'
+# Default for local use only. The published site is built with --local-pyodide (see
+# .github/workflows/pages.yml), so the page runs no script from a CDN.
 PYODIDE_CDN = f'https://cdn.jsdelivr.net/npm/pyodide@{PYODIDE_VERSION}/'
 STATIC = ['index.html', 'style.css', 'app.js', 'worker.js']
 UCODE = '6800_microcode_bootrom/u6800'
@@ -67,8 +69,12 @@ def main(argv=None):
     ap.add_argument('--out', default=os.path.join(WEB, 'dist'))
     ap.add_argument('--local-pyodide', metavar='DIR')
     a = ap.parse_args(argv)
-    out = a.out
+    out = os.path.abspath(a.out)
     if os.path.exists(out):
+        # only ever replace a previous build (it carries the marker written at the end)
+        if os.listdir(out) and not os.path.exists(os.path.join(out, '.nojekyll')):
+            sys.exit(f'refusing to delete {out}: it is not empty and not a previous build '
+                     '(no .nojekyll marker); pick an empty or new --out')
         shutil.rmtree(out)
     os.makedirs(out)
     for f in STATIC:

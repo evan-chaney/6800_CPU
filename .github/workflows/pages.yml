@@ -24,8 +24,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch the Pyodide runtime (served from the site itself, not from a CDN)
+        run: |
+          PYV=$(python3 -c "import sys; sys.path.insert(0, 'web'); import build; print(build.PYODIDE_VERSION)")
+          npm install --prefix pyodide-npm "pyodide@$PYV"
       - name: Build the site (runs the boot ROM to the monitor prompt for the snapshot)
-        run: python3 web/build.py
+        run: python3 web/build.py --local-pyodide pyodide-npm/node_modules/pyodide
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

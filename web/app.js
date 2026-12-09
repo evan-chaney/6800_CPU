@@ -249,11 +249,22 @@ async function packSource(text) {
   buf.forEach((b) => { bin += String.fromCharCode(b); });
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+const MAX_LINK_SOURCE = 256 * 1024;       // bytes of source a shared link may inflate to
 async function unpackSource(s) {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
   const buf = Uint8Array.from(bin, (c) => c.charCodeAt(0));
   const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return new Response(ds).text();
+  const reader = ds.getReader();                 // a link must not inflate to something huge
+  const parts = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > MAX_LINK_SOURCE) { reader.cancel(); throw new Error('program in the link is too large'); }
+    parts.push(value);
+  }
+  return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
 }
 
 function renderMemory(m) {
@@ -293,7 +304,7 @@ worker.onmessage = (e) => {
     $('version').textContent = m.version ? `Build ${m.version}.` : '';
   } else if (m.type === 'state') {
     if (m.running !== undefined) setRunning(m.running);
-    render(m.state);
+    if (m.state) render(m.state);        // null after a fault that also broke state()
   } else if (m.type === 'asm') {
     const r = m.result;
     const box = $('asmmsg');
@@ -326,6 +337,8 @@ const irqUp = () => { if (irq.classList.contains('held')) { irq.classList.remove
 irq.addEventListener('pointerdown', irqDown);
 irq.addEventListener('pointerup', irqUp);
 irq.addEventListener('pointerleave', irqUp);
+irq.addEventListener('pointercancel', irqUp);     // a touch the browser took over (scroll, dialog)
+window.addEventListener('blur', irqUp);
 $('speed').onchange = (e) => send('speed', { value: Number(e.target.value) });
 $('assemble').onclick = () => send('assemble', { source: $('src').value, run: false });
 $('loadrun').onclick = () => send('assemble', { source: $('src').value, run: true });

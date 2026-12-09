@@ -117,3 +117,16 @@ def test_go_start_uses_the_highest_lds_line():
     p = Program('t', {}, {})
     p.lines = lines
     assert go_start(0x100, p)['push'] == [0xE202]
+
+
+def test_build_refuses_to_delete_a_directory_that_is_not_a_build(tmp_path):
+    import os
+    import subprocess
+    import sys
+    (tmp_path / 'keep.txt').write_text('x')
+    build = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                         'web', 'build.py')
+    r = subprocess.run([sys.executable, build, '--out', str(tmp_path)], capture_output=True,
+                       text=True)
+    assert r.returncode != 0 and 'refusing' in r.stderr
+    assert (tmp_path / 'keep.txt').exists()
