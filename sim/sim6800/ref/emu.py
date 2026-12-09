@@ -10,17 +10,24 @@ class RefError(RuntimeError):
     pass
 
 
-def run_reference(s19_paths, max_instr=100000, rom=None, rx=None, exe=paths.BOARD6800,
-                  timeout=60):
+def run_reference(s19_paths, max_instr=100000, rom=None, *, rx=None, rx_text=None, rx_file=None,
+                  exe=paths.BOARD6800, timeout=60):
     """Returns (reset, instructions, stop). ``instructions`` is a list of dicts with keys
     i, pc0, op, pc, a, b, x, sp, cc, cyc, w [[addr, val]], ev [[kind, addr, val]]."""
     if not os.path.exists(exe):
         raise RefError(f'{exe} not found: run tools/setup.sh')
+    if rx is not None:              # deprecated alias: a path if such a file exists, else text
+        if os.path.isfile(str(rx)):
+            rx_file = rx_file or rx
+        else:
+            rx_text = rx_text or rx
     cmd = [exe, '-n', str(max_instr)]
     if rom:
         cmd += ['--rom', rom]
-    if rx:
-        cmd += ['--rx-file', rx] if os.path.exists(str(rx)) else ['--rx', rx]
+    if rx_text:                     # literal bytes (never mistaken for a path)
+        cmd += ['--rx', rx_text]
+    if rx_file:
+        cmd += ['--rx-file', rx_file]
     cmd += list(s19_paths)
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
