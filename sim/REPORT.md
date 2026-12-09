@@ -1,6 +1,6 @@
 # Lockstep report — microcode simulator vs reference emulator
 
-Generated 2026-12-05 at commit `2864887` by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
+Generated 2026-12-09 at commit `2baa306` by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
 
 Simulator: the board as drawn (`sim/sim6800`), microcode from `6800_microcode_bootrom/u6800/out`, **ideal reset** (PC from `$FFFE`, I set), because the reset microcode itself stops on D-14/D-01 (`sim6800 run --board-reset` shows it). Reference: Fuzix Compiler Kit 6800 core in `tools/build/bin/board6800`. Compared after every instruction: PC, A, B, X, SP, CCR (less undefined flags) and the memory writes.
 
@@ -16,7 +16,7 @@ Simulator: the board as drawn (`sim/sim6800`), microcode from `6800_microcode_bo
 | `branches.asm` | 52 | 32 | 20 | **FAIL** at #2 $E003 BRA (diverge); D-01, D-14 (+D-02 across pages) |
 | `daa.asm` | 31 | 30 | 1 | **FAIL** at #20 $E01F DAA (diverge); D-05 |
 | `index.asm` | 31 | 16 | 15 | **FAIL** at #3 $E006 STX (bus_error); D-01 (MAR+1 loop) |
-| `rmw.asm` | 409 | 383 | 26 | **FAIL** at #290 $E218 LSRA (diverge); D-03, D-04 |
+| `rmw.asm` | 799 | 753 | 46 | **FAIL** at #563 $E410 LSRA (diverge); D-03, D-04 |
 | `shifts.asm` | 58 | 50 | 8 | **FAIL** at #10 $E00E ASRA (diverge); D-03, D-04 |
 | `stack.asm` | 24 | 18 | 6 | **FAIL** at #14 $E013 JSR (diverge); D-14 |
 | `swi_rti.asm` | 13 | 11 | 2 | **FAIL** at #7 $E00C SWI (bus_error); D-01 (vector MAR+1 loop) |
@@ -34,10 +34,10 @@ Each cell is one opcode. `✓` matched every time it ran; `✗` failed at least 
 | **1x** | ✓ | ✓ |   |   |   |   | ✓ | ✓ |   | ✗6/7 |   | ✓ |   |   |   |   |
 | **2x** | ✗ |   | ✗1/2 | ✗1/2 | ✗1/2 | ✗1/2 | ✗2/5 | ✗1/2 | ✗1/2 | ✗1/2 | ✗1/2 | ✗1/2 | ✗1/2 | ✗2/3 | ✗1/3 | ✗1/2 |
 | **3x** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |   | ✗ |   | ✗ |   |   | ✓ | ✗ |
-| **4x** | ✓ |   |   | ✓ | ✗1/4 |   | ✗3/4 | ✗1/5 | ✓ | ✓ | ✓ |   | ✓ | ✓ |   | ✓ |
-| **5x** | ✓ |   |   | ✓ | ✗ |   | ✗2/5 | ✗1/4 | ✓ | ✓ | ✓ |   | ✓ | ✓ |   | ✓ |
-| **6x** | ✓ |   |   | ✓ | ✗1/3 |   | ✓ | ✗1/3 | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✗ | ✓ |
-| **7x** | ✓ |   |   | ✓ | ✗2/5 |   | ✗1/4 | ✗ | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✗ | ✓ |
+| **4x** | ✓ |   |   | ✓ | ✗3/7 |   | ✗5/7 | ✗2/8 | ✓ | ✓ | ✓ |   | ✓ | ✓ |   | ✓ |
+| **5x** | ✓ |   |   | ✓ | ✗ |   | ✗2/8 | ✗1/7 | ✓ | ✓ | ✓ |   | ✓ | ✓ |   | ✓ |
+| **6x** | ✓ |   |   | ✓ | ✗3/6 |   | ✓ | ✗3/6 | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✗ | ✓ |
+| **7x** | ✓ |   |   | ✓ | ✗3/8 |   | ✗3/7 | ✗1/7 | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✗ | ✓ |
 | **8x** | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ |   |
 | **9x** | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |   | ✗ | ✗ |
 | **Ax** | ✓ | ✓ | ✓ |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
@@ -76,18 +76,18 @@ First failure of each opcode (resync run). The attribution is by opcode class ag
 | $39 | RTS INH | 3 / 3 | `stack.asm`:23 | PC E016 vs 16E0 | D-14 |
 | $3B | RTI INH | 1 / 1 | `swi_rti.asm`:16 | PC E00D vs 0DE0 | D-14 |
 | $3F | SWI INH | 1 / 1 | `swi_rti.asm`:9 | phase A: MAR readback through its own mux (SEL=ALU) is a combinational loop (D-01) | D-01 (vector MAR+1 loop) |
-| $44 | LSRA INH | 3 / 4 | `rmw.asm`:293 | CC .I.Z.. vs .I.ZV. | D-03, D-04 |
-| $46 | RORA INH | 1 / 4 | `rmw.asm`:371 | CC .IN.V. vs .IN... | D-03, D-04 |
-| $47 | ASRA INH | 4 / 5 | `rmw.asm`:345 | CC .I.ZVC vs .I.Z.. | D-03, D-04 |
-| $54 | LSRB INH | 5 / 5 | `rmw.asm`:296 | CC .I..VC vs .I...C | D-03, D-04 |
-| $56 | RORB INH | 3 / 5 | `rmw.asm`:374 | CC .I..VC vs .I...C | D-03, D-04 |
-| $57 | ASRB INH | 3 / 4 | `rmw.asm`:335 | CC .IN..C vs .IN.VC | D-03, D-04 |
-| $64 | LSR IDX | 2 / 3 | `rmw.asm`:312 | CC .I.... vs .I...C | D-03, D-04 |
-| $67 | ASR IDX | 2 / 3 | `rmw.asm`:351 | CC .IN.V. vs .IN.VC | D-03, D-04 |
-| $6E | JMP IDX | 1 / 1 | `rmw.asm`:410 | PC E2F4 vs 007F | D-14, D-01 |
-| $74 | LSR EXT | 3 / 5 | `rmw.asm`:302 | CC .I..VC vs .I..V. | D-03, D-04 |
-| $76 | ROR EXT | 3 / 4 | `rmw.asm`:393 | CC .I..VC vs .I...C | D-03, D-04 |
-| $77 | ASR EXT | 4 / 4 | `rmw.asm`:341 | CC .IN.V. vs .IN..C | D-03, D-04 |
+| $44 | LSRA INH | 4 / 7 | `rmw.asm`:566 | CC .I.Z.. vs .I.ZV. | D-03, D-04 |
+| $46 | RORA INH | 2 / 7 | `rmw.asm`:761 | CC .IN.V. vs .IN... | D-03, D-04 |
+| $47 | ASRA INH | 6 / 8 | `rmw.asm`:644 | CC .I.Z.. vs .I.ZV. | D-03, D-04 |
+| $54 | LSRB INH | 8 / 8 | `rmw.asm`:569 | CC .I..VC vs .I...C | D-03, D-04 |
+| $56 | RORB INH | 6 / 8 | `rmw.asm`:725 | CC .I..VC vs .I...C | D-03, D-04 |
+| $57 | ASRB INH | 6 / 7 | `rmw.asm`:647 | CC .IN..C vs .IN.VC | D-03, D-04 |
+| $64 | LSR IDX | 3 / 6 | `rmw.asm`:585 | CC .I.... vs .I...C | D-03, D-04 |
+| $67 | ASR IDX | 3 / 6 | `rmw.asm`:663 | CC .IN.V. vs .IN.VC | D-03, D-04 |
+| $6E | JMP IDX | 1 / 1 | `rmw.asm`:800 | PC E5C4 vs 007F | D-14, D-01 |
+| $74 | LSR EXT | 5 / 8 | `rmw.asm`:575 | CC .I..VC vs .I..V. | D-03, D-04 |
+| $76 | ROR EXT | 4 / 7 | `rmw.asm`:744 | CC .I..VC vs .I...C | D-03, D-04 |
+| $77 | ASR EXT | 6 / 7 | `rmw.asm`:653 | CC .IN.V. vs .IN..C | D-03, D-04 |
 | $7E | JMP EXT | 1 / 1 | `branches.asm`:63 | PC E0F8 vs F8E0 | D-14 |
 | $8D | BSR REL | 1 / 1 | `stack.asm`:19 | PC E024 vs FE7E | D-01, D-14 |
 | $9C | CPX DIR | 1 / 1 | `index.asm`:21 | phase A: MAR readback through its own mux (SEL=ALU) is a combinational loop (D-01) | D-01 (MAR+1 loop) |

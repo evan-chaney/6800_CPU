@@ -68,10 +68,14 @@ def build_report(ucode_dir=None):
         if strict.ok:
             verdict = f'**pass** ({strict.instructions} instructions)'
         else:
-            d = full.divergences[0]
-            mn = m.OPCODES.get(d['op'], ('?',))[0]
-            verdict = (f'**FAIL** at #{d["i"]} ${d["pc0"]:04X} {mn} ({strict.status}); '
-                       f'{attribution(d["op"]) if d["op"] in m.OPCODES else "undocumented"}')
+            if full.divergences:
+                d = full.divergences[0]
+                mn = m.OPCODES.get(d['op'], ('?',))[0]
+                verdict = (f'**FAIL** at #{d["i"]} ${d["pc0"]:04X} {mn} ({strict.status}); '
+                           f'{attribution(d["op"]) if d["op"] in m.OPCODES else "undocumented"}')
+            else:       # the strict run failed (setup or reference error) but resync recorded nothing
+                first = (strict.report.splitlines() or [''])[0]
+                verdict = f'**FAIL** ({strict.status}): {first}'.replace('|', '\\|')
         rows.append((name, total, full.instructions, len(full.divergences), verdict))
 
     out = []
@@ -118,8 +122,8 @@ def build_report(ucode_dir=None):
                 cells.append('✓')
         w(f'| **{hi:X}x** | ' + ' | '.join(cells) + ' |')
     ndoc = len(m.OPCODES)
-    ncov = len(executed)
-    nfail = len(failed)
+    ncov = len(set(executed) & set(m.OPCODES))      # undocumented opcodes are not coverage
+    nfail = len(set(failed) & set(m.OPCODES))
     w(f'\n{ncov} of {ndoc} documented opcodes covered; {ncov - nfail} always match, '
       f'{nfail} fail at least once.\n')
     w('WAI ($3E) counts as covered for its push half only: the reference stops at WAI and '
