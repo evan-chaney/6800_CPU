@@ -1,6 +1,6 @@
 # Lockstep report — microcode simulator vs reference emulator
 
-Generated 2026-12-09 at commit `2baa306` by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
+Generated 2026-12-09 from the tree at commit `06afa66` by `python3 -m sim6800.harness.report`. Do not edit by hand; rerun the script.
 
 Simulator: the board as drawn (`sim/sim6800`), microcode from `6800_microcode_bootrom/u6800/out`, **ideal reset** (PC from `$FFFE`, I set), because the reset microcode itself stops on D-14/D-01 (`sim6800 run --board-reset` shows it). Reference: Fuzix Compiler Kit 6800 core in `tools/build/bin/board6800`. Compared after every instruction: PC, A, B, X, SP, CCR (less undefined flags) and the memory writes.
 
