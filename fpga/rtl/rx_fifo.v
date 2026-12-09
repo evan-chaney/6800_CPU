@@ -19,7 +19,11 @@ module rx_fifo (
     reg [9:0] wp = 0, rp = 0;
     reg [7:0] hold;
     reg hold_v = 1'b0;
-    assign empty = (wp == rp);
+    // `head` is a registered read: a byte pushed at edge t is in `head` after edge t+1, so the
+    // empty flag follows the write pointer one cycle late.
+    reg [9:0] wp_d = 0;
+    assign empty = (wp_d == rp);
+    always @(posedge clk) wp_d <= rst ? 10'd0 : wp;
     wire full = (wp + 1'b1) == rp;
 
     always @(posedge clk) begin
@@ -33,8 +37,8 @@ module rx_fifo (
                     fifo[wp] <= 8'h06;
                     wp <= wp + 1'b1;
                 end
-                if (rx_valid) begin
-                    hold <= rx_byte;
+                if (rx_valid && !hold_v) begin   // a byte already waiting keeps its place
+                    hold <= rx_byte;             // (a second one would be an overrun: dropped)
                     hold_v <= 1'b1;
                 end
             end else if (hold_v) begin

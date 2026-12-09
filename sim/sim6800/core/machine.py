@@ -491,7 +491,7 @@ class Machine:
     # ---- snapshots -----------------------------------------------------------------------
     _STATE = ('a', 'b', 'x', 'sp', 'pc', 'temp', 'r', 'mar', 'q', 'ir', 'step_ctr', 'ea_carry',
               'int_taking', 'int_taking_raw', 'reset_latch', 'nmi_pending', 'irq_line', 'halt',
-              'steps', '_partial', '_nmi_phase_b')
+              'steps', '_partial', '_nmi_phase_b', 'last_ir')
 
     def snapshot(self):
         """JSON-safe dict of the whole machine state (microcode excluded)."""
@@ -512,7 +512,7 @@ class Machine:
     def restore(self, d):
         import base64
         for k in self._STATE:
-            setattr(self, k, d[k])
+            setattr(self, k, d[k] if k in d else d['ir'])   # older snapshots lack last_ir
         self.ccr = dict(d['ccr'])
         mm, mem = d['mem'], self.mem
         mem.ram[:] = base64.b64decode(mm['ram'])

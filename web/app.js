@@ -304,7 +304,7 @@ worker.onmessage = (e) => {
       r.ranges.map(([a, b]) => `$${hex(a, 4)}-$${hex(b, 4)}`).join(', ') +
       (r.rom ? '  (ROM program)' : `  (RAM program, start $${hex(r.start, 4)})`) +
       (m.message ? `\n${m.message}` : '');
-    if (m.message) { clearTerm(); worker.postMessage({ cmd: 'run' }); setRunning(true); }
+    if (m.loaded) { clearTerm(); worker.postMessage({ cmd: 'run' }); setRunning(true); }
   } else if (m.type === 'error') {
     $('loadtext').textContent = m.text;
     $('msg').textContent = m.text;

@@ -99,7 +99,7 @@ self.onmessage = (e) => {
         let message = '';
         if (r.ok && m.run === 'monitor') { stopRun(); message = S.load_via_monitor(); }
         else if (r.ok && m.run) { stopRun(); message = S.load_and_run(); }
-        post('asm', { result: r, message });
+        post('asm', { result: r, message, loaded: !!(r.ok && m.run && S.last_load_ok) });
         break;
       }
     }

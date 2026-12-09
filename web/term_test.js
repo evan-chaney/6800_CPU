@@ -25,12 +25,15 @@ assert.ok(!T.termHtml(big).includes('\u0000') && !T.termHtml(big).includes('\u00
 // ---- worker run loop ----
 function worker(runResults) {
   const timers = new Map(); let nextId = 1;
-  const posted = []; const calls = { run: 0 };
+  const posted = []; const calls = { run: 0, refuse: false };
   let status = runResults;
   const S = {
     run: () => { calls.run++; return JSON.stringify({ status: typeof status === 'function' ? status() : status }); },
     pause: () => JSON.stringify({ status: 'stopped' }), state: () => JSON.stringify({ status: 'stopped' }),
     nmi: () => null, irq: () => null, step: () => '{}', reset: () => null,
+    last_load_ok: false,
+    assemble: () => JSON.stringify({ ok: true }),
+    load_via_monitor: () => { S.last_load_ok = calls.refuse ? false : true; return calls.refuse ? 'only RAM programs' : 'monitor: L'; },
   };
   const ctx = {
     self: { postMessage: (m) => posted.push(m), location: { href: 'http://x/' } },
@@ -65,4 +68,15 @@ w.setStatus('running');
 w.send('nmi');
 assert.strictEqual(w.timers.size, 1, 'NMI after WAI restarts the run');
 assert.ok(w.calls.run > before);
+
+// "Load via monitor" refused (ROM program): the page is told nothing was loaded
+w = worker('stopped');
+w.calls.refuse = true;
+w.send('assemble', { source: '', run: 'monitor' });
+let asm = w.posted.filter((m) => m.type === 'asm').pop();
+assert.strictEqual(asm.loaded, false); assert.ok(asm.message.includes('only RAM'));
+w.calls.refuse = false;
+w.send('assemble', { source: '', run: 'monitor' });
+asm = w.posted.filter((m) => m.type === 'asm').pop();
+assert.strictEqual(asm.loaded, true);
 console.log('term_test: ok');

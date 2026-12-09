@@ -1,9 +1,13 @@
 """pytest entry: build the RTL with Icarus Verilog and run the lockstep test per program."""
 import glob
 import os
+import shutil
 
 import pytest
-from cocotb_tools.runner import get_runner
+
+# without cocotb 2.x or Icarus the module is skipped instead of failing collection
+get_runner = pytest.importorskip('cocotb_tools.runner', reason='cocotb 2.x not installed').get_runner
+pytestmark = pytest.mark.skipif(shutil.which('iverilog') is None, reason='iverilog not installed')
 
 SIM = os.path.dirname(os.path.abspath(__file__))
 FPGA = os.path.dirname(SIM)

@@ -79,6 +79,7 @@ class Session:
         self.tx_sent = len(self.m.mem.tx_log)
         self.instructions = 0
         self.last_trace, self.last_micro = [], None
+        self.last_load_ok = False       # did the last load_and_run/load_via_monitor load?
         self.status, self.message = 'stopped', msg
 
     # ---- programs ------------------------------------------------------------------------
@@ -115,6 +116,7 @@ class Session:
     def load_and_run(self):
         """Load the last assembled program as described in the module doc."""
         prog = self.program
+        self.last_load_ok = False
         if prog is None:
             return 'nothing assembled'
         if any(a >= 0xE000 for a in prog.mem):
@@ -128,6 +130,7 @@ class Session:
                     self.m.mem.load(a, [b])
             self.m.reset()
             self._fresh('program ROM loaded, reset')
+            self.last_load_ok = True
             return 'program ROM loaded; board reset'
         self.monitor()
         for a, b in prog.mem.items():
@@ -135,12 +138,14 @@ class Session:
         start = prog.symbols.get('START', min(prog.mem, default=0))
         self.m.mem.rx_add(f'G{start:04X}\r'.encode())
         self.message = f'loaded into RAM, monitor told G{start:04X}'
+        self.last_load_ok = True
         return self.message
 
     def load_via_monitor(self):
         """Load the last assembled RAM program the way the real board does: a fresh monitor,
         the L command and the S-records typed in, then G."""
         prog = self.program
+        self.last_load_ok = False
         if prog is None:
             return 'nothing assembled'
         if any(a >= 0x8000 for a in prog.mem):
@@ -148,6 +153,7 @@ class Session:
         self.monitor()
         self._script(monitor_load_script(prog))
         self.message = 'monitor: L, S-records typed in, then G'
+        self.last_load_ok = True
         return self.message
 
     def type_lines(self, text):
@@ -169,6 +175,7 @@ class Session:
         m = self.m
         start, t0 = m.steps, time.time()
         self.status = 'running'
+        self.last_trace, self.last_micro = [], None     # a stale single-step trace is not shown
         if self.micro_breaks:
             return self._run_micro(max_steps, max_ms)
         try:

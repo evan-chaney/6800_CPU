@@ -28,7 +28,8 @@ module boardtest (
 
     reg [3:0] k1 = 4'hF, keys = 4'hF, last = 4'hF;
     always @(posedge clk24) begin k1 <= {key89, key88, key80, key73}; keys <= k1; end
-    assign led = {~(&keys), c91[25], c90[25], c25[25], c24[25]};
+    // the board's LEDs light when the pin is LOW: the key LED pin is high until a key is pressed
+    assign led = {&keys, c91[25], c90[25], c25[25], c24[25]};
 
     // the message, with the key states filled in
     localparam integer L = 41;            // printable characters

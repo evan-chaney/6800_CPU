@@ -99,18 +99,38 @@ static size_t unescape(const char *s, size_t n, unsigned char *out)
     return k;
 }
 
+/* One line of any length (without the newline); returns 0 at end of file. */
+static int read_line(FILE *f, char **buf, size_t *cap)
+{
+    size_t n = 0;
+    if (!*buf) { *cap = 8192; *buf = malloc(*cap); }
+    for (;;) {
+        if (!fgets(*buf + n, (int)(*cap - n), f)) return n > 0;
+        n += strlen(*buf + n);
+        if (n && (*buf)[n - 1] == '\n') return 1;
+        if (n + 1 < *cap) return 1;               /* last line without a newline */
+        *cap *= 2;
+        *buf = realloc(*buf, *cap);
+    }
+}
+
 static void load_script(const char *fn)
 {
-    char line[8192];
+    char *line = NULL;
+    size_t cap = 0;
     FILE *f = fopen(fn, "r");
     if (!f) { perror(fn); exit(2); }
-    while (fgets(line, sizeof line, f) && nscript < MAXSTEPS) {
+    while (read_line(f, &line, &cap)) {
         size_t L = strlen(line);
         while (L && (line[L - 1] == '\n' || line[L - 1] == '\r')) line[--L] = 0;
         if (!L) continue;
         char *tab = strchr(line, '\t');
         size_t nw = tab ? (size_t)(tab - line) : L;
         const char *sp = tab ? tab + 1 : line + L;
+        if (nscript >= MAXSTEPS) {
+            fprintf(stderr, "board6800: %s: more than %d script steps\n", fn, MAXSTEPS);
+            exit(2);
+        }
         script[nscript].wait = malloc(nw + 1);
         script[nscript].send = malloc(strlen(sp) + 1);
         script[nscript].nwait = unescape(line, nw, script[nscript].wait);
