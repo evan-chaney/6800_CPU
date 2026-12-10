@@ -23,6 +23,7 @@ python3 system.py micro /tmp/boot_sim.bin
 ```
 
 ## Burning
+(Programmer and step-by-step: `../../ROMBurner/README.md`.)
 * The images in `out/` changed on 2026-12-05 (microcode workarounds for the board as drawn). Burn all six microcode ROMs together; the program ROM `boot.hex` did not change.
 * `out/ucode_romN.hex` -> microcode ROM N (8 KB each, address = block<<5 | step).
 * `out/boot.hex` -> program ROM (AT28C64B at $E000; file offset 0 = $E000).
@@ -52,6 +53,7 @@ On the fail path the ROM also sends `POST FAIL En` on the serial port (best effo
 * Serial: $8000 data, $8001 status (bit0 RX ready, bit1 TX empty).
 
 ## Monitor
+(Full reference: `../../MONITOR.md`.)
 `L` S19 load (`.` per record, `?` bad record, then error count and S9 start; the hex display shows each record's high address byte, `EE` after a bad record, `FF` when done),
 `G aaaa` call (RTS returns; `G` + Enter uses the S9 address), `M aaaa` examine/deposit
 (hh stores, space skips, Enter ends), `D aaaa` dump 128 bytes, `R` registers from the

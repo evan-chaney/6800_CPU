@@ -9,7 +9,7 @@ Sources read (all in this repo, state of commit `4336872`; re-checked after reba
   `usim.py`, `ref6800.py`, `equiv.py`, `wai_test.py`, `system.py`, `asm6800.py`, `build_rom.py`,
   `boot.asm`, `README.md`, `out/*`).
 * All 28 KiCad schematic sheets (`*.kicad_sch`, KiCad 10 format, root `6800_CPU.kicad_sch`).
-* ESP32 bridge firmware/README (`cpu6800-bridge/`, `bridge-README.md`) for the I/O cross-check.
+* ESP32 bridge firmware/README (`cpu6800-bridge/`) for the I/O cross-check.
 
 Method for the schematic: KiCad CLI is not available for KiCad 10 files in this container, so
 the netlist was extracted with a small throw-away script (S-expression parse, pin transforms,
@@ -445,9 +445,9 @@ Segment a never lights. "1" and "7" differ only in the DP.
 
 **Digit placement** (from `6800_CPU.kicad_pcb`, D-16): LED1 (low nibble) is at x = 38.0 mm and
 LED2 (high nibble) at x = 58.2 mm, both rotated −90°, below the upright `DISPLAY` silkscreen.
-With the standard SA56-11 pinout, both digits are mounted **upside down** relative to that text:
-pin 1 sits at the top right of each digit. Read with the silkscreen upright, the low nibble is on
-the left. Read with the board turned so the digits are upright, the high nibble is on the left.
+Survey-time observation: with the standard SA56-11 pinout the digits looked upside down
+relative to that text. The board's owner has since resolved this as not an issue (D-16 in
+`DISCREPANCIES.md`); the display reads high nibble on the left.
 
 The simulator will model J13 exactly (the raw byte). It will also expose the eight segment
 lines per digit as wired, computed from the JEDEC fuse map and the board wiring above, with no
@@ -535,8 +535,8 @@ survey alone:
 ## 11. Questions for you
 
 1. **Hexseg** (answered by `f9e5dd5`, but raises D-15/D-16): the GAL pin order doesn't match the
-   board wiring, and the digits appear to be mounted upside down. The simulator will reproduce
-   the board as built. Please confirm the board you have matches the schematic and PCB here: has
+   board wiring (D-15, fixed in the PLD); the digit orientation (D-16) was resolved as not an
+   issue. The simulator will reproduce the board as built. Please confirm the board you have matches the schematic and PCB here: has
    the GAL been reprogrammed or rewired?
 2. **D-09 race** (interrupt sample vs I-flag update in the same UEND step): model it as
    "sample sees the old I" (what usim does), or flag it as indeterminate?

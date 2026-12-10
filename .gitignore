@@ -61,3 +61,9 @@ cpu6800-bridge/.vscode/
 *_restore_backup_*/
 /6800_CPU.zip
 /ROMBurner/ROMBurner.zip
+
+# Python
+*.pyc
+
+# Plugin and tool logs
+*.log
