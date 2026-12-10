@@ -54,15 +54,15 @@ const REG_TIPS = {
   CCR: 'Condition Code Register: flags H, I, N, Z, V, C in bits 5-0.',
   IR: 'Instruction Register: the opcode byte being executed; it selects the microcode block.',
   MAR: 'Memory Address Register: drives the address bus (A15-A0).',
-  TEMP: 'Temporary register: holds the second ALU operand (the ALU B input).',
-  R: 'Result register: latches the ALU output.',
-  '299': "'299 universal shift register (74LS299): the shifter/rotator.",
+  TEMP: 'Temporary register (74HCT374): holds an operand for the ALU B input, through the B-operand mux.',
+  R: 'Result register (74HCT574, U28): latches the ALU output when CTRL_ALU_RESULT_LD is set and drives it onto the data bus (bus source 5).',
+  '299': "Shift register (74HCT299, U7): the shifter's 8-bit contents. It loads from the data bus, shifts one place per step and drives the bus (bus source 7).",
   step: 'Microcode step counter (5 bits): which microstep of the current block is next.',
   ALU: 'Arithmetic Logic Unit: adds, subtracts and does the logic operations.',
-  SHIFT: "Shifter ('299 shift register): shifts and rotates left or right.",
-  VEC: 'Vector: supplies the interrupt / reset vector address bytes ($FFF8-$FFFF).',
+  SHIFT: 'Shifter (74HCT299, U7): loads from the data bus and shifts one place per step. The right shifts (LSR, ASR, ROR) use it; ASL and ROL run on the adder.',
+  VEC: 'Vector address: puts the address of the vector, $FFF8 IRQ, $FFFA SWI, $FFFC NMI or $FFFE RESET, on the bus a byte at a time for MAR (bus source 9). The ALU adds 1 for the second vector byte.',
   MEM: 'Memory: RAM, ROM and I/O on the data bus.',
-  SEQ: 'Sequencer: steps through the microcode ROM (steps, branches, end of instruction).',
+  SEQ: 'Sequencer: 5-bit microstep counter (2x 74HCT161, U56/U67). It counts through the 32 steps of the microcode block that IR selects, and goes back to step 0 when UEND ends the instruction. Lit when UEND, BR_COND, HALT_WAI or NMI_CLR is active.',
 };
 function flagSpan(name, on, tip) {
   const t = (tip + (on ? ' Now: set.' : ' Now: clear.')).replace(/"/g, '&quot;');
