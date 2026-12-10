@@ -43,6 +43,27 @@ const LINE_TIPS = {
                'which loads PC from $FFFE.',
   rx_ready: 'RX ready: a received serial byte is waiting to be read from SDATA ($8000); bit 0 of SSTAT ($8001).',
 };
+// Written-out names for the register / block acronyms (CPU and Datapath cards).
+const REG_TIPS = {
+  PC: 'Program Counter: address of the next instruction byte to fetch (16 bits).',
+  A: 'Accumulator A: 8-bit general register, the main arithmetic target.',
+  B: 'Accumulator B: second 8-bit general register.',
+  X: 'Index register X: 16-bit, used for indexed addressing (offset + X).',
+  SP: 'Stack Pointer: 16-bit address of the next free stack byte.',
+  CC: 'Condition Code register (CCR): flags H, I, N, Z, V, C in bits 5-0.',
+  CCR: 'Condition Code Register: flags H, I, N, Z, V, C in bits 5-0.',
+  IR: 'Instruction Register: the opcode byte being executed; it selects the microcode block.',
+  MAR: 'Memory Address Register: drives the address bus (A15-A0).',
+  TEMP: 'Temporary register: holds the second ALU operand (the ALU B input).',
+  R: 'Result register: latches the ALU output.',
+  '299': "'299 universal shift register (74LS299): the shifter/rotator.",
+  step: 'Microcode step counter (5 bits): which microstep of the current block is next.',
+  ALU: 'Arithmetic Logic Unit: adds, subtracts and does the logic operations.',
+  SHIFT: "Shifter ('299 shift register): shifts and rotates left or right.",
+  VEC: 'Vector: supplies the interrupt / reset vector address bytes ($FFF8-$FFFF).',
+  MEM: 'Memory: RAM, ROM and I/O on the data bus.',
+  SEQ: 'Sequencer: steps through the microcode ROM (steps, branches, end of instruction).',
+};
 function flagSpan(name, on, tip) {
   const t = (tip + (on ? ' Now: set.' : ' Now: clear.')).replace(/"/g, '&quot;');
   return `<span class="flag${on ? ' on' : ''}" title="${t}">${name}</span>`;
@@ -165,7 +186,7 @@ function render(st) {
   const leds = $('regleds').checked;
   $('regs').className = leds ? 'regs bits' : 'regs';
   $('regs').innerHTML = regs.map(([n, v, w, bits]) => {
-    const head = `<span class="n">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${fmtNum(v, w, bits, getBase('cpubase'))}</span>`;
+    const head = `<span class="n" title="${REG_TIPS[n] || ''}">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${fmtNum(v, w, bits, getBase('cpubase'))}</span>`;
     if (!leds) return head;
     let row = '';
     for (let b = bits - 1; b >= 0; b--)
@@ -234,7 +255,7 @@ function renderDatapath(dp) {
     let s = '';
     if (!['ALU', 'SEQ'].includes(name))
       s += `<line class="wire ${wc}" x1="${midx}" y1="${wireY[0]}" x2="${midx}" y2="${wireY[1]}"/>`;
-    s += `<g class="blk ${c}"><title>${escapeHtml(note(name))}</title><rect x="${x}" y="${y}" width="${w}" height="64"/>` +
+    s += `<g class="blk ${c}"><title>${escapeHtml(REG_TIPS[name] ? REG_TIPS[name] + (note(name) ? '\n' + note(name) : '') : note(name))}</title><rect x="${x}" y="${y}" width="${w}" height="64"/>` +
       `<text class="name" x="${x + 6}" y="${y + 17}">${label || name}</text>` +
       `<text x="${x + 6}" y="${y + 36}">${escapeHtml(fit(note(name), w))}</text></g>`;
     return s;
