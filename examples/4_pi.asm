@@ -62,13 +62,12 @@ P_LOOP	LDAA	P
 	JMP	P_END
 	
 
-
+* TODO does base and E_IN all need to be 16 bit num
 * (d4, base-1,-1)					
 P_TOP	LDAA	D4
 		STAA	d_IN
 		LDAA	BASE
 		LDAB	BASE+1
-* TODO does base and E_IN all need to be 16 bit num
 		SUBB	#$0001
 		SBCA	#$0000
 * do I need to check for negative here?
@@ -209,73 +208,78 @@ P_LP_RN	JSR	TRMBTS
 * If n_odd is 1 and sign is 1 then total += TERMBITS_OUT
 * If n_odd is 0 and sign is 0 (negative) then total -= TERMBITS_OUT
 
-	JSR	PRC_TB
-	RTS
+		JSR	PRC_TB
+		RTS
 
 
 * Process Term bits output
 * Inputs TERMBITS_OUT, TOTAL
 * Clobbers A,B
 PRC_TB	LDAB	N_ODD	
-	LDAA	TOTAL+1
-	EORB	SIGN
-	BEQ	PRC_TB2
+		LDAA	TOTAL+1
+		EORB	SIGN
+		BEQ	PRC_TB2
 	
 * If N_ODD and SIGN are both one
-	ADDA 	TERMBITS_OUT
+		ADDA 	TERMBITS_OUT+1
 	
-	STAA	TOTAL+1
+		STAA	TOTAL+1
 * Also increase the top half of TOTAL if carry is set	
-	LDAA	TOTAL
-	ADCA	#$0000
-	STAA	TOTAL
-	RTS
+		LDAA	TOTAL
+		ADCA	TERMBITS_OUT
+		STAA	TOTAL
+		RTS
 
 * If N_ODD and SIGN are both zero
-PRC_TB2 SUBA	TERMBITS_OUT
+PRC_TB2	NOP 
+		SUBA	TERMBITS_OUT+1
+
 		STAA	TOTAL+1
 		LDAA	TOTAL
-		SBCA	#$0000
+		SBCA	TERMBITS_OUT
 		STAA	TOTAL
 		RTS
 
 * Term bits function
 * Inputs d, E, P -- suffixed _IN except for P
 * Clobbers X, A, B
-TRMBTS 	LDAA	P
-	ADDA	E_IN
-	STAA	COUNT
+TRMBTS 	LDAB	P+1
+		LDAA	P
+		ADDB	E_IN+1
+		ADCA	E_IN	
+		STAB	COUNT+1
+		STAA	COUNT
 	
 	
 * Jump if COUNT is negative, return zero
-	BLT	RET_0 
+		BLT	RET_0 
 
 * If d is 1, shift count times and return
-	LDAA 	#0001
+		LDAA 	#0001
 * TODO: add actual check if d is 1 here
-	CMPA 	d_IN
-	BNE	TMB_ST1
+		CMPA 	d_IN
+		BNE	TMB_ST1
 * Jump down to Termbits start1 if d is not 1
-	LDX	COUNT
+		LDX	COUNT
 X_LP_1	ASLA
-	DEX
-	BGT 	X_LP_1	
-	JMP	TMB_ST1
+		DEX
+		BGT 	X_LP_1	
+		JMP	TMB_ST1
 
-RET_RL1	STAA 	TERMBITS_OUT
-	RTS
+RET_RL1	STAA 	TERMBITS_OUT+1
+		RTS
 
-
+* TODO decide if TERMBITS needs to be 1 or 2 bytes
 RET_0	CLRA
-	STAA	TERMBITS_OUT
-	RTS
+		STAA	TERMBITS_OUT+1
+		RTS
 
 
 * Main loop of function
 
 * Clear A and init TERMBITS_OUT
 TMB_ST1	CLRA
-	STAA 	TERMBITS_OUT
+		STAA 	TERMBITS_OUT
 
 * Loop counter
 	LDX 	COUNT
@@ -295,27 +299,27 @@ X_LP_2	CPX 	#$0000
 * else append "0"
 	CLC
 	ROLA	
-	STAA	TERMBITS_OUT
+	STAA	TERMBITS_OUT+1
 	JMP 	X_LP_2
 
 SUB_R_D	SUBB 	d_IN
 	STAB 	R
 	SEC
 	ROLA
-	STAA	TERMBITS_OUT
+	STAA	TERMBITS_OUT+1
 	JMP 	X_LP_2
 	
 RET RTS
 
 
 * Set all my vars
-COUNT	RMB	1
+COUNT	RMB	2
 d_IN	RMB	1
 R	RMB	1
 TERMBITS_OUT	RMB	1
 P	RMB	2
 E	RMB	1
-E_IN	RMB	1
+E_IN	RMB	2
 TOTAL	RMB	2
 BASE	RMB	2
 SIGN	RMB	1
