@@ -19,12 +19,12 @@ PI_DIG 	LDAA	#DIGITS
 	ADDA	#GUARD
 	STAA 	P
 * Set total, d4, d10 and base variables
-	LDAA	$0000
+	LDAA	#$0000
 	STAA	TOTAL
 	STAA	TOTAL+1
 	STAA	BASE
 	STAA	N_ODD
-	LDAA	$0001
+	LDAA	#$0001
 	STAA	D4
 	STAA	D10
 
@@ -34,7 +34,7 @@ PI_DIG 	LDAA	#DIGITS
 * simplifies the logic
 P_LOOP	LDAB	P
 	ADDB	BASE
-	ADDB	$0002
+	ADDB	#$0002
 	BLT	P_TOP
 	
 	JMP	P_END
@@ -45,11 +45,11 @@ P_LOOP	LDAB	P
 P_TOP	LDAA	D4
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	$0001
+	SUBA	#$0001
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
-	LDAA	$0000	
+	LDAA	#$0000	
 	STAA	SIGN
 
 	
@@ -58,11 +58,11 @@ P_TOP	LDAA	D4
 	ADDA	2
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	$0006
+	SUBA	#$0006
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
-	LDAA	$0000	
+	LDAA	#$0000	
 	STAA	SIGN
 
 * Process the variables we just set
@@ -76,7 +76,7 @@ P_TOP	LDAA	D4
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
-	LDAA	$0001
+	LDAA	#$0001
 	STAA	SIGN
 
 * Process the variables we just set
@@ -84,13 +84,13 @@ P_TOP	LDAA	D4
 
 * (d10+2, base,-1)					
 	LDAA	D10
-	ADDA	0002
+	ADDA	#0002
 	STAA	d_IN
 	LDAA	BASE
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
-	LDAA	$0000	
+	LDAA	#$0000	
 	STAA	SIGN
 
 * Process the variables we just set
@@ -98,14 +98,14 @@ P_TOP	LDAA	D4
 
 * (d10+4, base-4,-1)					
 	LDAA	D10
-	ADDA	0004
+	ADDA	#0004
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	0004
+	SUBA	#0004
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
-	LDAA	0000	
+	LDAA	#0000	
 	STAA	SIGN
 
 * Process the variables we just set
@@ -113,14 +113,14 @@ P_TOP	LDAA	D4
 
 * (d10+6, base-4,-1)					
 	LDAA	D10
-	ADDA	0006
+	ADDA	#0006
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	0004
+	SUBA	#0004
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
-	LDAA	$0000	
+	LDAA	#$0000	
 	STAA	SIGN
 
 * Process the variables we just set
@@ -128,14 +128,14 @@ P_TOP	LDAA	D4
 
 * (d10+8, base-6,1)					
 	LDAA	D10
-	ADDA	0008
+	ADDA	#0008
 	STAA	d_IN
 	LDAA	BASE
-	SUBA	0006
+	SUBA	#0006
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
-	LDAA	0001
+	LDAA	#0001
 	STAA	SIGN
 
 * Process the variables we just set
@@ -147,20 +147,20 @@ P_TOP	LDAA	D4
 
 * Increment D4
 	LDAB	D4
-	ADDB	0004
+	ADDB	#0004
 	STAB	D4
 * Increment D10
 	LDAB	D10
-	ADDB	0010
+	ADDB	#0010
 	STAB	D10
 * Decrement BASE
 	LDAB	BASE
-	SUBB	0010
+	SUBB	#0010
 	STAB	BASE
 
 * Flip N_ODD by XOR with 0001
 	LDAB	N_ODD
-	EORB	$0001		
+	EORB	#$0001		
 
 * Go back to the top of the ROW section
 	JMP	P_LOOP
@@ -195,7 +195,7 @@ PRC_TB	LDAB	N_ODD
 	STAA	TOTAL+1
 * Also increase the top half of TOTAL if carry is set	
 	LDAA	TOTAL
-	ADCA	$0000
+	ADCA	#$0000
 	STAA	TOTAL
 	RTS
 
@@ -203,7 +203,7 @@ PRC_TB	LDAB	N_ODD
 PRC_TB2 SUBA	TERMBITS_OUT
 		STAA	TOTAL+1
 		LDAA	TOTAL
-		SBCA	$0000
+		SBCA	#$0000
 		STAA	TOTAL
 		RTS
 
@@ -219,7 +219,7 @@ TRMBTS 	LDAA	P
 	BLT	RET_0 
 
 * If d is 1, shift count times and return
-	LDAA 	0001
+	LDAA 	#0001
 * TODO: add actual check if d is 1 here
 	CMPA 	d_IN
 	BNE	TMB_ST1
@@ -247,9 +247,9 @@ TMB_ST1	CLRA
 
 * Loop counter
 	LDX 	COUNT
-	LDAB 	$0001		R
+	LDAB 	#$0001		R
 * Quick check if count is 0 before running the loop	
-X_LP_2	CPX 	$0000
+X_LP_2	CPX 	#$0000
 	BEQ 	RET
 
 	ASLB
