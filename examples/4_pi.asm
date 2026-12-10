@@ -65,6 +65,9 @@ P_TOP	LDAA	D4
 	LDAA	$0000	
 	STAA	SIGN
 
+* Process the variables we just set
+	JSR 	P_LP_RN	
+
 * (d10, base+2,1)					
 	LDAA	D10
 	STAA	d_IN
@@ -76,6 +79,9 @@ P_TOP	LDAA	D4
 	LDAA	$0001
 	STAA	SIGN
 
+* Process the variables we just set
+	JSR 	P_LP_RN	
+
 * (d10+2, base,-1)					
 	LDAA	D10
 	ADDA	0002
@@ -86,6 +92,9 @@ P_TOP	LDAA	D4
 *Sign 0
 	LDAA	$0000	
 	STAA	SIGN
+
+* Process the variables we just set
+	JSR 	P_LP_RN	
 
 * (d10+4, base-4,-1)					
 	LDAA	D10
@@ -99,6 +108,9 @@ P_TOP	LDAA	D4
 	LDAA	0000	
 	STAA	SIGN
 
+* Process the variables we just set
+	JSR 	P_LP_RN	
+
 * (d10+6, base-4,-1)					
 	LDAA	D10
 	ADDA	0006
@@ -111,6 +123,9 @@ P_TOP	LDAA	D4
 	LDAA	$0000	
 	STAA	SIGN
 
+* Process the variables we just set
+	JSR 	P_LP_RN	
+
 * (d10+8, base-6,1)					
 	LDAA	D10
 	ADDA	0008
@@ -122,6 +137,9 @@ P_TOP	LDAA	D4
 *Sign 0
 	LDAA	0001
 	STAA	SIGN
+
+* Process the variables we just set
+	JSR 	P_LP_RN	
 
 * Send total to display
 	LDAA	TOTAL+1
@@ -152,6 +170,7 @@ P_TOP	LDAA	D4
 P_END	NOP
 
 * P_LOOP Runner
+* Immediately dive into another subroutine
 P_LP_RN	JSR	TRMBTS	
 
 * Check the sign
@@ -269,7 +288,7 @@ TOTAL	RMB	2
 BASE	RMB	1
 SIGN	RMB	1
 N_ODD	RMB	1
-D4	RMB	1
-D10	RMB	1
+D4		RMB	1
+D10		RMB	1
 P_INT	RMB	1
-	END	PI_DIG
+		END	PI_DIG
