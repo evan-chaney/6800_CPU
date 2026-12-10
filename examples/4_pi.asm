@@ -8,16 +8,32 @@ GUARD	EQU	0064
         ORG     $0100
 
 * Beginning of the PI Digits function
-PI_DIG 	LDAA	#DIGITS
+PI_DIG 	CLRA
 	LDAB	#DIGITS
-* Calculate P	
-	ASLA
-	ASLA
-	ASRB
-	STAB	P_INT
-	SUBA 	P_INT
-	ADDA	#GUARD
+* Calculate P, shift B left and add to A
+* A is P and B is P+1
+	ASLB
+	ADCA	#$00
+	ASLB
+	ADCA	#$00
+	STAA	P
+	STAB	P+1
+
+* Calculate the righthand side
+	LDAA	#DIGITS
+	ASRA
+	STAA	P_INT
+* Reload P
+	LDAA	P
+	SUBB	P_INT
+	SBCA	#$00
+	
+	
+	ADDB	#GUARD
+	ADCA	#$00
 	STAA 	P
+	STAB	P+1
+
 * Set total, d4, d10 and base variables
 	LDAA	#$0000
 	STAA	TOTAL
@@ -32,9 +48,13 @@ PI_DIG 	LDAA	#DIGITS
 * For this sign is written as -1 in comments
 * but 0 in variables because it significantly
 * simplifies the logic
-P_LOOP	LDAB	P
+P_LOOP	LDAA	P
+	LDAB	P+1
+	ADCA	$00
 	ADDB	BASE
+	ADCA	$00
 	ADDB	#$0002
+	ADCA	$00
 	BLT	P_TOP
 	
 	JMP	P_END
@@ -187,7 +207,7 @@ P_LP_RN	JSR	TRMBTS
 * Clobbers A,B
 PRC_TB	LDAB	N_ODD	
 	LDAA	TOTAL+1
-	ADDB	SIGN
+	EORB	SIGN
 	BEQ	PRC_TB2
 	
 * If N_ODD and SIGN are both one
@@ -278,11 +298,11 @@ RET RTS
 
 
 * Set all my vars
-COUNT	RMB	2
+COUNT	RMB	1
 d_IN	RMB	1
 R	RMB	1
 TERMBITS_OUT	RMB	1
-P	RMB	1
+P	RMB	2
 E	RMB	1
 E_IN	RMB	1
 TOTAL	RMB	2
