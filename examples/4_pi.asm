@@ -72,6 +72,8 @@ P_TOP	LDAA	D4
 	LDAA	#$0000	
 	STAA	SIGN
 
+* Process the variables we just set
+	JSR 	P_LP_RN	
 	
 * (d4 + 2, base-6 ,-1)					
 	LDAA	D4
