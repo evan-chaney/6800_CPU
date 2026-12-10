@@ -55,7 +55,7 @@ P_TOP	LDAA	D4
 	
 * (d4 + 2, base-6 ,-1)					
 	LDAA	D4
-	ADDA	2
+	ADDA	#2
 	STAA	d_IN
 	LDAA	BASE
 	SUBA	#$0006
@@ -72,7 +72,7 @@ P_TOP	LDAA	D4
 	LDAA	D10
 	STAA	d_IN
 	LDAA	BASE
-	ADDA	2	
+	ADDA	#3	
 * do I need to check for negative here?
 	STAA	E_IN
 *Sign 0
@@ -161,6 +161,7 @@ P_TOP	LDAA	D4
 * Flip N_ODD by XOR with 0001
 	LDAB	N_ODD
 	EORB	#$0001		
+	STAB	N_ODD
 
 * Go back to the top of the ROW section
 	JMP	P_LOOP
