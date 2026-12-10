@@ -39,6 +39,7 @@ PI_DIG 	CLRA
 	STAA	TOTAL
 	STAA	TOTAL+1
 	STAA	BASE
+	STAA	BASE+1
 	STAA	N_ODD
 	LDAA	#$0001
 	STAA	D4
@@ -50,11 +51,12 @@ PI_DIG 	CLRA
 * simplifies the logic
 P_LOOP	LDAA	P
 	LDAB	P+1
-	ADCA	$00
-	ADDB	BASE
-	ADCA	$00
+	ADCA	#$00
+	ADDB	BASE+1
+	ADCA	BASE
+	ADCA	#$00
 	ADDB	#$0002
-	ADCA	$00
+	ADCA	#$00
 	BLT	P_TOP
 	
 	JMP	P_END
@@ -65,6 +67,7 @@ P_LOOP	LDAA	P
 P_TOP	LDAA	D4
 	STAA	d_IN
 	LDAA	BASE
+* TODO does base and E_IN all need to be 16 bit num
 	SUBA	#$0001
 * do I need to check for negative here?
 	STAA	E_IN
@@ -308,7 +311,7 @@ P	RMB	2
 E	RMB	1
 E_IN	RMB	1
 TOTAL	RMB	2
-BASE	RMB	1
+BASE	RMB	2
 SIGN	RMB	1
 N_ODD	RMB	1
 D4		RMB	1
