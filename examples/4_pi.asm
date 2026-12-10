@@ -65,135 +65,141 @@ P_LOOP	LDAA	P
 
 * (d4, base-1,-1)					
 P_TOP	LDAA	D4
-	STAA	d_IN
-	LDAA	BASE
+		STAA	d_IN
+		LDAA	BASE
+		LDAB	BASE+1
 * TODO does base and E_IN all need to be 16 bit num
-	SUBA	#$0001
+		SUBB	#$0001
+		SBCA	#$0000
 * do I need to check for negative here?
-	STAA	E_IN
+		STAA	E_IN
+		STAA	E_IN+1
 *Sign 0
-	LDAA	#$0000	
-	STAA	SIGN
+		LDAA	#$0000	
+		STAA	SIGN
 
 * Process the variables we just set
-	JSR 	P_LP_RN	
+		JSR 	P_LP_RN	
 	
 * (d4 + 2, base-6 ,-1)					
-	LDAA	D4
-	ADDA	#2
-	STAA	d_IN
-	LDAA	BASE
-	SUBA	#$0006
+		LDAA	D4
+		ADDA	#2
+		STAA	d_IN
+		LDAA	BASE
+		SUBA	#$0006
 * do I need to check for negative here?
-	STAA	E_IN
+		STAA	E_IN
 *Sign 0
-	LDAA	#$0000	
-	STAA	SIGN
+		LDAA	#$0000	
+		STAA	SIGN
 
 * Process the variables we just set
-	JSR 	P_LP_RN	
+		JSR 	P_LP_RN	
 
 * (d10, base+2,1)					
-	LDAA	D10
-	STAA	d_IN
-	LDAA	BASE
-	ADDA	#3	
+		LDAA	D10
+		STAA	d_IN
+		LDAA	BASE
+		ADDA	#3	
 * do I need to check for negative here?
-	STAA	E_IN
+		STAA	E_IN
 *Sign 0
-	LDAA	#$0001
-	STAA	SIGN
+		LDAA	#$0001
+		STAA	SIGN
 
 * Process the variables we just set
-	JSR 	P_LP_RN	
+		JSR 	P_LP_RN	
 
 * (d10+2, base,-1)					
-	LDAA	D10
-	ADDA	#0002
-	STAA	d_IN
-	LDAA	BASE
+		LDAA	D10
+		ADDA	#0002
+		STAA	d_IN
+		LDAA	BASE
 * do I need to check for negative here?
-	STAA	E_IN
+		STAA	E_IN
 *Sign 0
-	LDAA	#$0000	
-	STAA	SIGN
+		LDAA	#$0000	
+		STAA	SIGN
 
 * Process the variables we just set
-	JSR 	P_LP_RN	
+		JSR 	P_LP_RN	
 
 * (d10+4, base-4,-1)					
-	LDAA	D10
-	ADDA	#0004
-	STAA	d_IN
-	LDAA	BASE
-	SUBA	#0004
+		LDAA	D10
+		ADDA	#0004
+		STAA	d_IN
+		LDAA	BASE
+		SUBA	#0004
 * do I need to check for negative here?
-	STAA	E_IN
+		STAA	E_IN
 *Sign 0
-	LDAA	#0000	
-	STAA	SIGN
+		LDAA	#0000	
+		STAA	SIGN
 
 * Process the variables we just set
-	JSR 	P_LP_RN	
+		JSR 	P_LP_RN	
 
 * (d10+6, base-4,-1)					
-	LDAA	D10
-	ADDA	#0006
-	STAA	d_IN
-	LDAA	BASE
-	SUBA	#0004
+		LDAA	D10
+		ADDA	#0006
+		STAA	d_IN
+		LDAA	BASE
+		SUBA	#0004
 * do I need to check for negative here?
-	STAA	E_IN
+		STAA	E_IN
 *Sign 0
-	LDAA	#$0000	
-	STAA	SIGN
+		LDAA	#$0000	
+		STAA	SIGN
 
 * Process the variables we just set
-	JSR 	P_LP_RN	
+		JSR 	P_LP_RN	
 
 * (d10+8, base-6,1)					
-	LDAA	D10
-	ADDA	#0008
-	STAA	d_IN
-	LDAA	BASE
-	SUBA	#0006
+		LDAA	D10
+		ADDA	#0008
+		STAA	d_IN
+		LDAA	BASE
+		SUBA	#0006
 * do I need to check for negative here?
-	STAA	E_IN
+		STAA	E_IN
 *Sign 0
-	LDAA	#0001
-	STAA	SIGN
+		LDAA	#0001
+		STAA	SIGN
 
 * Process the variables we just set
-	JSR 	P_LP_RN	
+		JSR 	P_LP_RN	
 
 * Send total to display
-	LDAA	TOTAL+1
-	STAA	DISP
+		LDAA	TOTAL+1
+		STAA	DISP
 
 * Increment D4
-	LDAB	D4
-	ADDB	#0004
-	STAB	D4
+		LDAB	D4
+		ADDB	#0004
+		STAB	D4
 * Increment D10
-	LDAB	D10
-	ADDB	#0010
-	STAB	D10
+		LDAB	D10
+		ADDB	#0010
+		STAB	D10
 * Decrement BASE
-	LDAB	BASE
-	SUBB	#0010
-	STAB	BASE
+		LDAB	BASE
+		SUBB	#0010
+		STAB	BASE
 
 * Flip N_ODD by XOR with 0001
-	LDAB	N_ODD
-	EORB	#$0001		
-	STAB	N_ODD
+		LDAB	N_ODD
+		EORB	#$0001		
+		STAB	N_ODD
 
 * Go back to the top of the ROW section
-	JMP	P_LOOP
+		JMP	P_LOOP
 	
 * TODO write some output
 
-P_END	NOP
+P_END	LDAA	TOTAL+1
+		STAA	DISP
+		RTS
+* This is the end
 
 * P_LOOP Runner
 * Immediately dive into another subroutine
