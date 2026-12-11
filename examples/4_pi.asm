@@ -297,15 +297,23 @@ X_LP_2	CPX 	#$0000
 	BGE 	SUB_R_D 
 		
 * else append "0"
+	LDAB	TERMBITS_OUT
 	CLC
 	ROLA	
+* Roll the carry up if needed
+	ADCB	#$0000
 	STAA	TERMBITS_OUT+1
+	STAB	TERMBITS_OUT
 	JMP 	X_LP_2
 
 SUB_R_D	SUBB 	d_IN
 	STAB 	R
+	LDAB	TERMBITS_OUT
 	SEC
 	ROLA
+* Roll the carry up if needed
+	ADCB	#$0000
+	STAB	TERMBITS_OUT
 	STAA	TERMBITS_OUT+1
 	JMP 	X_LP_2
 	
