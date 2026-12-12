@@ -41,9 +41,12 @@ PI_DIG 	CLRA
 	STAA	BASE
 	STAA	BASE+1
 	STAA	N_ODD
-	LDAA	#$0001
+	CLRA
 	STAA	D4
 	STAA	D10
+	LDAA	#$0001
+	STAA	D4+1
+	STAA	D10+1
 
 * While loop, each loop is d,E,sign
 * For this sign is written as -1 in comments
@@ -51,7 +54,7 @@ PI_DIG 	CLRA
 * simplifies the logic
 P_LOOP	LDAA	P
 	LDAB	P+1
-	ADCA	#$00
+* I think this shouldn't be here	ADCA	#$00
 	ADDB	BASE+1
 	ADCA	BASE
 	ADCA	#$00
@@ -82,8 +85,11 @@ P_TOP	LDAA	D4
 	
 * (d4 + 2, base-6 ,-1)					
 		LDAA	D4
-		ADDA	#2
+		LDAB	D4+1
+		ADDB	#0002
+		ADCB	#0
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
 		LDAB	BASE+1
 		SUBB	#$0006
@@ -100,7 +106,9 @@ P_TOP	LDAA	D4
 
 * (d10, base+2,1)					
 		LDAA	D10
+		LDAB	D10+1
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
 		LDAB	BASE+1
 		ADDB	#3	
@@ -117,8 +125,11 @@ P_TOP	LDAA	D4
 
 * (d10+2, base,-1)					
 		LDAA	D10
-		ADDA	#0002
+		LDAB	D10+1
+		ADDB	#0002
+		ADCB	#0
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
 		LDAB	BASE+1
 * do I need to check for negative here?
@@ -133,8 +144,11 @@ P_TOP	LDAA	D4
 
 * (d10+4, base-4,-1)					
 		LDAA	D10
-		ADDA	#0004
+		LDAB	D10+1
+		ADDB	#0004
+		ADCA	#0000
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
 		LDAB	BASE+1
 		SUBB	#0004
@@ -151,8 +165,11 @@ P_TOP	LDAA	D4
 
 * (d10+6, base-4,-1)					
 		LDAA	D10
-		ADDA	#0006
+		LDAB	D10+1
+		ADDB	#0006
+		ADCA	#0000
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
 		LDAB	BASE+1
 		SUBB	#0004
@@ -169,8 +186,11 @@ P_TOP	LDAA	D4
 
 * (d10+8, base-6,1)					
 		LDAA	D10
-		ADDA	#0008
+		LDAB	D10+1
+		ADDB	#0008
+		ADCA	#0000
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
 		LDAB	BASE+1
 		SUBB	#0006
@@ -190,17 +210,26 @@ P_TOP	LDAA	D4
 		STAA	DISP
 
 * Increment D4
-		LDAB	D4
+		LDAA	D4
+		LDAB	D4+1
 		ADDB	#0004
-		STAB	D4
+		ADCB	#0000
+		STAA	D4
+		STAB	D4+1
 * Increment D10
-		LDAB	D10
+		LDAA	D10
+		LDAB	D10+1
 		ADDB	#0010
-		STAB	D10
+		ADCB	#0000
+		STAA	D10
+		STAB	D10+1
 * Decrement BASE
-		LDAB	BASE
+		LDAA	BASE
+		LDAB	BASE+1
 		SUBB	#0010
-		STAB	BASE
+		SBCB	#0000
+		STAA	BASE
+		STAB	BASE+1
 
 * Flip N_ODD by XOR with 0001
 		LDAB	N_ODD
@@ -347,7 +376,7 @@ TOTAL	RMB	2
 BASE	RMB	2
 SIGN	RMB	1
 N_ODD	RMB	1
-D4		RMB	1
+D4		RMB	2
 D10		RMB	2
 P_INT	RMB	1
 		END	PI_DIG
