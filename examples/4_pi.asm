@@ -9,6 +9,7 @@ GUARD	EQU	0064
 
 * Beginning of the PI Digits function
 PI_DIG 	CLRA
+	LDS	PI_DIG
 	LDAB	#DIGITS
 * Calculate P, shift B left and add to A
 * A is P and B is P+1
@@ -67,8 +68,11 @@ P_LOOP	LDAA	P
 
 * TODO does base and E_IN all need to be 16 bit num
 * (d4, base-1,-1)					
-P_TOP	LDAA	D4
+P_TOP		LDAA	D4
+		LDAB	D4+1
 		STAA	d_IN
+		STAA	d_IN+1
+
 		LDAA	BASE
 		LDAB	BASE+1
 		SUBB	#$0001
@@ -87,7 +91,7 @@ P_TOP	LDAA	D4
 		LDAA	D4
 		LDAB	D4+1
 		ADDB	#0002
-		ADCA	#0
+		ADCB	#0
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -112,7 +116,7 @@ P_TOP	LDAA	D4
 		LDAA	BASE
 		LDAB	BASE+1
 		ADDB	#3	
-		ADCA	#$0000
+		ADCB	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
 		STAB	E_IN+1
@@ -127,7 +131,7 @@ P_TOP	LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0002
-		ADCA	#0
+		ADCB	#0
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -146,7 +150,7 @@ P_TOP	LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0004
-		ADCA	#0000
+		ADCB	#0000
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -167,7 +171,7 @@ P_TOP	LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0006
-		ADCA	#0000
+		ADCB	#0000
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -188,7 +192,7 @@ P_TOP	LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0008
-		ADCA	#0000
+		ADCB	#0000
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -213,14 +217,14 @@ P_TOP	LDAA	D4
 		LDAA	D4
 		LDAB	D4+1
 		ADDB	#0004
-		ADCA	#0000
+		ADCB	#0000
 		STAA	D4
 		STAB	D4+1
 * Increment D10
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0010
-		ADCA	#0000
+		ADCB	#0000
 		STAA	D10
 		STAB	D10+1
 * Decrement BASE
