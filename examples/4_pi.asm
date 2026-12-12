@@ -305,17 +305,21 @@ TRMBTS 	LDAB	P+1
 		BLT	RET_0 
 
 * If d is 1, shift count times and return
-		LDAA 	#0001
-* TODO: add actual check if d is 1 here
-		CMPA 	d_IN
+		CLRA
+		LDAB 	#0001
+* TODO: check if A is zero and branch if it isn't before 
+* the CMPB call below this
+		CMPB 	d_IN
 		BNE	TMB_ST1
 * Jump down to Termbits start1 if d is not 1
 		LDX	COUNT
-X_LP_1	ASLA
+X_LP_1		ASLA
 		DEX
+* DEX doesn't set the right flags
+* TODO ^
 		BGT 	X_LP_1	
 		JMP	TMB_ST1
-
+* TODO: RET_RL1 is never actually called
 RET_RL1	STAA 	TERMBITS_OUT+1
 		RTS
 
@@ -328,7 +332,7 @@ RET_0	CLRA
 * Main loop of function
 
 * Clear A and init TERMBITS_OUT
-TMB_ST1	CLRA
+TMB_ST1		CLRA
 		STAA 	TERMBITS_OUT
 
 * Loop counter
