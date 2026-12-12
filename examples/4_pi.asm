@@ -300,9 +300,9 @@ TMB_ST1	CLRA
 
 * Loop counter
 	LDX 	COUNT
-	LDAB 	#$0001		R
+X_LP_2	LDAB 	#$0001		R
 * Quick check if count is 0 before running the loop	
-X_LP_2	CPX 	#$0000
+	CPX 	#$0000
 	BEQ 	RET
 
 	ASLB
@@ -311,18 +311,24 @@ X_LP_2	CPX 	#$0000
 	CMPB 	d_IN
 	
 * If r>=d, subtract d from r and append "1"
-	BGE 	SUB_R_D 
+	BGT 	SUB_R_D 
 		
 * else append "0"
+	LDAB	TERMBITS_OUT
 	CLC
 	ROLA	
+	SBCB	#$0000
 	STAA	TERMBITS_OUT+1
+	STAB	TERMBITS_OUT
 	JMP 	X_LP_2
 
 SUB_R_D	SUBB 	d_IN
 	STAB 	R
+	LDAB	TERMBITS_OUT
 	SEC
 	ROLA
+	SBCB	#$0000
+	STAB	TERMBITS_OUT
 	STAA	TERMBITS_OUT+1
 	JMP 	X_LP_2
 	
