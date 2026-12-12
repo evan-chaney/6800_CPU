@@ -72,7 +72,7 @@ P_TOP	LDAA	D4
 		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
-		STAA	E_IN+1
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0000	
 		STAA	SIGN
@@ -85,9 +85,12 @@ P_TOP	LDAA	D4
 		ADDA	#2
 		STAA	d_IN
 		LDAA	BASE
-		SUBA	#$0006
+		LDAB	BASE+1
+		SUBB	#$0006
+		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0000	
 		STAA	SIGN
@@ -99,9 +102,12 @@ P_TOP	LDAA	D4
 		LDAA	D10
 		STAA	d_IN
 		LDAA	BASE
-		ADDA	#3	
+		LDAB	BASE+1
+		ADDB	#3	
+		ADCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0001
 		STAA	SIGN
@@ -114,8 +120,10 @@ P_TOP	LDAA	D4
 		ADDA	#0002
 		STAA	d_IN
 		LDAA	BASE
+		LDAB	BASE+1
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0000	
 		STAA	SIGN
@@ -128,10 +136,13 @@ P_TOP	LDAA	D4
 		ADDA	#0004
 		STAA	d_IN
 		LDAA	BASE
-		SUBA	#0004
+		LDAB	BASE+1
+		SUBB	#0004
+		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
-*Sign 0
+		STAB	E_IN+1
+
 		LDAA	#0000	
 		STAA	SIGN
 
@@ -143,9 +154,12 @@ P_TOP	LDAA	D4
 		ADDA	#0006
 		STAA	d_IN
 		LDAA	BASE
-		SUBA	#0004
+		LDAB	BASE+1
+		SUBB	#0004
+		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0000	
 		STAA	SIGN
@@ -158,9 +172,12 @@ P_TOP	LDAA	D4
 		ADDA	#0008
 		STAA	d_IN
 		LDAA	BASE
-		SUBA	#0006
+		LDAB	BASE+1
+		SUBB	#0006
+		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#0001
 		STAA	SIGN
@@ -314,9 +331,9 @@ RET RTS
 
 * Set all my vars
 COUNT	RMB	2
-d_IN	RMB	1
+d_IN	RMB	2
 R	RMB	1
-TERMBITS_OUT	RMB	1
+TERMBITS_OUT	RMB	2
 P	RMB	2
 E	RMB	1
 E_IN	RMB	2
@@ -325,6 +342,6 @@ BASE	RMB	2
 SIGN	RMB	1
 N_ODD	RMB	1
 D4		RMB	1
-D10		RMB	1
+D10		RMB	2
 P_INT	RMB	1
 		END	PI_DIG
