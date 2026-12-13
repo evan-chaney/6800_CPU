@@ -66,7 +66,6 @@ P_LOOP	LDAA	P
 	JMP	P_END
 	
 
-* TODO does base and E_IN all need to be 16 bit num
 * (d4, base-1,-1)					
 P_TOP		LDAA	D4
 		LDAB	D4+1
@@ -305,21 +304,25 @@ TRMBTS 	LDAB	P+1
 		BLT	RET_0 
 
 * If d is 1, shift count times and return
-		CLRA
-		LDAB 	#0001
-* TODO: check if A is zero and branch if it isn't before 
-* the CMPB call below this
-		CMPB 	d_IN
-		BNE	TMB_ST1
+* First check if the top half of d_IN is zero,
+* if not don't even bother loading the bottom half
+		LDAA	d_IN
+		TSTA	
+		BNE		TMB_ST1
+
+		LDAA	d_IN+1
+		CMPB	#0001
+		BNE		TMB_ST1
 * Jump down to Termbits start1 if d is not 1
 		LDX	COUNT
-X_LP_1		ASLA
+X_LP_1	ASLA
 		DEX
-* DEX doesn't set the right flags
-* TODO ^
+* DEX doesn't set the right flags so we have to do a CPX
+		CPX		#0
 		BGT 	X_LP_1	
-		JMP	TMB_ST1
-* TODO: RET_RL1 is never actually called
+		JMP		TMB_ST1
+* RET_RL1 is never actually called, it is just a marker for this
+* return path that it falls through to
 RET_RL1	STAA 	TERMBITS_OUT+1
 		RTS
 
