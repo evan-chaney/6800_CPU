@@ -115,7 +115,7 @@ P_TOP		LDAA	D4
 		STAB	d_IN+1
 		LDAA	BASE
 		LDAB	BASE+1
-		ADDB	#3	
+		ADDB	#2	
 		ADCB	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
