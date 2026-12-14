@@ -9,7 +9,7 @@ GUARD	EQU	0064
 
 * Beginning of the PI Digits function
 PI_DIG 	CLRA
-	LDS	PI_DIG
+	LDS	#PI_DIG
 	LDAB	#DIGITS
 * Calculate P, shift B left and add to A
 * A is P and B is P+1
@@ -58,7 +58,6 @@ P_LOOP	LDAA	P
 * I think this shouldn't be here	ADCA	#$00
 	ADDB	BASE+1
 	ADCA	BASE
-	ADCA	#$00
 	ADDB	#$0002
 	ADCA	#$00
 	BLT	P_TOP
@@ -71,7 +70,7 @@ P_LOOP	LDAA	P
 P_TOP		LDAA	D4
 		LDAB	D4+1
 		STAA	d_IN
-		STAA	d_IN+1
+		STAB	d_IN+1
 
 		LDAA	BASE
 		LDAB	BASE+1
@@ -91,7 +90,7 @@ P_TOP		LDAA	D4
 		LDAA	D4
 		LDAB	D4+1
 		ADDB	#0002
-		ADCB	#0
+		ADCA	#0
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -131,7 +130,7 @@ P_TOP		LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0002
-		ADCB	#0
+		ADCA	#0
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -150,7 +149,7 @@ P_TOP		LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0004
-		ADCB	#0000
+		ADCA	#0000
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -171,7 +170,7 @@ P_TOP		LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0006
-		ADCB	#0000
+		ADCA	#0000
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -192,7 +191,7 @@ P_TOP		LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0008
-		ADCB	#0000
+		ADCA	#0000
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -217,14 +216,14 @@ P_TOP		LDAA	D4
 		LDAA	D4
 		LDAB	D4+1
 		ADDB	#0004
-		ADCB	#0000
+		ADCA	#0000
 		STAA	D4
 		STAB	D4+1
 * Increment D10
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0010
-		ADCB	#0000
+		ADCA	#0000
 		STAA	D10
 		STAB	D10+1
 * Decrement BASE
@@ -270,7 +269,7 @@ PRC_TB	LDAB	N_ODD
 		EORB	SIGN
 		BEQ	PRC_TB2
 	
-* If N_ODD and SIGN are both one
+* If N_ODD and SIGN are the same
 		ADDA 	TERMBITS_OUT+1
 	
 		STAA	TOTAL+1
@@ -280,7 +279,7 @@ PRC_TB	LDAB	N_ODD
 		STAA	TOTAL
 		RTS
 
-* If N_ODD and SIGN are both zero
+* If N_ODD and SIGN are different
 PRC_TB2	NOP 
 		SUBA	TERMBITS_OUT+1
 
@@ -313,15 +312,19 @@ TRMBTS 	LDAB	P+1
 		BNE	TMB_ST1
 * Jump down to Termbits start1 if d is not 1
 		LDX	COUNT
-X_LP_1		ASLB
+		LDAA	#$0000
+X_LP_1		CPX	#$0000
 		DEX
-		CPX	#$0000
+		ASLB
+		ADCA	#$0000
 		BGT 	X_LP_1	
 	
-RET_RL1		STAA 	TERMBITS_OUT+1
+RET_RL1		STAA	TERMBITS_OUT	
+		STAB 	TERMBITS_OUT+1
 		RTS
 
 RET_0		CLRA
+		STAA	TERMBITS_OUT
 		STAA	TERMBITS_OUT+1
 		RTS
 
@@ -334,10 +337,10 @@ TMB_ST1		CLRA
 		STAA 	TERMBITS_OUT+1
 
 * Loop counter
+	LDAB 	#$0001		R
 	LDX 	COUNT
-X_LP_2	LDAB 	#$0001		R
+X_LP_2	CPX	#$0000	
 * Quick check if count is 0 before running the loop	
-	CPX 	#$0000
 	BEQ 	RET
 
 	ASLB
