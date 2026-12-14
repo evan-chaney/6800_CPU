@@ -306,7 +306,7 @@ TRMBTS 	LDAB	P+1
 		LDAA	d_IN
 		TSTA
 * If d_IN high byte isn't zero then the entire thing cannot be 1
-		BNE 	TMP_ST1
+		BNE 	TMB_ST1
 		LDAB 	#0001
 * check the low byte
 		CMPB 	d_IN+1
