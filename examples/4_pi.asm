@@ -299,32 +299,29 @@ TRMBTS 	LDAB	P+1
 		ADCA	E_IN	
 		STAB	COUNT+1
 		STAA	COUNT
-	
-	
 * Jump if COUNT is negative, return zero
 		BLT	RET_0 
 
 * If d is 1, shift count times and return
-		CLRA
+		LDAA	d_IN
+		TSTA
+* If d_IN high byte isn't zero then the entire thing cannot be 1
+		BNE 	TMP_ST1
 		LDAB 	#0001
-* TODO: check if A is zero and branch if it isn't before 
-* the CMPB call below this
-		CMPB 	d_IN
+* check the low byte
+		CMPB 	d_IN+1
 		BNE	TMB_ST1
 * Jump down to Termbits start1 if d is not 1
 		LDX	COUNT
-X_LP_1		ASLA
+X_LP_1		ASLB
 		DEX
-* DEX doesn't set the right flags
-* TODO ^
+		CPX	#$0000
 		BGT 	X_LP_1	
-		JMP	TMB_ST1
-* TODO: RET_RL1 is never actually called
-RET_RL1	STAA 	TERMBITS_OUT+1
+	
+RET_RL1		STAA 	TERMBITS_OUT+1
 		RTS
 
-* TODO decide if TERMBITS needs to be 1 or 2 bytes
-RET_0	CLRA
+RET_0		CLRA
 		STAA	TERMBITS_OUT+1
 		RTS
 
@@ -334,6 +331,7 @@ RET_0	CLRA
 * Clear A and init TERMBITS_OUT
 TMB_ST1		CLRA
 		STAA 	TERMBITS_OUT
+		STAA 	TERMBITS_OUT+1
 
 * Loop counter
 	LDX 	COUNT
@@ -345,28 +343,32 @@ X_LP_2	LDAB 	#$0001		R
 	ASLB
 	DEX
 	STAB 	R
+* TODO: R probably needs to be 2 bytes
+
 	CMPB 	d_IN
 	
 * If r>=d, subtract d from r and append "1"
 	BGT 	SUB_R_D 
 		
 * else append "0"
-	LDAB	TERMBITS_OUT
+	LDAA	TERMBITS_OUT
+	LDAB	TERMBITS_OUT+1
 	CLC
-	ROLA	
-	SBCB	#$0000
-	STAA	TERMBITS_OUT+1
-	STAB	TERMBITS_OUT
+	ROLB	
+	SBCA	#$0000
+	STAA	TERMBITS_OUT
+	STAB	TERMBITS_OUT+1
 	JMP 	X_LP_2
 
 SUB_R_D	SUBB 	d_IN
 	STAB 	R
-	LDAB	TERMBITS_OUT
+	LDAA	TERMBITS_OUT
+	LDAB	TERMBITS_OUT+1
 	SEC
-	ROLA
-	SBCB	#$0000
-	STAB	TERMBITS_OUT
-	STAA	TERMBITS_OUT+1
+	ROLB
+	SBCA	#$0000
+	STAA	TERMBITS_OUT
+	STAB	TERMBITS_OUT+1
 	JMP 	X_LP_2
 	
 RET RTS
