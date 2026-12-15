@@ -35,8 +35,7 @@ S = Session()
   post('progress', { text: 'restoring the board at the monitor prompt…' });
   const snap = await (await fetch('boot_snapshot.json')).text();
   S.load_snapshot(snap);
-  const examples = JSON.parse(await (await fetch('examples.json')).text());
-  post('ready', { examples, version: config.version });
+  post('ready', { version: config.version });
   state(S.state());
 }
 
@@ -46,6 +45,7 @@ function startRun() {
   running = true;
   lastTick = performance.now();
   owed = 0;
+  post('state', { state: null, running: true });   // the Run button follows the worker, not the click
   tick();
 }
 
@@ -119,8 +119,9 @@ self.onmessage = (e) => {
       case 'nmi': S.nmi(); if (wakeOnInt) startRun(); break;
       case 'irq': S.irq(m.level ? 1 : 0); if (m.level && wakeOnInt) startRun(); break;
       case 'send': S.send(m.text); break;
+      case 'sendline': S.send_line(m.text); break;
       case 'breakpoints': S.set_breakpoints(m.addrs); break;
-      case 'microbreaks': S.set_micro_breaks(m.addrs); break;
+      case 'microbreaks': S.set_micro_breaks(m.pairs); break;
       case 'typelines': post('asm', { result: { ok: true, info: true }, message: S.type_lines(m.text) }); startRun(); break;
       case 'memory': S.set_memory(m.addr); break;
       case 'assemble': {

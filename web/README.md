@@ -52,6 +52,11 @@ either way).
   in the browser). At *max* speed, Datapath, Microcode and Memory only refresh about 4 times a second, so
   each shows a "not live at max speed" note while running there; Pause or Step for exact values.
 
+The page fetches `examples.json` and decodes `#p=` links itself, so the editor is usable while
+Pyodide downloads (the buttons that need the simulator stay disabled until it is ready). The
+worker sends numbers, not text, for datapath memory accesses and microstep breakpoints go to
+Python as block/step pairs, so number formats and the ROM address layout stay on one side each.
+
 The simulator in the page is the same code `pytest` checks; `sim6800/web.py` is the thin API
 the worker calls. The board starts from the snapshot so it's at the monitor prompt at once;
 **Reset** runs the reset microcode and the full POST instead (about 45 s in a browser).

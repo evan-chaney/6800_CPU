@@ -93,7 +93,7 @@ def test_type_lines_and_microstep_breakpoint(snapshot):
         st = json.loads(s.run(200000, 5000))
         text += bytes(b for b in st['tx'] if isinstance(b, int))
     assert b'0170 ' in text and b'>M0100' in text
-    s.set_micro_breaks([(0x86 << 5) | 2])         # LDAA immediate, first step after fetch
+    s.set_micro_breaks([(0x86, 2)])         # LDAA immediate, first step after fetch
     s.assemble('        ORG $E000\nSTART   LDAA #$5A\n        BRA *\n'
                '        ORG $FFFE\n        FDB START\n')
     s.load_and_run()
@@ -129,7 +129,7 @@ def test_light_state_while_running_full_state_when_stopped(snapshot):
     full = json.loads(s.run(50, 40, True))
     assert full['heavy'] is True and all(k in full for k in HEAVY_KEYS)
     s.set_breakpoints([s.m.pc])                                     # stops at once: full state
-    s.set_micro_breaks([0x7777 & 0x1FFF])
+    s.set_micro_breaks([(0xBB, 23)])
     stopped = json.loads(s.run(10**6, 1000, False))
     assert stopped['status'] != 'running' and all(k in stopped for k in HEAVY_KEYS)
 
@@ -143,3 +143,29 @@ def test_run_overshoots_by_whole_instructions(snapshot):
     before = s.m.steps
     s.run(1, 40, False)
     assert s.m.steps - before > 1
+
+
+def test_microstep_breakpoints_are_block_step_pairs():
+    s = Session()
+    s.set_micro_breaks([(1, 2), (0xFF, 31), (300, 0), (5, 40)])      # the last two are not valid
+    assert s.micro_breaks == {(1 << 5) | 2, (0xFF << 5) | 31}
+
+
+def test_datapath_memory_notes_are_structured(snapshot):
+    from sim6800.web import datapath
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.send('\r')
+    s.step()
+    recs = [r for r in s.last_trace if r['mem']]
+    assert recs
+    notes = [n for r in recs for n in datapath(r, None)['blocks'].get('MEM', {}).get('note', [])]
+    reads = [n for n in notes if isinstance(n, dict) and n['op'] == 'read']
+    assert reads and all(isinstance(n['addr'], int) and isinstance(n['val'], int) for n in reads)
+
+
+def test_send_line_appends_cr(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.send_line('D0100')
+    assert bytes(s.m.mem.rx_queue)[-6:] == b'D0100\r'
