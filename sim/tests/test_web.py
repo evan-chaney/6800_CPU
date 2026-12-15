@@ -113,3 +113,33 @@ def test_datapath_summary(snapshot):
     dp = st['datapath']
     assert dp['blocks']['MEM']['state'] == ['drive'] and 'IR' in dp['blocks']
     assert dp['bus_a'] is not None
+
+
+HEAVY_KEYS = ('disasm', 'next', 'trace', 'micro', 'datapath', 'memory')
+
+
+def test_light_state_while_running_full_state_when_stopped(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.send('\r')
+    light = json.loads(s.run(50, 40, False))
+    assert light['status'] == 'running' and light['heavy'] is False
+    assert not any(k in light for k in HEAVY_KEYS)
+    assert light['regs'] and light['counts']['microsteps'] > 0     # the cheap parts are all there
+    full = json.loads(s.run(50, 40, True))
+    assert full['heavy'] is True and all(k in full for k in HEAVY_KEYS)
+    s.set_breakpoints([s.m.pc])                                     # stops at once: full state
+    s.set_micro_breaks([0x7777 & 0x1FFF])
+    stopped = json.loads(s.run(10**6, 1000, False))
+    assert stopped['status'] != 'running' and all(k in stopped for k in HEAVY_KEYS)
+
+
+def test_run_overshoots_by_whole_instructions(snapshot):
+    """The page's speed throttle keeps an account of the microsteps owed because run() cannot
+    stop mid-instruction."""
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.send('\r')
+    before = s.m.steps
+    s.run(1, 40, False)
+    assert s.m.steps - before > 1

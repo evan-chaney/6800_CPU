@@ -161,8 +161,11 @@ function termAppend(items) {
 
 // ---- state ----------------------------------------------------------------------------------
 let lastState = null;
+// While running, the worker sends light states (no disassembly, memory, microcode or datapath);
+// those views keep what they showed. lastState is the merge, so a format change can redraw all
+// of it; its tx is emptied so a redraw does not type the terminal output again.
 function render(st) {
-  lastState = st;
+  lastState = Object.assign({}, lastState, st, { tx: [] });
   const s = $('status');
   s.textContent = { running: 'running', wai: 'WAI (clock stopped)', fault: 'fault',
                     stopped: 'stopped' }[st.status] || st.status;
@@ -202,10 +205,16 @@ function render(st) {
     ['RESET_LATCH', L.reset_latch, 'reset_latch'], ['RX ready', L.rx_ready, 'rx_ready']]
     .map(([n, v, k]) => flagSpan(n, v, LINE_TIPS[k])).join('');
 
-  $('disasm').innerHTML = st.disasm.map((d) =>
+  if (st.disasm) $('disasm').innerHTML = st.disasm.map((d) =>
     `<div class="${d.pc ? 'pc' : ''}${breakpoints.has(d.addr) ? ' bp' : ''}" data-addr="${d.addr}">` +
     `${hex(d.addr, 4)}  ${d.bytes.padEnd(9)} ${d.text.padEnd(16)} <span class="src">${escapeHtml(d.src)}</span></div>`).join('');
 
+  if (st.next) renderMicro(st);
+  if (st.memory) renderMemory(st.memory);
+  if (st.datapath !== undefined) renderDatapath(st.datapath);
+}
+
+function renderMicro(st) {
   const nx = st.next;
   const f = nx.fields;
   $('next').innerHTML =
@@ -220,9 +229,6 @@ function render(st) {
   $('trace').textContent = st.trace.length ? st.trace.map((t) => t.text).join('\n')
     : 'Use Step or Microstep to see each microstep: ROM address, block.step, control word,\n' +
       'bus value in each half of the step, bus driver, registers and active signals.';
-
-  if (st.memory) renderMemory(st.memory);
-  renderDatapath(st.datapath);
 }
 
 // ---- datapath block diagram ------------------------------------------------------------------

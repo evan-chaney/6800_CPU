@@ -172,15 +172,17 @@ class Session:
         sc.poll(self.m.mem)
 
     # ---- running -------------------------------------------------------------------------
-    def run(self, max_steps, max_ms):
+    def run(self, max_steps, max_ms, heavy=True):
         """Run whole instructions until about max_steps microsteps or max_ms have passed, a
-        breakpoint, a WAI with nothing to wake it, or a fault. Returns the state JSON."""
+        breakpoint, a WAI with nothing to wake it, or a fault. Returns the state JSON: the light
+        state while it is still running and ``heavy`` is false (see state()), else the full one."""
         m = self.m
         start, t0 = m.steps, time.time()
         self.status = 'running'
         self.last_trace, self.last_micro = [], None     # a stale single-step trace is not shown
         if self.micro_breaks:
-            return self._run_micro(max_steps, max_ms)
+            self._run_micro(max_steps, max_ms)
+            return self.state(heavy or self.status != 'running')
         try:
             while m.steps - start < max_steps and (time.time() - t0) * 1000 < max_ms:
                 if m.halt and not m.int_pending:
@@ -197,7 +199,7 @@ class Session:
             self.status, self.message = 'fault', f'bus fault: {e}'
         except SimError as e:
             self.status, self.message = 'fault', str(e)
-        return self.state()
+        return self.state(heavy or self.status != 'running')
 
     def _run_micro(self, max_steps, max_ms):
         """run() one microstep at a time, stopping before a microstep breakpoint."""
@@ -221,7 +223,6 @@ class Session:
                     and not m.int_taking:
                 self.status, self.message = 'stopped', f'breakpoint at ${m.pc:04X}'
                 break
-        return self.state()
 
     def _micro_one(self, record):
         """One microstep with the runner's bookkeeping (stimuli, bridge, script). Returns the
@@ -383,7 +384,10 @@ class Session:
         return {'addr': addr, 'block': addr >> 5, 'step': addr & 31, 'raw': cw.raw.hex().upper(),
                 'signals': cw.active(), 'fields': f, 'mar_sel': MAR_SEL_NAMES[cw.mar_sel]}
 
-    def state(self):
+    def state(self, heavy=True):
+        """The page's view of the machine as JSON. ``heavy=False`` leaves out the views that
+        cost the most to build and that nobody can read while the machine runs (disassembly,
+        next microstep, trace, datapath, memory dump); the page keeps the previous ones."""
         m = self.m
         mem = m.mem
         new_tx = bytes(mem.tx_log[self.tx_sent:])
@@ -412,14 +416,18 @@ class Session:
             'tx': [CONTROL_BYTES.get(b, b) for b in new_tx],
             'counts': {'instructions': self.instructions, 'microsteps': m.steps,
                        'rate': rate},
-            'disasm': self.disassembly(),
-            'next': self.next_micro(),
-            'trace': self.last_trace[-40:],
-            'micro': self.last_micro,
-            'datapath': datapath(self.last_micro, None) if self.last_micro and
-            self.status != 'running' else datapath(None, self.next_micro()),
+            'heavy': heavy,
         }
-        out['memory'] = {'addr': self.mem_addr, 'bytes': self.memory(self.mem_addr)}
+        if heavy:
+            out.update({
+                'disasm': self.disassembly(),
+                'next': self.next_micro(),
+                'trace': self.last_trace[-40:],
+                'micro': self.last_micro,
+                'datapath': datapath(self.last_micro, None) if self.last_micro and
+                self.status != 'running' else datapath(None, self.next_micro()),
+                'memory': {'addr': self.mem_addr, 'bytes': self.memory(self.mem_addr)},
+            })
         return json.dumps(out)
 
 

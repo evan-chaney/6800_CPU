@@ -49,10 +49,14 @@ either way).
   (block/step), and the microstep trace.
 * **Memory:** hex dump anywhere.
 * **Number format:** the CPU and Datapath cards each have a HEX / DEC / BIN selector (remembered
-  in the browser). At *max* speed, Datapath, Microcode and Memory only refresh between batches, so
+  in the browser). At *max* speed, Datapath, Microcode and Memory only refresh about 4 times a second, so
   each shows a "not live at max speed" note while running there; Pause or Step for exact values.
 
 The simulator in the page is the same code `pytest` checks; `sim6800/web.py` is the thin API
 the worker calls. The board starts from the snapshot so it's at the monitor prompt at once;
 **Reset** runs the reset microcode and the full POST instead (about 45 s in a browser).
+While running, the worker sends the light state (registers, flags, display, terminal output,
+counts) every tick and the heavy views (disassembly, microcode, datapath, memory) about 4 times a
+second, or every tick at 1 kHz and below. Fixed speeds keep a running account of the microsteps
+owed, because the simulator only stops between instructions.
 Speed is about 130,000 microsteps per second (the real board runs 1,000,000).
