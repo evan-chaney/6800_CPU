@@ -3,8 +3,8 @@ SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
 DELAY   EQU     $4000
-DIGITS	EQU	0100
-GUARD	EQU	0064
+DIGITS	EQU	0003
+GUARD	EQU	0003
         ORG     $0100
 
 * Beginning of the PI Digits function
