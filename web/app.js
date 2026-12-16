@@ -76,13 +76,15 @@ function flagSpan(name, on, tip) {
 
 let lastRegs = {};
 // microsteps per second, measured here from the counts (resampled about every 300 ms)
-let rateAt = { t: performance.now(), steps: 0, rate: 0 };
+// A new run starts a new window (setRunning), and nothing is shown until it has a sample.
+let rateAt = { t: 0, steps: 0, rate: 0, fresh: false };
 function microRate(steps) {
   const now = performance.now();
   if (now - rateAt.t >= 300) {
-    rateAt = { t: now, steps, rate: steps >= rateAt.steps ? (steps - rateAt.steps) / ((now - rateAt.t) / 1000) : 0 };
+    rateAt = { t: now, steps, fresh: true,
+               rate: steps >= rateAt.steps ? (steps - rateAt.steps) / ((now - rateAt.t) / 1000) : 0 };
   }
-  return rateAt.rate;
+  return rateAt.fresh ? rateAt.rate : 0;
 }
 let termItems = [];       // characters (strings of length 1) and {ctl: 'ENQ'} items
 
@@ -174,12 +176,13 @@ function termAppend(items) {
 }
 
 // ---- state ----------------------------------------------------------------------------------
-let lastState = null;
 // While running, the worker sends light states (no disassembly, memory, microcode or datapath);
-// those views keep what they showed. lastState is the merge, so a format change can redraw all
-// of it; its tx is emptied so a redraw does not type the terminal output again.
+// those views keep what they showed. The last light state and the last heavy one are kept apart
+// (never merged), so a format change redraws the card it belongs to from one consistent state.
+let lastLight = null, lastHeavy = null;
 function render(st) {
-  lastState = Object.assign({}, lastState, st, { tx: [] });
+  lastLight = st;
+  if (st.disasm !== undefined) lastHeavy = st;
   const s = $('status');
   s.textContent = { running: 'running', wai: 'WAI (clock stopped)', fault: 'fault',
                     stopped: 'stopped' }[st.status] || st.status;
@@ -195,23 +198,7 @@ function render(st) {
   renderBuses(st.buses);
   termAppend(st.tx);
 
-  const r = st.regs;
-  // name, value, hex digits, bits (the step counter is 5 bits: U56 + U67 Q0)
-  const regs = [['PC', r.pc, 4, 16], ['A', r.a, 2, 8], ['B', r.b, 2, 8], ['X', r.x, 4, 16],
-                ['SP', r.sp, 4, 16], ['CC', r.cc, 2, 8], ['IR', r.ir, 2, 8], ['MAR', r.mar, 4, 16],
-                ['TEMP', r.temp, 2, 8], ['R', r.r, 2, 8], ['299', r.q, 2, 8], ['step', r.step, 2, 5]];
-  const changed = (n, v) => lastRegs[n] !== undefined && lastRegs[n] !== v;
-  const leds = $('regleds').checked;
-  $('regs').className = leds ? 'regs bits' : 'regs';
-  $('regs').innerHTML = regs.map(([n, v, w, bits]) => {
-    const head = `<span class="n" title="${REG_TIPS[n] || ''}">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${fmtNum(v, w, bits, getBase('cpubase'))}</span>`;
-    if (!leds) return head;
-    let row = '';
-    for (let b = bits - 1; b >= 0; b--)
-      row += `<span class="led${(v >> b) & 1 ? ' on' : ''}${b % 4 === 0 && b ? ' gap' : ''}" title="bit ${b}"></span>`;
-    return head + `<span class="ledrow">${row}</span>`;
-  }).join('');
-  lastRegs = Object.fromEntries(regs.map(([n, v]) => [n, v]));
+  renderRegs(st, false);
   $('flags').innerHTML = ['h', 'i', 'n', 'z', 'v', 'c'].map((f) => flagSpan(
     f.toUpperCase(), st.flags[f], FLAG_TIPS[f] + ' Bit ' + CCR_BIT[f] + ' of the CCR.')).join('');
   const L = st.lines;
@@ -227,6 +214,30 @@ function render(st) {
   if (st.next) renderMicro(st);
   if (st.memory) renderMemory(st.memory);
   if (st.datapath !== undefined) renderDatapath(st.datapath);
+}
+
+// The registers; `redraw` repaints the same state (a format change) and keeps the highlight of
+// the registers that changed in the last real update.
+let prevRegs = {};
+function renderRegs(st, redraw) {
+  const r = st.regs;
+  // name, value, hex digits, bits (the step counter is 5 bits: U56 + U67 Q0)
+  const regs = [['PC', r.pc, 4, 16], ['A', r.a, 2, 8], ['B', r.b, 2, 8], ['X', r.x, 4, 16],
+                ['SP', r.sp, 4, 16], ['CC', r.cc, 2, 8], ['IR', r.ir, 2, 8], ['MAR', r.mar, 4, 16],
+                ['TEMP', r.temp, 2, 8], ['R', r.r, 2, 8], ['299', r.q, 2, 8], ['step', r.step, 2, 5]];
+  const was = redraw ? prevRegs : lastRegs;
+  const changed = (n, v) => was[n] !== undefined && was[n] !== v;
+  const leds = $('regleds').checked;
+  $('regs').className = leds ? 'regs bits' : 'regs';
+  $('regs').innerHTML = regs.map(([n, v, w, bits]) => {
+    const head = `<span class="n" title="${REG_TIPS[n] || ''}">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${fmtNum(v, w, bits, getBase('cpubase'))}</span>`;
+    if (!leds) return head;
+    let row = '';
+    for (let b = bits - 1; b >= 0; b--)
+      row += `<span class="led${(v >> b) & 1 ? ' on' : ''}${b % 4 === 0 && b ? ' gap' : ''}" title="bit ${b}"></span>`;
+    return head + `<span class="ledrow">${row}</span>`;
+  }).join('');
+  if (!redraw) { prevRegs = lastRegs; lastRegs = Object.fromEntries(regs.map(([n, v]) => [n, v])); }
 }
 
 function renderMicro(st) {
@@ -337,6 +348,8 @@ function updateLiveNotes() {
   document.querySelectorAll('.livenote').forEach((el) => { el.hidden = !stale; });
 }
 function setRunning(r) {
+  if (r && !running)
+    rateAt = { t: performance.now(), steps: lastLight ? lastLight.counts.microsteps : 0, rate: 0, fresh: false };
   running = r;
   $('run').textContent = r ? 'Pause' : 'Run';
   updateLiveNotes();
@@ -411,7 +424,11 @@ window.addEventListener('blur', irqUp);
 $('speed').onchange = (e) => { send('speed', { value: Number(e.target.value) }); updateLiveNotes(); };
 for (const id of ['cpubase', 'dpbase']) {
   $(id).value = localStorage.getItem(id) || 'hex';
-  $(id).onchange = (e) => { localStorage.setItem(id, e.target.value); if (lastState) render(lastState); };
+  $(id).onchange = (e) => {
+    localStorage.setItem(id, e.target.value);
+    if (id === 'cpubase' && lastLight) renderRegs(lastLight, true);
+    if (id === 'dpbase' && lastHeavy) renderDatapath(lastHeavy.datapath);
+  };
 }
 $('assemble').onclick = () => send('assemble', { source: $('src').value, run: false });
 $('loadrun').onclick = () => send('assemble', { source: $('src').value, run: true });
@@ -427,7 +444,7 @@ $('share').onclick = async () => {
 $('regleds').checked = localStorage.getItem('regleds') === '1';
 $('regleds').onchange = (e) => {
   localStorage.setItem('regleds', e.target.checked ? '1' : '0');
-  if (lastState) render(lastState);
+  if (lastLight) renderRegs(lastLight, true);
 };
 $('typelines').onclick = () => {
   send('typelines', { text: $('script').value });      // the worker starts the run

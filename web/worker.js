@@ -85,7 +85,8 @@ function tick() {
     return;
   }
   if (st.heavy) lastHeavy = now;
-  if (speed) owed -= st.counts.microsteps - (prevSteps === null ? 0 : prevSteps);
+  // with no earlier count to measure from, charge nothing rather than the whole total
+  if (speed && prevSteps !== null) owed -= st.counts.microsteps - prevSteps;
   if (st.status !== 'running') {
     // stopped, faulted, or waiting in WAI: nothing more to simulate until the user acts (a WAI
     // also ends on NMI/IRQ, which restarts the run)

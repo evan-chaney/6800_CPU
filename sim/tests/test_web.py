@@ -128,10 +128,24 @@ def test_light_state_while_running_full_state_when_stopped(snapshot):
     assert light['regs'] and light['counts']['microsteps'] > 0     # the cheap parts are all there
     full = json.loads(s.run(50, 40, True))
     assert full['heavy'] is True and all(k in full for k in HEAVY_KEYS)
-    s.set_breakpoints([s.m.pc])                                     # stops at once: full state
-    s.set_micro_breaks([(0xBB, 23)])
-    stopped = json.loads(s.run(10**6, 1000, False))
-    assert stopped['status'] != 'running' and all(k in stopped for k in HEAVY_KEYS)
+
+
+def test_a_stopped_run_returns_the_full_state(snapshot):
+    """Whatever stops a run, the state that comes back is the full one, even when light was
+    asked for. The simulator is deterministic, so a second session reaches the same pcs."""
+    first = Session()
+    first.load_snapshot(snapshot)
+    first.send('\r')
+    first.step()
+    first.step()
+    target = first.m.pc                         # where the second instruction leaves the pc
+    s = Session()
+    s.load_snapshot(snapshot)
+    s.send('\r')
+    s.set_breakpoints([target])
+    stopped = json.loads(s.run(10**6, 5000, False))
+    assert stopped['status'] == 'stopped' and f'breakpoint at ${target:04X}' in stopped['message']
+    assert stopped['heavy'] is True and all(k in stopped for k in HEAVY_KEYS)
 
 
 def test_run_overshoots_by_whole_instructions(snapshot):
