@@ -368,11 +368,14 @@ X_LP_2	LDAA	R
 * If r>=d, subtract d from r and append "1"
 * check B if A passes
 	BHI 	SUB_R_D 
+	BLS	APP_Z
+	
 	CMPB 	d_IN+1
-	BGE 	SUB_R_D 
+	BHI 	SUB_R_D 
+	BEQ 	SUB_R_D 
 		
 * else append "0"
-	LDAA	TERMBITS_OUT
+APP_Z	LDAA	TERMBITS_OUT
 	LDAB	TERMBITS_OUT+1
 	CLC
 	ROLB	
