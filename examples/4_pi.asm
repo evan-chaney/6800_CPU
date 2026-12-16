@@ -60,6 +60,10 @@ P_LOOP	LDAA	P
 	ADCA	BASE
 	ADDB	#$0002
 	ADCA	#$00
+* Bail out if the top half is not zero
+	TSTA	
+	BNE	P_TOP
+	TSTB
 	BLT	P_TOP
 	
 	JMP	P_END
@@ -318,7 +322,7 @@ X_LP_1		CPX	#$0000
 		DEX
 		ASLB
 		ROLA	
-		BGT 	X_LP_1	
+		JMP 	X_LP_1	
 	
 RET_RL1		STAA	TERMBITS_OUT	
 		STAB 	TERMBITS_OUT+1
@@ -338,20 +342,33 @@ TMB_ST1		CLRA
 		STAA 	TERMBITS_OUT+1
 
 * Loop counter
-	LDAB 	#$0001		R
+* Init R as 1
+	CLRA
+	STAB	R
+	LDAB 	#$0001		R+1
+* Store R in RAM so that we can nicely load in the loop
+	STAB	R+1
 	LDX 	COUNT
-X_LP_2	CPX	#$0000	
+
+X_LP_2	LDAA	R
+	LDAB	R+1
+
+	CPX	#$0000	
 * Quick check if count is 0 before running the loop	
 	BEQ 	RET
 
 	ASLB
+	ROLA
 	DEX
-	STAB 	R
-* TODO: R probably needs to be 2 bytes
+	STAB 	R+1
+	STAA	R
 
-	CMPB 	d_IN
-	
+* compare R (in A and B) with d_IN
+	CMPA	d_IN
 * If r>=d, subtract d from r and append "1"
+* check B if A passes
+	BGE 	SUB_R_D 
+	CMPB 	d_IN+1
 	BGE 	SUB_R_D 
 		
 * else append "0"
@@ -359,18 +376,20 @@ X_LP_2	CPX	#$0000
 	LDAB	TERMBITS_OUT+1
 	CLC
 	ROLB	
-	ASRA	
+	ROLA	
 	STAA	TERMBITS_OUT
 	STAB	TERMBITS_OUT+1
 	JMP 	X_LP_2
 
-SUB_R_D	SUBB 	d_IN
-	STAB 	R
+SUB_R_D	SUBB 	d_IN+1
+	STAB 	R+1
+	SBCA	#$0
+	STAB	R
 	LDAA	TERMBITS_OUT
 	LDAB	TERMBITS_OUT+1
 	SEC
 	ROLB
-	ASRA	
+	ROLA	
 	STAA	TERMBITS_OUT
 	STAB	TERMBITS_OUT+1
 	JMP 	X_LP_2
@@ -381,7 +400,7 @@ RET RTS
 * Set all my vars
 COUNT	RMB	2
 d_IN	RMB	2
-R	RMB	1
+R	RMB	2
 TERMBITS_OUT	RMB	2
 P	RMB	2
 E	RMB	1
