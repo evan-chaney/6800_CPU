@@ -64,10 +64,10 @@ P_LOOP	LDAA	P
 * Bail out if the top half is not zero
 	TSTA	
 	BEQ	TST2
-	BMI	P_END
+	BMI	P_CONT
 	JMP	P_TOP
 	
-P_END	JMP	P_END
+P_CONT	JMP		P_END
 	
 
 * (d4, base-1,-1)					
