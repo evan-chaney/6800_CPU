@@ -62,7 +62,7 @@ P_LOOP	LDAA	P
 	ADCA	#$00
 * Bail out if the top half is not zero
 	TSTA	
-	BNE	P_TOP
+	BGT	P_TOP
 	TSTB
 	BLT	P_TOP
 	
@@ -367,7 +367,7 @@ X_LP_2	LDAA	R
 	CMPA	d_IN
 * If r>=d, subtract d from r and append "1"
 * check B if A passes
-	BGE 	SUB_R_D 
+	BHI 	SUB_R_D 
 	CMPB 	d_IN+1
 	BGE 	SUB_R_D 
 		
