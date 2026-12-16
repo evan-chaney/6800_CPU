@@ -46,7 +46,7 @@ def test_instruction_breakpoint_stops_the_microstep_runner(snapshot):
     _ram_program(s, 'NOP\nTARGET  NOP\n        NOP\n        BRA     START\n')
     s.m.mem.load(0x0100, [0x01, 0x01, 0x01, 0x20, 0xFB])
     s.set_breakpoints([0x0101])
-    s.set_micro_breaks([0x7777 & 0x1FFF])                   # a microstep breakpoint that never hits
+    s.set_micro_breaks([(0xBB, 23)])                   # a microstep breakpoint that never hits
     st = json.loads(s.run(100000, 1000))
     assert st['status'] == 'stopped' and 'breakpoint at $0101' in st['message']
 
@@ -55,7 +55,7 @@ def test_strict_opcode_check_applies_with_microstep_breakpoints(snapshot):
     s = _session(snapshot)
     _ram_program(s, 'NOP\n')
     s.m.mem.load(0x0100, [0x01, 0x02, 0x01])                # $02 is not a 6800 opcode
-    s.set_micro_breaks([0x7777 & 0x1FFF])
+    s.set_micro_breaks([(0xBB, 23)])
     st = json.loads(s.run(100000, 1000))
     assert st['status'] == 'fault' and 'undocumented opcode $02' in st['message']
 
