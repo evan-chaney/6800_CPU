@@ -3,20 +3,21 @@ SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
 DELAY   EQU     $4000
-DIGITS	EQU	0100
-GUARD	EQU	0064
+DIGITS	EQU	0003
+GUARD	EQU	0003
         ORG     $0100
 
 * Beginning of the PI Digits function
 PI_DIG 	CLRA
-	LDS	PI_DIG
+
+*	LDS	#PI_DIG
 	LDAB	#DIGITS
 * Calculate P, shift B left and add to A
 * A is P and B is P+1
 	ASLB
-	ADCA	#$00
+	ROLA	
 	ASLB
-	ADCA	#$00
+	ROLA
 	STAA	P
 	STAB	P+1
 
@@ -58,19 +59,22 @@ P_LOOP	LDAA	P
 * I think this shouldn't be here	ADCA	#$00
 	ADDB	BASE+1
 	ADCA	BASE
-	ADCA	#$00
 	ADDB	#$0002
 	ADCA	#$00
-	BLT	P_TOP
+* Bail out if the top half is not zero
+	TSTA	
+	BEQ	TST2
+	BMI	P_END
+	JMP	P_TOP
 	
-	JMP	P_END
+P_END	JMP	P_END
 	
 
 * (d4, base-1,-1)					
 P_TOP		LDAA	D4
 		LDAB	D4+1
 		STAA	d_IN
-		STAA	d_IN+1
+		STAB	d_IN+1
 
 		LDAA	BASE
 		LDAB	BASE+1
@@ -90,7 +94,7 @@ P_TOP		LDAA	D4
 		LDAA	D4
 		LDAB	D4+1
 		ADDB	#0002
-		ADCB	#0
+		ADCA	#0
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -114,8 +118,8 @@ P_TOP		LDAA	D4
 		STAB	d_IN+1
 		LDAA	BASE
 		LDAB	BASE+1
-		ADDB	#3	
-		ADCB	#$0000
+		ADDB	#2	
+		ADCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
 		STAB	E_IN+1
@@ -130,7 +134,7 @@ P_TOP		LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0002
-		ADCB	#0
+		ADCA	#0
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -149,7 +153,7 @@ P_TOP		LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0004
-		ADCB	#0000
+		ADCA	#0000
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -170,7 +174,7 @@ P_TOP		LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0006
-		ADCB	#0000
+		ADCA	#0000
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -191,7 +195,7 @@ P_TOP		LDAA	D4
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0008
-		ADCB	#0000
+		ADCA	#0000
 		STAA	d_IN
 		STAB	d_IN+1
 		LDAA	BASE
@@ -216,14 +220,14 @@ P_TOP		LDAA	D4
 		LDAA	D4
 		LDAB	D4+1
 		ADDB	#0004
-		ADCB	#0000
+		ADCA	#0000
 		STAA	D4
 		STAB	D4+1
 * Increment D10
 		LDAA	D10
 		LDAB	D10+1
 		ADDB	#0010
-		ADCB	#0000
+		ADCA	#0000
 		STAA	D10
 		STAB	D10+1
 * Decrement BASE
@@ -269,7 +273,7 @@ PRC_TB	LDAB	N_ODD
 		EORB	SIGN
 		BEQ	PRC_TB2
 	
-* If N_ODD and SIGN are both one
+* If N_ODD and SIGN are the same
 		ADDA 	TERMBITS_OUT+1
 	
 		STAA	TOTAL+1
@@ -279,7 +283,7 @@ PRC_TB	LDAB	N_ODD
 		STAA	TOTAL
 		RTS
 
-* If N_ODD and SIGN are both zero
+* If N_ODD and SIGN are different
 PRC_TB2	NOP 
 		SUBA	TERMBITS_OUT+1
 
@@ -298,36 +302,34 @@ TRMBTS 	LDAB	P+1
 		ADCA	E_IN	
 		STAB	COUNT+1
 		STAA	COUNT
-	
-	
 * Jump if COUNT is negative, return zero
 		BLT	RET_0 
 
 * If d is 1, shift count times and return
-* First check if the top half of d_IN is zero,
-* if not don't even bother loading the bottom half
 		LDAA	d_IN
-		TSTA	
-		BNE		TMB_ST1
-
-		LDAA	d_IN+1
-		CMPB	#0001
-		BNE		TMB_ST1
+		TSTA
+* If d_IN high byte isn't zero then the entire thing cannot be 1
+		BNE 	TMB_ST1
+		LDAB 	#0001
+* check the low byte
+		CMPB 	d_IN+1
+		BNE	TMB_ST1
 * Jump down to Termbits start1 if d is not 1
 		LDX	COUNT
-X_LP_1	ASLA
+		LDAA	#$0000
+X_LP_1		CPX	#$0000
+		BEQ	RET_RL1
 		DEX
-* DEX doesn't set the right flags so we have to do a CPX
-		CPX		#0
-		BGT 	X_LP_1	
-		JMP		TMB_ST1
-* RET_RL1 is never actually called, it is just a marker for this
-* return path that it falls through to
-RET_RL1	STAA 	TERMBITS_OUT+1
+		ASLB
+		ROLA	
+		JMP 	X_LP_1	
+	
+RET_RL1		STAA	TERMBITS_OUT	
+		STAB 	TERMBITS_OUT+1
 		RTS
 
-* TODO decide if TERMBITS needs to be 1 or 2 bytes
-RET_0	CLRA
+RET_0		CLRA
+		STAA	TERMBITS_OUT
 		STAA	TERMBITS_OUT+1
 		RTS
 
@@ -337,39 +339,63 @@ RET_0	CLRA
 * Clear A and init TERMBITS_OUT
 TMB_ST1		CLRA
 		STAA 	TERMBITS_OUT
+		STAA 	TERMBITS_OUT+1
 
 * Loop counter
+* Init R as 1
+	CLRA
+	STAA	R
+	LDAB 	#$0001		R+1
+* Store R in RAM so that we can nicely load in the loop
+	STAB	R+1
 	LDX 	COUNT
-X_LP_2	LDAB 	#$0001		R
+
+X_LP_2	LDAA	R
+	LDAB	R+1
+
+	CPX	#$0000	
 * Quick check if count is 0 before running the loop	
-	CPX 	#$0000
 	BEQ 	RET
 
 	ASLB
+	ROLA
 	DEX
-	STAB 	R
-	CMPB 	d_IN
-	
+	STAB 	R+1
+	STAA	R
+
+* compare R (in A and B) with d_IN
+	CMPA	d_IN
 * If r>=d, subtract d from r and append "1"
-	BGT 	SUB_R_D 
+* check B if A passes
+	BHI 	SUB_R_D 
+	BEQ	CMP_2
+	BLS	APP_Z
+	
+CMP_2	CMPB 	d_IN+1
+	BHI 	SUB_R_D 
+	BEQ 	SUB_R_D 
 		
 * else append "0"
-	LDAB	TERMBITS_OUT
+APP_Z	LDAA	TERMBITS_OUT
+	LDAB	TERMBITS_OUT+1
 	CLC
+	ROLB	
 	ROLA	
-	SBCB	#$0000
-	STAA	TERMBITS_OUT+1
-	STAB	TERMBITS_OUT
+	STAA	TERMBITS_OUT
+	STAB	TERMBITS_OUT+1
 	JMP 	X_LP_2
 
-SUB_R_D	SUBB 	d_IN
-	STAB 	R
-	LDAB	TERMBITS_OUT
+SUB_R_D	SUBB 	d_IN+1
+	STAB 	R+1
+	SBCA	d_IN
+	STAA	R
+	LDAA	TERMBITS_OUT
+	LDAB	TERMBITS_OUT+1
 	SEC
-	ROLA
-	SBCB	#$0000
-	STAB	TERMBITS_OUT
-	STAA	TERMBITS_OUT+1
+	ROLB
+	ROLA	
+	STAA	TERMBITS_OUT
+	STAB	TERMBITS_OUT+1
 	JMP 	X_LP_2
 	
 RET RTS
@@ -378,7 +404,7 @@ RET RTS
 * Set all my vars
 COUNT	RMB	2
 d_IN	RMB	2
-R	RMB	1
+R	RMB	2
 TERMBITS_OUT	RMB	2
 P	RMB	2
 E	RMB	1
