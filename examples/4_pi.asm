@@ -3,8 +3,8 @@ SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
 DELAY   EQU     $4000
-DIGITS	EQU	0003
-GUARD	EQU	0003
+DIGITS	EQU		0010
+GUARD	EQU		0008
         ORG     $0100
 
 * Beginning of the PI Digits function
@@ -246,7 +246,7 @@ P_TOP		LDAA	D4
 * Go back to the top of the ROW section
 		JMP	P_LOOP
 	
-* TODO write some output
+* TODO: do fraction shifts to format numbers for the display
 
 P_END	LDAA	TOTAL+1
 		STAA	DISP
@@ -405,15 +405,16 @@ RET RTS
 COUNT	RMB	2
 d_IN	RMB	2
 R	RMB	2
-TERMBITS_OUT	RMB	2
 P	RMB	2
 E	RMB	1
 E_IN	RMB	2
-TOTAL	RMB	2
-BASE	RMB	2
-SIGN	RMB	1
-N_ODD	RMB	1
-D4		RMB	2
-D10		RMB	2
-P_INT	RMB	1
+* TOTAL and TERMBITS_OUT need to be the same size
+TOTAL			RMB	8
+TERMBITS_OUT	RMB	8
+BASE			RMB	2
+SIGN			RMB	1
+N_ODD			RMB	1
+D4				RMB	2
+D10				RMB	2
+P_INT			RMB	1
 		END	PI_DIG
