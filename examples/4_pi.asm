@@ -3,7 +3,7 @@ SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
 DELAY   EQU     $4000
-DIGITS	EQU	0100
+DIGITS	EQU	0010
 GUARD	EQU	0064
         ORG     $0100
 
@@ -344,7 +344,7 @@ TMB_ST1		CLRA
 * Loop counter
 * Init R as 1
 	CLRA
-	STAB	R
+	STAA	R
 	LDAB 	#$0001		R+1
 * Store R in RAM so that we can nicely load in the loop
 	STAB	R+1
@@ -383,8 +383,8 @@ X_LP_2	LDAA	R
 
 SUB_R_D	SUBB 	d_IN+1
 	STAB 	R+1
-	SBCA	#$0
-	STAB	R
+	SBCA	d_IN
+	STAA	R
 	LDAA	TERMBITS_OUT
 	LDAB	TERMBITS_OUT+1
 	SEC
