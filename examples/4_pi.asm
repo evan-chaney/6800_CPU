@@ -63,11 +63,11 @@ P_LOOP	LDAA	P
 	ADCA	#$00
 * Bail out if the top half is not zero
 	TSTA	
-	BGT	P_TOP
-	TSTB
-	BLT	P_TOP
+	BEQ	TST2
+	BMI	P_END
+	JMP	P_TOP
 	
-	JMP	P_END
+P_END	JMP	P_END
 	
 
 * TODO does base and E_IN all need to be 16 bit num
