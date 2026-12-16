@@ -14,9 +14,9 @@ PI_DIG 	CLRA
 * Calculate P, shift B left and add to A
 * A is P and B is P+1
 	ASLB
-	ADCA	#$00
+	ASLA	
 	ASLB
-	ADCA	#$00
+	ASLA
 	STAA	P
 	STAB	P+1
 
@@ -314,9 +314,10 @@ TRMBTS 	LDAB	P+1
 		LDX	COUNT
 		LDAA	#$0000
 X_LP_1		CPX	#$0000
+		BEQ	RET_RL1
 		DEX
 		ASLB
-		ADCA	#$0000
+		ASLA	
 		BGT 	X_LP_1	
 	
 RET_RL1		STAA	TERMBITS_OUT	
