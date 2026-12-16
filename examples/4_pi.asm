@@ -9,7 +9,8 @@ GUARD	EQU	0003
 
 * Beginning of the PI Digits function
 PI_DIG 	CLRA
-	LDS	#PI_DIG
+
+*	LDS	#PI_DIG
 	LDAB	#DIGITS
 * Calculate P, shift B left and add to A
 * A is P and B is P+1
@@ -29,6 +30,7 @@ PI_DIG 	CLRA
 	SUBB	P_INT
 	SBCA	#$00
 	
+	BEQ	CMP_2
 	
 	ADDB	#GUARD
 	ADCA	#$00
@@ -368,9 +370,10 @@ X_LP_2	LDAA	R
 * If r>=d, subtract d from r and append "1"
 * check B if A passes
 	BHI 	SUB_R_D 
+	BEQ	CMP_2
 	BLS	APP_Z
 	
-	CMPB 	d_IN+1
+CMP_2	CMPB 	d_IN+1
 	BHI 	SUB_R_D 
 	BEQ 	SUB_R_D 
 		
