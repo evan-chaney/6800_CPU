@@ -115,7 +115,7 @@ P_TOP		LDAA	D4
 		LDAA	BASE
 		LDAB	BASE+1
 		ADDB	#2	
-		ADCB	#$0000
+		ADCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
 		STAB	E_IN+1
@@ -352,14 +352,14 @@ X_LP_2	CPX	#$0000
 	CMPB 	d_IN
 	
 * If r>=d, subtract d from r and append "1"
-	BGT 	SUB_R_D 
+	BGE 	SUB_R_D 
 		
 * else append "0"
 	LDAA	TERMBITS_OUT
 	LDAB	TERMBITS_OUT+1
 	CLC
 	ROLB	
-	SBCA	#$0000
+	ASRA	
 	STAA	TERMBITS_OUT
 	STAB	TERMBITS_OUT+1
 	JMP 	X_LP_2
@@ -370,7 +370,7 @@ SUB_R_D	SUBB 	d_IN
 	LDAB	TERMBITS_OUT+1
 	SEC
 	ROLB
-	SBCA	#$0000
+	ASRA	
 	STAA	TERMBITS_OUT
 	STAB	TERMBITS_OUT+1
 	JMP 	X_LP_2
