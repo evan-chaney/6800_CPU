@@ -63,7 +63,7 @@ P_LOOP	LDAA	P
 	ADCA	#$00
 * Bail out if the top half is not zero
 	TSTA	
-	BEQ	TST2
+	BEQ	P_TOP
 	BMI	P_CONT
 	JMP	P_TOP
 	
