@@ -7,9 +7,14 @@ const hex = (v, n) => v.toString(16).toUpperCase().padStart(n, '0');
 const fmtNum = (v, hexDigits, bits, base) => base === 'dec' ? String(v)
   : base === 'bin' ? v.toString(2).padStart(bits, '0') : hex(v, hexDigits);
 const getBase = (id) => $(id).value;
-// "$XX" / "$XXXX" tokens in a datapath note, rewritten in the chosen base
-const noteBase = (s, base) => base === 'hex' ? s : s.replace(/\$([0-9A-F]{4}|[0-9A-F]{2})\b/g,
-  (_m, h) => fmtNum(parseInt(h, 16), h.length, h.length * 4, base));
+// number in the chosen base; hex keeps the board's $ prefix
+const numBase = (v, hexDigits, base) =>
+  (base === 'hex' ? '$' : '') + fmtNum(v, hexDigits, hexDigits * 4, base);
+// A datapath block's notes: strings, and {op, addr?, val} for a memory access (numbers, so the
+// selector can format them).
+const noteText = (items, base) => items.map((n) => (typeof n === 'string' ? n
+  : n.op + (n.addr === undefined ? ' ' : ' ' + numBase(n.addr, 4, base) + '=') +
+    numBase(n.val, 2, base))).join('; ');
 const worker = new Worker('worker.js', { type: 'module' });
 worker.postMessage({ cmd: 'init', config: self.SIM_CONFIG });
 let running = false;
@@ -70,6 +75,17 @@ function flagSpan(name, on, tip) {
 }
 
 let lastRegs = {};
+// microsteps per second, measured here from the counts (resampled about every 300 ms)
+// A new run starts a new window (setRunning), and nothing is shown until it has a sample.
+let rateAt = { t: 0, steps: 0, rate: 0, fresh: false };
+function microRate(steps) {
+  const now = performance.now();
+  if (now - rateAt.t >= 300) {
+    rateAt = { t: now, steps, fresh: true,
+               rate: steps >= rateAt.steps ? (steps - rateAt.steps) / ((now - rateAt.t) / 1000) : 0 };
+  }
+  return rateAt.fresh ? rateAt.rate : 0;
+}
 let termItems = [];       // characters (strings of length 1) and {ctl: 'ENQ'} items
 
 // ---- 7-segment display (SVG built once) ---------------------------------------------------
@@ -160,29 +176,57 @@ function termAppend(items) {
 }
 
 // ---- state ----------------------------------------------------------------------------------
-let lastState = null;
+// While running, the worker sends light states (no disassembly, memory, microcode or datapath);
+// those views keep what they showed. The last light state and the last heavy one are kept apart
+// (never merged), so a format change redraws the card it belongs to from one consistent state.
+let lastLight = null, lastHeavy = null;
 function render(st) {
-  lastState = st;
+  lastLight = st;
+  if (st.disasm !== undefined) lastHeavy = st;
   const s = $('status');
   s.textContent = { running: 'running', wai: 'WAI (clock stopped)', fault: 'fault',
                     stopped: 'stopped' }[st.status] || st.status;
   s.className = 'pill ' + st.status;
   const c = st.counts;
+  const rate = microRate(c.microsteps);        // sampled on every state, running or not
   $('counts').textContent = `${c.instructions.toLocaleString()} instr · ` +
     `${c.microsteps.toLocaleString()} µsteps` +
-    (running && c.rate > 0 ? ` · ${Math.round(c.rate).toLocaleString()} µsteps/s` : '');
+    (running && rate > 0 ? ` · ${Math.round(rate).toLocaleString()} µsteps/s` : '');
   $('msg').textContent = st.message || '';
   $('msg').className = 'msg' + (st.status === 'fault' ? ' err' : '');
   renderDisplay(st.display);
   renderBuses(st.buses);
   termAppend(st.tx);
 
+  renderRegs(st, false);
+  $('flags').innerHTML = ['h', 'i', 'n', 'z', 'v', 'c'].map((f) => flagSpan(
+    f.toUpperCase(), st.flags[f], FLAG_TIPS[f] + ' Bit ' + CCR_BIT[f] + ' of the CCR.')).join('');
+  const L = st.lines;
+  $('lines').innerHTML = [['HALT', L.halt, 'halt'], ['IRQ', L.irq, 'irq'],
+    ['NMI pend', L.nmi_pending, 'nmi_pending'], ['INT_TAKING', L.int_taking, 'int_taking'],
+    ['RESET_LATCH', L.reset_latch, 'reset_latch'], ['RX ready', L.rx_ready, 'rx_ready']]
+    .map(([n, v, k]) => flagSpan(n, v, LINE_TIPS[k])).join('');
+
+  if (st.disasm) $('disasm').innerHTML = st.disasm.map((d) =>
+    `<div class="${d.pc ? 'pc' : ''}${breakpoints.has(d.addr) ? ' bp' : ''}" data-addr="${d.addr}">` +
+    `${hex(d.addr, 4)}  ${d.bytes.padEnd(9)} ${d.text.padEnd(16)} <span class="src">${escapeHtml(d.src)}</span></div>`).join('');
+
+  if (st.next) renderMicro(st);
+  if (st.memory) renderMemory(st.memory);
+  if (st.datapath !== undefined) renderDatapath(st.datapath);
+}
+
+// The registers; `redraw` repaints the same state (a format change) and keeps the highlight of
+// the registers that changed in the last real update.
+let prevRegs = {};
+function renderRegs(st, redraw) {
   const r = st.regs;
   // name, value, hex digits, bits (the step counter is 5 bits: U56 + U67 Q0)
   const regs = [['PC', r.pc, 4, 16], ['A', r.a, 2, 8], ['B', r.b, 2, 8], ['X', r.x, 4, 16],
                 ['SP', r.sp, 4, 16], ['CC', r.cc, 2, 8], ['IR', r.ir, 2, 8], ['MAR', r.mar, 4, 16],
                 ['TEMP', r.temp, 2, 8], ['R', r.r, 2, 8], ['299', r.q, 2, 8], ['step', r.step, 2, 5]];
-  const changed = (n, v) => lastRegs[n] !== undefined && lastRegs[n] !== v;
+  const was = redraw ? prevRegs : lastRegs;
+  const changed = (n, v) => was[n] !== undefined && was[n] !== v;
   const leds = $('regleds').checked;
   $('regs').className = leds ? 'regs bits' : 'regs';
   $('regs').innerHTML = regs.map(([n, v, w, bits]) => {
@@ -193,19 +237,10 @@ function render(st) {
       row += `<span class="led${(v >> b) & 1 ? ' on' : ''}${b % 4 === 0 && b ? ' gap' : ''}" title="bit ${b}"></span>`;
     return head + `<span class="ledrow">${row}</span>`;
   }).join('');
-  lastRegs = Object.fromEntries(regs.map(([n, v]) => [n, v]));
-  $('flags').innerHTML = ['h', 'i', 'n', 'z', 'v', 'c'].map((f) => flagSpan(
-    f.toUpperCase(), st.flags[f], FLAG_TIPS[f] + ' Bit ' + CCR_BIT[f] + ' of the CCR.')).join('');
-  const L = st.lines;
-  $('lines').innerHTML = [['HALT', L.halt, 'halt'], ['IRQ', L.irq, 'irq'],
-    ['NMI pend', L.nmi_pending, 'nmi_pending'], ['INT_TAKING', L.int_taking, 'int_taking'],
-    ['RESET_LATCH', L.reset_latch, 'reset_latch'], ['RX ready', L.rx_ready, 'rx_ready']]
-    .map(([n, v, k]) => flagSpan(n, v, LINE_TIPS[k])).join('');
+  if (!redraw) { prevRegs = lastRegs; lastRegs = Object.fromEntries(regs.map(([n, v]) => [n, v])); }
+}
 
-  $('disasm').innerHTML = st.disasm.map((d) =>
-    `<div class="${d.pc ? 'pc' : ''}${breakpoints.has(d.addr) ? ' bp' : ''}" data-addr="${d.addr}">` +
-    `${hex(d.addr, 4)}  ${d.bytes.padEnd(9)} ${d.text.padEnd(16)} <span class="src">${escapeHtml(d.src)}</span></div>`).join('');
-
+function renderMicro(st) {
   const nx = st.next;
   const f = nx.fields;
   $('next').innerHTML =
@@ -220,9 +255,6 @@ function render(st) {
   $('trace').textContent = st.trace.length ? st.trace.map((t) => t.text).join('\n')
     : 'Use Step or Microstep to see each microstep: ROM address, block.step, control word,\n' +
       'bus value in each half of the step, bus driver, registers and active signals.';
-
-  if (st.memory) renderMemory(st.memory);
-  renderDatapath(st.datapath);
 }
 
 // ---- datapath block diagram ------------------------------------------------------------------
@@ -238,7 +270,7 @@ function renderDatapath(dp) {
   $('dpwhere').textContent = (dp.executed ? 'executed: ' : 'next: ') + dp.where;
   const B = dp.blocks;
   const cls = (name) => (B[name] ? B[name].state.join(' ') : '');
-  const note = (name) => (B[name] ? noteBase(B[name].note, getBase('dpbase')) : '');
+  const note = (name) => (B[name] ? noteText(B[name].note, getBase('dpbase')) : '');
   const fit = (s, w) => (s.length * 7.2 > w - 8 ? s.slice(0, Math.floor((w - 8) / 7.2) - 1) + '…' : s);
   const busOn = Object.values(B).some((b) => b.state.includes('drive'));
   const base = getBase('dpbase');
@@ -316,10 +348,33 @@ function updateLiveNotes() {
   document.querySelectorAll('.livenote').forEach((el) => { el.hidden = !stale; });
 }
 function setRunning(r) {
+  if (r && !running)
+    rateAt = { t: performance.now(), steps: lastLight ? lastLight.counts.microsteps : 0, rate: 0, fresh: false };
   running = r;
   $('run').textContent = r ? 'Pause' : 'Run';
   updateLiveNotes();
 }
+
+// ---- examples and shared programs: the page loads these itself, so the editor is usable while
+// Pyodide is still downloading -----------------------------------------------------------------
+const NEEDS_SIM = ['run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
+                   'typelines', 'termsend'];
+function setReady(ok) { NEEDS_SIM.forEach((id) => { $(id).disabled = !ok; }); }
+setReady(false);
+(async () => {
+  try {
+    examples = await (await fetch('examples.json')).json();
+  } catch (e) { examples = []; }
+  $('examples').innerHTML = '<option value="">examples…</option>' +
+    examples.map((x, i) => `<option value="${i}">${x.name}</option>`).join('');
+  if (location.hash.startsWith('#p=')) {
+    try {
+      $('src').value = await unpackSource(location.hash.slice(3));
+      $('asmmsg').className = 'msg ok';
+      $('asmmsg').textContent = 'program from the link: press Load & run';
+    } catch (e) { $('asmmsg').textContent = 'could not read the program in the link'; }
+  } else if (examples.length && !$('src').value) $('src').value = examples[0].source;
+})();
 
 // ---- worker messages ------------------------------------------------------------------------
 worker.onmessage = (e) => {
@@ -327,17 +382,7 @@ worker.onmessage = (e) => {
   if (m.type === 'progress') $('loadtext').textContent = m.text;
   else if (m.type === 'ready') {
     $('loading').classList.add('hidden');
-    examples = m.examples;
-    $('examples').innerHTML = '<option value="">examples…</option>' +
-      examples.map((x, i) => `<option value="${i}">${x.name}</option>`).join('');
-    if (examples.length) $('src').value = examples[0].source;
-    if (location.hash.startsWith('#p=')) {
-      unpackSource(location.hash.slice(3)).then((src) => {
-        $('src').value = src;
-        $('asmmsg').className = 'msg ok';
-        $('asmmsg').textContent = 'program from the link: press Load & run';
-      }).catch(() => { $('asmmsg').textContent = 'could not read the program in the link'; });
-    }
+    setReady(true);
     $('version').textContent = m.version ? `Build ${m.version}.` : '';
   } else if (m.type === 'state') {
     if (m.running !== undefined) setRunning(m.running);
@@ -362,7 +407,7 @@ worker.onmessage = (e) => {
 
 // ---- controls -------------------------------------------------------------------------------
 const send = (cmd, extra) => worker.postMessage(Object.assign({ cmd }, extra || {}));
-$('run').onclick = () => { send(running ? 'pause' : 'run'); setRunning(!running); };
+$('run').onclick = () => send(running ? 'pause' : 'run');
 $('step').onclick = () => send('step');
 $('micro').onclick = () => send('micro');
 $('reset').onclick = () => { clearTerm(); send('reset'); };
@@ -379,7 +424,11 @@ window.addEventListener('blur', irqUp);
 $('speed').onchange = (e) => { send('speed', { value: Number(e.target.value) }); updateLiveNotes(); };
 for (const id of ['cpubase', 'dpbase']) {
   $(id).value = localStorage.getItem(id) || 'hex';
-  $(id).onchange = (e) => { localStorage.setItem(id, e.target.value); if (lastState) render(lastState); };
+  $(id).onchange = (e) => {
+    localStorage.setItem(id, e.target.value);
+    if (id === 'cpubase' && lastLight) renderRegs(lastLight, true);
+    if (id === 'dpbase' && lastHeavy) renderDatapath(lastHeavy.datapath);
+  };
 }
 $('assemble').onclick = () => send('assemble', { source: $('src').value, run: false });
 $('loadrun').onclick = () => send('assemble', { source: $('src').value, run: true });
@@ -395,24 +444,22 @@ $('share').onclick = async () => {
 $('regleds').checked = localStorage.getItem('regleds') === '1';
 $('regleds').onchange = (e) => {
   localStorage.setItem('regleds', e.target.checked ? '1' : '0');
-  if (lastState) render(lastState);
+  if (lastLight) renderRegs(lastLight, true);
 };
 $('typelines').onclick = () => {
   send('typelines', { text: $('script').value });      // the worker starts the run
-  setRunning(true);
 };
 let microBreaks = [];
 const showMicroBreaks = () => {
-  $('mblist').textContent = microBreaks.map((a) => `$${hex(a >> 5, 2)}.${a & 31}`).join(' ');
-  send('microbreaks', { addrs: microBreaks });
+  $('mblist').textContent = microBreaks.map(([b, st]) => `$${hex(b, 2)}.${st}`).join(' ');
+  send('microbreaks', { pairs: microBreaks });
 };
 $('mbadd').onclick = () => {
   const blkText = $('mbblock').value.trim(), stText = ($('mbstep').value.trim() || '0');
   if (!/^[0-9a-f]{1,2}$/i.test(blkText) || !/^\d{1,2}$/.test(stText)) return;   // block hex, step 0-31
   const blk = parseInt(blkText, 16), st = parseInt(stText, 10);
   if (st > 31) return;
-  const a = ((blk & 0xFF) << 5) | st;
-  if (!microBreaks.includes(a)) microBreaks.push(a);
+  if (!microBreaks.some(([b, s2]) => b === blk && s2 === st)) microBreaks.push([blk, st]);
   showMicroBreaks();
 };
 $('mbclear').onclick = () => { microBreaks = []; showMicroBreaks(); };
@@ -421,7 +468,7 @@ $('examples').onchange = (e) => {
 };
 const sendLine = () => {
   const el = $('termline');
-  send('send', { text: el.value + '\r' });
+  send('sendline', { text: el.value });
   el.value = '';
 };
 $('termsend').onclick = sendLine;

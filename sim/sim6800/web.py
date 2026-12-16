@@ -51,9 +51,8 @@ class Session:
         self.last_trace = []            # StepRecord dicts of the last single-stepped instruction
         self.last_micro = None          # StepRecord dict of the last single microstep
         self.breakpoints = set()
-        self.micro_breaks = set()       # ROM addresses (block << 5 | step)
+        self.micro_breaks = set()       # ROM addresses (block << 5 | step), from the (block, step) the page sends
         self.mem_addr = 0x0100          # memory view
-        self._rate = (time.time(), 0)
 
     # ---- start states --------------------------------------------------------------------
     def load_snapshot(self, text):
@@ -172,15 +171,17 @@ class Session:
         sc.poll(self.m.mem)
 
     # ---- running -------------------------------------------------------------------------
-    def run(self, max_steps, max_ms):
+    def run(self, max_steps, max_ms, heavy=True):
         """Run whole instructions until about max_steps microsteps or max_ms have passed, a
-        breakpoint, a WAI with nothing to wake it, or a fault. Returns the state JSON."""
+        breakpoint, a WAI with nothing to wake it, or a fault. Returns the state JSON: the light
+        state while it is still running and ``heavy`` is false (see state()), else the full one."""
         m = self.m
         start, t0 = m.steps, time.time()
         self.status = 'running'
         self.last_trace, self.last_micro = [], None     # a stale single-step trace is not shown
         if self.micro_breaks:
-            return self._run_micro(max_steps, max_ms)
+            self._run_micro(max_steps, max_ms)
+            return self.state(heavy or self.status != 'running')
         try:
             while m.steps - start < max_steps and (time.time() - t0) * 1000 < max_ms:
                 if m.halt and not m.int_pending:
@@ -197,7 +198,7 @@ class Session:
             self.status, self.message = 'fault', f'bus fault: {e}'
         except SimError as e:
             self.status, self.message = 'fault', str(e)
-        return self.state()
+        return self.state(heavy or self.status != 'running')
 
     def _run_micro(self, max_steps, max_ms):
         """run() one microstep at a time, stopping before a microstep breakpoint."""
@@ -221,7 +222,6 @@ class Session:
                     and not m.int_taking:
                 self.status, self.message = 'stopped', f'breakpoint at ${m.pc:04X}'
                 break
-        return self.state()
 
     def _micro_one(self, record):
         """One microstep with the runner's bookkeeping (stimuli, bridge, script). Returns the
@@ -314,9 +314,15 @@ class Session:
         self.mem_addr = int(addr) & 0xFFFF
         return None
 
-    def set_micro_breaks(self, addrs):
-        self.micro_breaks = set(int(a) & 0x1FFF for a in addrs)
+    def set_micro_breaks(self, pairs):
+        """Microstep breakpoints as (block, step) pairs: block 0-255, step 0-31."""
+        self.micro_breaks = {(int(b) << 5) | int(st) for b, st in pairs
+                             if 0 <= int(b) <= 0xFF and 0 <= int(st) <= 31}
         return None
+
+    def send_line(self, text):
+        """A line typed in the terminal: the text and a CR."""
+        return self.send(text + '\r')
 
     def set_breakpoints(self, addrs):
         self.breakpoints = set(int(a) for a in addrs)
@@ -383,15 +389,14 @@ class Session:
         return {'addr': addr, 'block': addr >> 5, 'step': addr & 31, 'raw': cw.raw.hex().upper(),
                 'signals': cw.active(), 'fields': f, 'mar_sel': MAR_SEL_NAMES[cw.mar_sel]}
 
-    def state(self):
+    def state(self, heavy=True):
+        """The page's view of the machine as JSON. ``heavy=False`` leaves out the views that
+        cost the most to build and that nobody can read while the machine runs (disassembly,
+        next microstep, trace, datapath, memory dump); the page keeps the previous ones."""
         m = self.m
         mem = m.mem
         new_tx = bytes(mem.tx_log[self.tx_sent:])
         self.tx_sent = len(mem.tx_log)
-        now = time.time()
-        t_prev, s_prev = self._rate
-        rate = (m.steps - s_prev) / (now - t_prev) if now > t_prev else 0
-        self._rate = (now, m.steps)
         d = mem.display.digits()
         out = {
             'status': self.status, 'message': self.message,
@@ -410,16 +415,19 @@ class Session:
                         'led2': sorted(d['LED2']) if d['LED2'] is not None else None,
                         'history': mem.display.history[-16:]},
             'tx': [CONTROL_BYTES.get(b, b) for b in new_tx],
-            'counts': {'instructions': self.instructions, 'microsteps': m.steps,
-                       'rate': rate},
-            'disasm': self.disassembly(),
-            'next': self.next_micro(),
-            'trace': self.last_trace[-40:],
-            'micro': self.last_micro,
-            'datapath': datapath(self.last_micro, None) if self.last_micro and
-            self.status != 'running' else datapath(None, self.next_micro()),
+            'counts': {'instructions': self.instructions, 'microsteps': m.steps},
+            'heavy': heavy,
         }
-        out['memory'] = {'addr': self.mem_addr, 'bytes': self.memory(self.mem_addr)}
+        if heavy:
+            out.update({
+                'disasm': self.disassembly(),
+                'next': self.next_micro(),
+                'trace': self.last_trace[-40:],
+                'micro': self.last_micro,
+                'datapath': datapath(self.last_micro, None) if self.last_micro and
+                self.status != 'running' else datapath(None, self.next_micro()),
+                'memory': {'addr': self.mem_addr, 'bytes': self.memory(self.mem_addr)},
+            })
         return json.dumps(out)
 
 
@@ -482,12 +490,10 @@ def datapath(rec=None, cw_info=None):
     mem = []
     if rec is not None:
         for kind, a, v in rec['mem']:
-            if kind == 'r':
-                mem.append(f'read ${a:04X}=${v:02X}')
-            elif kind == 'w':
-                mem.append(f'write ${a:04X}=${v:02X}')
+            if kind in ('r', 'w'):          # numbers stay numbers: the page formats them
+                mem.append({'op': 'read' if kind == 'r' else 'write', 'addr': a, 'val': v})
             elif kind in ('tx', 'disp', 'rx'):
-                mem.append(f'{kind} ${v:02X}')
+                mem.append({'op': kind, 'val': v})
     for note in mem:
         blocks.setdefault('MEM', {'state': [], 'note': []})['note'].append(note)
     for flag in ('HALT_WAI', 'NMI_CLR', 'BR_COND', 'UEND'):
@@ -498,7 +504,8 @@ def datapath(rec=None, cw_info=None):
         'where': f"block ${src['block']:02X} step {src['step']}",
         'bus_a': rec['bus_a'] if rec is not None else None,
         'bus_b': rec['bus_b'] if rec is not None else None,
-        'blocks': {k: {'state': v['state'], 'note': '; '.join(v['note'])}
+        # note: strings, and {'op', 'addr'?, 'val'} dicts for memory accesses
+        'blocks': {k: {'state': v['state'], 'note': v['note']}
                    for k, v in blocks.items()},
     }
 
