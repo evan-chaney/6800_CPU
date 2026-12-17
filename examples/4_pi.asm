@@ -3,8 +3,8 @@ SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
 DELAY   EQU     $4000
-DIGITS	EQU		0010
-GUARD	EQU		0008
+DIGITS	EQU		0003
+GUARD	EQU		0005
         ORG     $0100
 
 * Beginning of the PI Digits function
@@ -212,9 +212,7 @@ P_TOP		LDAA	D4
 * Process the variables we just set
 		JSR 	P_LP_RN	
 
-* Send total to display
-		LDAA	TOTAL+1
-		STAA	DISP
+
 
 * Increment D4
 		LDAA	D4
@@ -248,8 +246,7 @@ P_TOP		LDAA	D4
 	
 * TODO: do fraction shifts to format numbers for the display
 
-P_END	LDAA	TOTAL+1
-		STAA	DISP
+P_END	JSR		DSP_FM	
 		RTS
 * This is the end
 
@@ -401,6 +398,114 @@ SUB_R_D	SUBB 	d_IN+1
 RET RTS
 
 
+* Format for display
+DSP_FM	NOP
+* Clear A and load B
+		CLRA
+* Init FMT_WORK_2 as 0000
+		STAA	FMT_WORK_2
+		LDAB 	TOTAL
+		CLC
+
+* Roll out the whole digit (first P bits, 
+* this is hardcoded at 8 bits currently)
+* and roll them to a different register
+		RORB
+		RORA
+* Reset Carry flag
+		CLC
+		RORB
+		RORA
+* Reset Carry flag
+		CLC
+		RORB
+		RORA
+* Reset Carry flag
+		CLC
+		RORB
+		RORA
+* Reset Carry flag
+		CLC
+		RORB
+		RORA
+* Reset Carry flag
+		CLC
+		RORB
+		RORA
+* Reset Carry flag
+		CLC
+		RORB
+		RORA
+* Reset Carry flag
+		CLC
+		RORB
+		RORA
+* Reset Carry flag
+		CLC
+* TODO send A to FMT_DC
+		STAA	DISP
+
+* Set TOTAL_OFFSET to 1
+		LDAA #$0001
+
+		JSR FMT_DC
+* Loop here?
+
+
+
+* Format the output as a decimal
+* TODO: Clobbers A,B,X
+FMT_DC NOP
+* TODO: clear NOP ^
+* TODO: track how many bits have been shifted?
+		CLRX	
+		LDAB TOTAL+#TOTAL_OFFSET
+		LDAA FMT_WORK_2
+		CLC
+
+* Do 3 left shifts plus 1 left shift
+FMT_1   CLC
+* 3 lefts
+		LORB
+		ADCA
+		LORB
+		ADCA
+		LORB
+		ADCA
+		STAA	FMT_WORK
+		STAB	FMT_WORK+1
+* 1 left shift
+		LDAB TOTAL+#TOTAL_OFFSET
+		CLRA
+* Take advantage of this cleared A to zero FMT_WORK_2
+		STAA	FMT_WORK_2
+		LORB
+		ADCA
+* and add
+		ADDB FMT_WORK+1
+		ADCA FMT_WORK
+* TODO: I think there will never be a carry up on this 
+
+* Shift right P times
+		LDX 	P
+		LDX+1 	P+1
+* Format loop1
+FMT_L1	CPX		$0000
+		BEQ		FMT_D1		
+
+		RORA
+		RORB	
+* If this overflows then we want to roll it to FMT_WORK_2
+		ROR		FMT_WORK_2
+		DEX
+		BRA		FMT_L1
+
+* Format Done 1
+* after all that is done we can shoot B to the disp
+FMT_D1  STAB	DISP
+		RTS
+
+
 * Set all my vars
 COUNT	RMB	2
 d_IN	RMB	2
@@ -409,12 +514,16 @@ P	RMB	2
 E	RMB	1
 E_IN	RMB	2
 * TOTAL and TERMBITS_OUT need to be the same size
-TOTAL			RMB	8
-TERMBITS_OUT	RMB	8
+TOTAL			RMB	3
+TOTAL_OFFSET	RMB	1
+TERMBITS_OUT	RMB	3
 BASE			RMB	2
 SIGN			RMB	1
 N_ODD			RMB	1
 D4				RMB	2
 D10				RMB	2
 P_INT			RMB	1
+FMT_WORK		RMB	2
+FMT_WORK_2		RMB	1
+FMT_WORK_OVER	RMB 1
 		END	PI_DIG
