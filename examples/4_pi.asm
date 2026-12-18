@@ -494,7 +494,7 @@ FMT_1   CLC
 		STAA	FMT_WORK
 		STAB	FMT_WORK+1
 * 1 left shift
-		LDAB 
+		LDAB 	0,X
 		CLRA
 * Take advantage of this cleared A to zero FMT_WORK_2
 		STAA	FMT_WORK_2
