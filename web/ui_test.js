@@ -40,8 +40,33 @@ function serve() {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
+  // While Pyodide loads (issue: controls that send worker commands were live): every one is
+  // disabled, the ones a disabled control doesn't stop are dropped, and nothing errors.
+  const SIM_CONTROLS = ['run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
+    'typelines', 'termsend', 'termline', 'nmi', 'irq', 'speed', 'memaddr', 'memgo', 'mbblock',
+    'mbstep', 'mbadd', 'mbclear'];
+  if (await page.$eval('#loading', (e) => !e.classList.contains('hidden'))) {
+    const on = await page.$$eval(SIM_CONTROLS.map((i) => '#' + i).join(','), (els) =>
+      els.filter((e) => !e.disabled).map((e) => e.id));
+    const memOn = await page.$$eval('button[data-mem]', (els) => els.filter((e) => !e.disabled).length);
+    if (on.length || memOn) fail.push(`enabled while loading: ${on.join(' ')} ${memOn} mem buttons`);
+    await page.evaluate(() => {         // events a disabled control does not stop
+      const t = document.getElementById('termline');
+      t.value = 'x';
+      t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      document.getElementById('term').dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+      document.getElementById('nmi').click();
+      document.getElementById('memgo').click();
+    });
+    await page.waitForTimeout(300);
+    const msg = await page.textContent('#msg');
+    if (msg.trim()) fail.push(`message while loading: ${msg}`);
+  } else console.log('note: the simulator loaded before the early-controls check could run');
   await page.waitForSelector('#loading.hidden', { state: 'attached', timeout: 180000 });
   await page.waitForTimeout(300);
+  const stillOff = await page.$$eval(SIM_CONTROLS.map((i) => '#' + i).join(','), (els) =>
+    els.filter((e) => e.disabled).map((e) => e.id));
+  if (stillOff.length) fail.push(`disabled after ready: ${stillOff.join(' ')}`);
   if (!(await page.textContent('#term')).includes('MONITOR')) fail.push('no monitor banner');
 
   // for each value: a ROM program that writes $vv to the display and stops (BRA *)

@@ -8,8 +8,8 @@ python3 web/build.py                     # -> web/dist (about 240 KB, Pyodide co
 python3 -m http.server -d web/dist 8000  # then open http://localhost:8000
 ```
 
-`node web/ui_test.js` checks the built site in headless Chromium (needs Playwright): the monitor
-banner, every digit value's segments in both digits, the one-light-per-bit register view, no
+`node web/ui_test.js` checks the built site in headless Chromium (needs Playwright): that the
+controls that need the simulator are off while it loads, the monitor banner, every digit value's segments in both digits, the one-light-per-bit register view, no
 page errors.
 
 Opening `index.html` straight from disk doesn't work (the page fetches files and starts a
@@ -53,7 +53,7 @@ either way).
   each shows a "not live at max speed" note while running there; Pause or Step for exact values.
 
 The page fetches `examples.json` and decodes `#p=` links itself, so the editor is usable while
-Pyodide downloads (the buttons that need the simulator stay disabled until it is ready). The
+Pyodide downloads (every control that sends the worker a command stays disabled until it is ready). The
 worker sends numbers, not text, for datapath memory accesses and microstep breakpoints go to
 Python as block/step pairs, so number formats and the ROM address layout stay on one side each.
 

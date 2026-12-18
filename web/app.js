@@ -357,9 +357,19 @@ function setRunning(r) {
 
 // ---- examples and shared programs: the page loads these itself, so the editor is usable while
 // Pyodide is still downloading -----------------------------------------------------------------
+// Every control that sends the worker a command is off until the worker says it is ready; the
+// editor, the example menu, Share and the format selectors work from the start. send() also drops
+// commands before then, for the events a disabled control does not stop (keys typed in the
+// terminal, clicks on disassembly lines).
 const NEEDS_SIM = ['run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
-                   'typelines', 'termsend'];
-function setReady(ok) { NEEDS_SIM.forEach((id) => { $(id).disabled = !ok; }); }
+                   'typelines', 'termsend', 'termline', 'nmi', 'irq', 'speed', 'memaddr', 'memgo',
+                   'mbblock', 'mbstep', 'mbadd', 'mbclear'];
+let simReady = false;
+function setReady(ok) {
+  simReady = ok;
+  NEEDS_SIM.forEach((id) => { $(id).disabled = !ok; });
+  document.querySelectorAll('button[data-mem]').forEach((b) => { b.disabled = !ok; });
+}
 setReady(false);
 (async () => {
   try {
@@ -406,7 +416,9 @@ worker.onmessage = (e) => {
 };
 
 // ---- controls -------------------------------------------------------------------------------
-const send = (cmd, extra) => worker.postMessage(Object.assign({ cmd }, extra || {}));
+const send = (cmd, extra) => {
+  if (simReady) worker.postMessage(Object.assign({ cmd }, extra || {}));
+};
 $('run').onclick = () => send(running ? 'pause' : 'run');
 $('step').onclick = () => send('step');
 $('micro').onclick = () => send('micro');
