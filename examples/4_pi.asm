@@ -319,6 +319,7 @@ TRMBTS 	LDAB	P+1
 * Jump down to Termbits start1 if d is not 1
 		LDX	COUNT
 		LDAA	#$0000
+		STAA	TERMBITS_OUT
 X_LP_1		CPX	#$0000
 		BEQ	RET_RL1
 		DEX
@@ -381,26 +382,28 @@ CMP_2	CMPB 	d_IN+1
 	BEQ 	SUB_R_D 
 		
 * else append "0"
-APP_Z	LDAA	TERMBITS_OUT
-	LDAB	TERMBITS_OUT+1
+APP_Z	LDAA	TERMBITS_OUT+1
+	LDAB	TERMBITS_OUT+2
 	CLC
 	ROLB	
 	ROLA	
-	STAA	TERMBITS_OUT
-	STAB	TERMBITS_OUT+1
+	ROL		TERMBITS_OUT
+	STAA	TERMBITS_OUT+1
+	STAB	TERMBITS_OUT+2
 	JMP 	X_LP_2
 
 SUB_R_D	SUBB 	d_IN+1
 	STAB 	R+1
 	SBCA	d_IN
 	STAA	R
-	LDAA	TERMBITS_OUT
-	LDAB	TERMBITS_OUT+1
+	LDAA	TERMBITS_OUT+1
+	LDAB	TERMBITS_OUT+2
 	SEC
 	ROLB
 	ROLA	
-	STAA	TERMBITS_OUT
-	STAB	TERMBITS_OUT+1
+	ROL		TERMBITS_OUT
+	STAA	TERMBITS_OUT+1
+	STAB	TERMBITS_OUT+2
 	JMP 	X_LP_2
 	
 RET RTS
@@ -455,9 +458,18 @@ DSP_FM	NOP
 
 * Set TOTAL_OFFSET to 1
 		LDAA #$0001
+		STAA TOTAL_OFFSET
+* Set X register
+		LDX	#TOTAL
 
-		JSR FMT_DC
+FMT_L0  JSR FMT_DC
+		DEX
+		CPX #TOTAL	
+		BNE FMT_L0
+
 * Loop here?
+
+FMT_DNE	RTS
 
 
 
@@ -466,47 +478,35 @@ DSP_FM	NOP
 FMT_DC NOP
 * TODO: clear NOP ^
 * TODO: track how many bits have been shifted?
-		LDX	#$0000
-		LDAB TOTAL+#TOTAL_OFFSET
+		LDAB 0,X
 		LDAA FMT_WORK_2
 		CLC
 
 * Do 3 left shifts plus 1 left shift
 FMT_1   CLC
 * 3 lefts
-		LORB
-		ADCA
-		LORB
-		ADCA
-		LORB
-		ADCA
+		ASLB
+		ROLA
+		ASLB
+		ROLA
+		ASLB
+		ROLA
 		STAA	FMT_WORK
 		STAB	FMT_WORK+1
 * 1 left shift
-		LDAB TOTAL+#TOTAL_OFFSET
+		LDAB 
 		CLRA
 * Take advantage of this cleared A to zero FMT_WORK_2
 		STAA	FMT_WORK_2
-		LORB
-		ADCA
+		ASLB
+		ROLA
 * and add
 		ADDB FMT_WORK+1
 		ADCA FMT_WORK
 * TODO: I think there will never be a carry up on this 
 
-* Shift right P times
-		LDX 	P
-		LDX+1 	P+1
-* Format loop1
-FMT_L1	CPX		$0000
-		BEQ		FMT_D1		
 
-		RORA
-		RORB	
-* If this overflows then we want to roll it to FMT_WORK_2
-		ROR		FMT_WORK_2
-		DEX
-		BRA		FMT_L1
+		STAB	FMT_WORK_2
 
 * Format Done 1
 * after all that is done we can shoot B to the disp
@@ -523,8 +523,10 @@ E	RMB	1
 E_IN	RMB	2
 * TOTAL and TERMBITS_OUT need to be the same size
 TOTAL			RMB	3
-TOTAL_OFFSET	RMB	1
 TERMBITS_OUT	RMB	3
+TOTAL_OFFSET	RMB	1
+DISP_DATA		RMB 1
+DISP_IN			RMB 1
 BASE			RMB	2
 SIGN			RMB	1
 N_ODD			RMB	1
