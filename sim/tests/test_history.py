@@ -211,3 +211,82 @@ def test_a_failed_back_still_stops_the_run(snapshot):
     s.set_breakpoints([0x1234])
     st = json.loads(s.run_back())
     assert st['status'] == 'stopped' and 'no earlier breakpoint' in st['message']
+
+
+def page_terminal(text, st):
+    """What the page's terminal holds after a state (a reset clears it first)."""
+    if st['tx_reset']:
+        text.clear()
+    text.extend(b for b in st['tx'] if isinstance(b, int))
+
+
+def test_new_input_after_a_rewind_rebuilds_the_terminal(snapshot, monkeypatch):
+    monkeypatch.setattr(web, 'MAX_SNAPS', 400)
+    s = fresh(snapshot)
+    text = []
+    s.run(40, 1000, False)                      # (history now reaches back before the typing)
+    page_terminal(text, json.loads(s.state()))
+    quiet = len(s.m.mem.tx_log)
+    s.send('D0100\r')
+    for _ in range(12):
+        page_terminal(text, json.loads(s.run(300, 1000, False)))
+    printed = len(s.m.mem.tx_log)
+    assert printed > quiet + 20
+    for _ in range(2000):                       # back to before the board answered
+        if not s._inputs or not s.history_info()['can_back']:
+            break                               # (until the typed line is undone too)
+        s.step_back()
+    assert not s._inputs and len(s.m.mem.tx_log) <= quiet
+    assert s._ghost                             # the terminal shows more than the board has now
+    s.send('?\r')                               # different input: different output
+    reset = False
+    for _ in range(12):
+        st = json.loads(s.run(300, 1000, False))
+        reset = reset or st['tx_reset']
+        page_terminal(text, st)
+    assert reset
+    log = bytes(s.m.mem.tx_log)
+    assert bytes(text) == log[-len(text):]      # the terminal now shows what the board printed
+    assert s._ghost is None
+
+
+def test_old_inputs_are_shed_with_the_old_snapshots(snapshot, monkeypatch):
+    monkeypatch.setattr(web, 'MAX_INPUTS', 40)
+    s = fresh(snapshot)
+    p = Play(s)
+    for _ in range(300):
+        p.do('send', 'x')
+        p.do('run', 40)
+    assert len(s._inputs) <= 40
+    assert s.history_info()['can_back']         # the history was trimmed, not thrown away
+    for _ in range(4):
+        s.step_back()
+        assert machine_state(s) == oracle(snapshot, p.ops, s.m.steps)
+
+
+def test_history_does_not_keep_what_it_cannot_reach(snapshot):
+    s = fresh(snapshot)
+    for _ in range(400):
+        s.run(300, 1000, False)
+    reach = web.MAX_SNAPS * web.SNAP_EVERY
+    assert len(s._bounds) <= reach + web.SNAP_EVERY
+    s.set_breakpoints([0x1234])                 # a scan only has the reachable starts to look at
+    s.run_back()
+    assert 'no earlier breakpoint' in s.message
+
+
+def test_a_rewind_that_cannot_get_there_changes_nothing(snapshot, monkeypatch):
+    s = fresh(snapshot)
+    s.send('\r')
+    for _ in range(30):
+        s.step()
+    monkeypatch.setattr(s, '_micro_one', lambda record: None)       # the replay breaks down
+    for _ in range(20):                         # (a target that is a snapshot needs no replay)
+        before = machine_state(s)
+        snaps, bounds, inputs = list(s._snaps), list(s._bounds), list(s._inputs)
+        s.step_back()
+        if 'could not get there' in s.message:
+            break
+    assert 'could not get there' in s.message
+    assert machine_state(s) == before
+    assert list(s._snaps) == snaps and list(s._bounds) == bounds and list(s._inputs) == inputs

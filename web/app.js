@@ -197,6 +197,7 @@ function render(st) {
   $('msg').className = 'msg' + (st.status === 'fault' ? ' err' : '');
   renderDisplay(st.display);
   renderBuses(st.buses);
+  if (st.tx_reset) clearTerm();           // the board printed something else after a rewind
   termAppend(st.tx);
 
   renderRegs(st, false);
