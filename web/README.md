@@ -34,8 +34,9 @@ either way).
 
 * **Program:** editor with the examples; *Load & run* (RAM program into RAM + `G`, or ROM
   program replacing the boot ROM + reset); *Load via monitor (L)* types `L` and the S-records
-  into the monitor, then `G`, as on the board; *Share* puts the program in the URL
-  (`#p=…`, deflate + base64url) and copies the link.
+  into the monitor, then `G`, as on the board; *Open file…* (or dropping a file on the editor)
+  loads a local text file of up to 256 KB (Ctrl+Z undoes it); *Share* puts the program in the
+  URL (`#p=…`, deflate + base64url) and copies the link.
 * **Board:** the two digits (high nibble on the left), J13 LEDs, the address bus (= MAR) and
   the data bus of the last microstep as lights, Run/Step/Microstep, speed, Reset, Monitor, NMI,
   IRQ (hold).
@@ -47,6 +48,10 @@ either way).
   values) or the next one: which block drives the bus, which latch, which count.
 * **Microcode:** the next control word decoded with its signals, microstep breakpoints
   (block/step), and the microstep trace.
+* **Source line:** while stopped, the editor line for the current PC is highlighted (and scrolled
+  into view); a failed assembly marks the line it stopped at. Both marks go away when you edit the
+  text, because the line numbers belong to the text that was assembled. Only your program is
+  mapped, not the boot ROM.
 * **Editing:** while the board is stopped, click a memory byte (RAM only), a register (PC, A, B,
   X, SP, CC) or a flag to change it; type `$1F`, `0x1F`, `%101` or a number in the base the box
   shows, Enter to commit, Esc to cancel. Register edits wait for an instruction boundary (Step to

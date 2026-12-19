@@ -185,6 +185,27 @@ def test_send_line_appends_cr(snapshot):
     assert bytes(s.m.mem.rx_queue)[-6:] == b'D0100\r'
 
 
+def test_source_line_follows_pc_and_assembler_errors_name_their_line(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    src = ('        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        BRA LOOP\n'
+           '        ORG $FFFE\n        FDB START\n')
+    assert json.loads(s.assemble(src))['ok']
+    assert json.loads(s.state())['src_line'] is None          # PC is in the old boot ROM
+    s.load_and_run()
+    s.step()
+    seen = []
+    for _ in range(4):
+        seen.append(json.loads(s.state())['src_line'])
+        s.step()
+    assert seen[:3] == [2, 3, 4] or seen[0] in (2, 3), seen    # LDAA/INCA/BRA lines
+    assert set(seen) <= {2, 3, 4}
+    bad = json.loads(s.assemble('        ORG $E000\n        NOP\n        BOGUS #1\n'))
+    assert not bad['ok'] and bad['error_line'] == 3
+    assert json.loads(s.assemble('  ORG $E000\n  NOP\n  NOP\n'))['ok']
+    assert json.loads(s.state())['src_line'] is None          # PC not in the new program's bytes
+
+
 def _loop(s):
     src = ('        ORG $0100\nSTART   LDAA #0\nLOOP    INCA\n        STAA $0200\n'
            '        BRA LOOP\n')

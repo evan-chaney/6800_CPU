@@ -183,6 +183,7 @@ let lastLight = null, lastHeavy = null;
 function render(st) {
   lastLight = st;
   updateBack();
+  showPcLine(st);
   if (st.disasm !== undefined) lastHeavy = st;
   const s = $('status');
   s.textContent = { running: 'running', wai: 'WAI (clock stopped)', fault: 'fault',
@@ -318,6 +319,7 @@ async function packSource(text) {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 const MAX_LINK_SOURCE = 256 * 1024;       // bytes of source a shared link may inflate to
+const MAX_FILE_SOURCE = 256 * 1024;       // bytes of source an opened file may have
 async function unpackSource(s) {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
   const buf = Uint8Array.from(bin, (c) => c.charCodeAt(0));
@@ -412,12 +414,51 @@ setReady(false);
     examples.map((x, i) => `<option value="${i}">${x.name}</option>`).join('');
   if (location.hash.startsWith('#p=')) {
     try {
-      $('src').value = await unpackSource(location.hash.slice(3));
+      setSource(await unpackSource(location.hash.slice(3)));
       $('asmmsg').className = 'msg ok';
       $('asmmsg').textContent = 'program from the link: press Load & run';
     } catch (e) { $('asmmsg').textContent = 'could not read the program in the link'; }
-  } else if (examples.length && !$('src').value) $('src').value = examples[0].source;
+  } else if (examples.length && !$('src').value) setSource(examples[0].source);
 })();
+
+// ---- source-level view: the editor line for the current PC, and the line the assembler
+// rejected. The bars are positioned from the textarea's scroll, with a fixed 18 px line height. ---
+const SRC_LINE_PX = 18, SRC_PAD_PX = 8;
+let assembledSource = null;       // the editor text the worker's program was assembled from
+let pcLine = null, errLine = null;
+function placeBar(id, line) {
+  const bar = $(id);
+  const y = SRC_PAD_PX + (line - 1) * SRC_LINE_PX - $('src').scrollTop;
+  bar.hidden = line == null || y < -SRC_LINE_PX || y > $('src').clientHeight;
+  bar.style.top = y + 'px';
+}
+function placeBars() { placeBar('hl-pc', pcLine); placeBar('hl-err', errLine); }
+function showPcLine(st) {
+  // only while stopped, and only if the editor still holds what was assembled
+  const ok = st.status !== 'running' && st.src_line && $('src').value === assembledSource;
+  const line = ok ? st.src_line : null;
+  if (line !== pcLine && line) {            // scroll the line into view when the PC moves
+    const t = $('src'), top = (line - 1) * SRC_LINE_PX, h = t.clientHeight;
+    if (top < t.scrollTop || top + SRC_LINE_PX + SRC_PAD_PX * 2 > t.scrollTop + h) {
+      t.scrollTop = Math.max(0, top - h / 3);
+    }
+  }
+  pcLine = line;
+  placeBars();
+}
+// Text put into the editor from code (an example, a link) fires no input event: drop the marks.
+function setSource(text) {
+  $('src').value = text;
+  pcLine = errLine = null;
+  placeBars();
+}
+$('src').addEventListener('scroll', placeBars);
+$('src').addEventListener('input', () => {
+  if ($('src').value !== assembledSource) pcLine = null;
+  errLine = null;                           // the error mark is for the text that failed
+  placeBars();
+});
+new ResizeObserver(placeBars).observe($('src'));
 
 // ---- worker messages ------------------------------------------------------------------------
 worker.onmessage = (e) => {
@@ -434,7 +475,14 @@ worker.onmessage = (e) => {
     const r = m.result;
     const box = $('asmmsg');
     if (r.info) { $('msg').className = 'msg'; $('msg').textContent = m.message; return; }
-    if (!r.ok) { box.className = 'msg err'; box.textContent = r.error; return; }
+    if (!r.ok) {
+      box.className = 'msg err'; box.textContent = r.error;
+      errLine = r.error_line || null; pcLine = null; placeBars();
+      if (errLine) { const t = $('src'), top = (errLine - 1) * SRC_LINE_PX;
+        if (top < t.scrollTop || top > t.scrollTop + t.clientHeight - 2 * SRC_LINE_PX) t.scrollTop = Math.max(0, top - t.clientHeight / 3); placeBars(); }
+      return;
+    }
+    assembledSource = m.source; errLine = null; placeBars();
     box.className = 'msg ok';
     box.textContent = `assembled ${r.bytes} bytes: ` +
       r.ranges.map(([a, b]) => `$${hex(a, 4)}-$${hex(b, 4)}`).join(', ') +
@@ -514,8 +562,45 @@ $('mbadd').onclick = () => {
   showMicroBreaks();
 };
 $('mbclear').onclick = () => { if (simReady) { microBreaks = []; showMicroBreaks(); } };
+// Open a text file from the user's computer into the editor: the Open button, or a drop on the
+// editor. Oversized or binary files are refused and the editor is left as it was.
+async function openSourceFile(file) {
+  const box = $('asmmsg');
+  const refuse = (why) => { box.className = 'msg err'; box.textContent = `${file.name}: ${why}`; };
+  if (file.size > MAX_FILE_SOURCE) return refuse(`too large (${Math.ceil(file.size / 1024)} KB, the limit is ${MAX_FILE_SOURCE / 1024} KB)`);
+  let bytes;
+  try { bytes = await file.arrayBuffer(); }
+  catch (e) { return refuse('could not read the file'); }
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch (e) { return refuse('not a text file'); }
+  if (text.includes('\0')) return refuse('not a text file');
+  // Typed into the editor as one edit, so Ctrl+Z brings the old program back (assigning .value
+  // would leave nothing to undo); fall back to assigning if the browser refuses.
+  const src = $('src');
+  src.focus(); src.select();
+  if (!document.execCommand('insertText', false, text) || src.value !== text) src.value = text;
+  $('examples').value = '';              // so the same example can be picked again
+  box.className = 'msg ok';
+  box.textContent = `opened ${file.name} (${text.split('\n').length} lines)`;
+}
+$('openfile').onclick = () => $('filein').click();
+$('filein').onchange = (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';                    // so choosing the same file again fires again
+  if (f) openSourceFile(f);
+};
+$('src').addEventListener('dragover', (e) => {
+  if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault();
+});
+$('src').addEventListener('drop', (e) => {
+  const f = e.dataTransfer && e.dataTransfer.files[0];
+  if (!f) return;                          // dropped text: the textarea's own behaviour
+  e.preventDefault();
+  openSourceFile(f);
+});
 $('examples').onchange = (e) => {
-  if (e.target.value !== '') $('src').value = examples[Number(e.target.value)].source;
+  if (e.target.value !== '') setSource(examples[Number(e.target.value)].source);
 };
 const sendLine = () => {
   const el = $('termline');

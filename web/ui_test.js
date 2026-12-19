@@ -136,7 +136,57 @@ function serve() {
   for (let i = 0; i < 5; i++) { await page.click('#stepback'); await page.waitForTimeout(150); back.push(await pcNow()); }
   if (back.join() !== fwd.slice().reverse().join()) fail.push(`step back: ${back} vs ${fwd}`);
   if (!(await page.textContent('#histinfo')).includes('instructions of history')) fail.push('no history text');
+  // source-level view: the PC line is highlighted after Step, and an assembler error marks its line
+  const prog = '        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        BRA LOOP\n        ORG $FFFE\n        FDB START\n';
+  await page.fill('#src', prog);
+  await page.click('#loadrun');
+  await page.waitForFunction(() => /^E0/i.test(document.querySelector('#regs .v').textContent), null, { timeout: 60000 });
+  await page.click('#run');
+  await page.waitForFunction(() => document.getElementById('run').textContent === 'Run');
+  await page.click('#step'); await page.waitForTimeout(200);
+  const hlTop = async (id) => (await page.$eval('#' + id, (e) => e.hidden ? null : parseFloat(e.style.top)));
+  const pcName = await page.$eval('#regs .v', (e) => e.textContent);
+  const t1 = await hlTop('hl-pc');
+  if (t1 === null || ![8 + 18, 8 + 36, 8 + 54].includes(t1)) fail.push(`pc line bar at ${t1} (pc ${pcName})`);
+  await page.click('#step'); await page.waitForTimeout(200);
+  const t2 = await hlTop('hl-pc');
+  if (t2 === t1) fail.push('pc line bar did not move after Step');
+  await page.type('#src', ' ');                              // edited since assembled: no stale bar
+  if ((await hlTop('hl-pc')) !== null) fail.push('pc bar kept after editing the source');
+  await page.fill('#src', '        ORG $E000\n        NOP\n        BOGUS #1\n');
+  await page.click('#assemble'); await page.waitForTimeout(300);
+  if ((await hlTop('hl-err')) !== 8 + 36) fail.push(`error bar at ${await hlTop('hl-err')}, want line 3`);
+  await page.type('#src', 'x');
+  if ((await hlTop('hl-err')) !== null) fail.push('error bar kept after editing');
+  await page.click('#assemble'); await page.waitForTimeout(300);          // error mark again
+  await page.selectOption('#examples', { index: 1 });
+  if ((await hlTop('hl-err')) !== null) fail.push('error bar kept after picking an example');
+  // opening files: text replaces the editor; binary and oversized files are refused
+  const before = await page.inputValue('#src');
+  await page.setInputFiles('#filein', { name: 'prog.asm', mimeType: 'text/plain', buffer: Buffer.from('        ORG $E000\n        NOP\n') });
+  await page.waitForFunction(() => document.getElementById('asmmsg').textContent.includes('prog.asm'));
+  if (!(await page.inputValue('#src')).startsWith('        ORG $E000\n        NOP')) fail.push('open file: editor not replaced');
+  if (!(await page.textContent('#asmmsg')).includes('prog.asm')) fail.push('open file: no message with the name');
+  const opened = await page.inputValue('#src');
+  await page.focus('#src'); await page.keyboard.press('Control+z');         // the open is one undo step
+  if ((await page.inputValue('#src')) !== before) fail.push('open file: not undoable');
+  await page.fill('#src', opened);
+  for (const [name, buf, word] of [['bin.dat', Buffer.from([0, 1, 2, 255, 254]), 'not a text file'],
+                                   ['big.asm', Buffer.alloc(300 * 1024, 'a'), 'too large']]) {
+    await page.setInputFiles('#filein', { name, mimeType: 'application/octet-stream', buffer: buf });
+    await page.waitForFunction((n) => document.getElementById('asmmsg').textContent.includes(n), name);
+    const m = await page.textContent('#asmmsg');
+    if (!m.includes(name) || !m.includes(word)) fail.push(`open ${name}: message '${m}'`);
+    if ((await page.inputValue('#src')) !== opened) fail.push(`open ${name}: editor changed`);
+  }
   // editing while stopped: a register, a flag, a memory byte; Follow PC moves the dump
+  await page.fill('#src', '        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        STAA $8002\n' +
+                          '        BRA LOOP\n        ORG $FFFE\n        FDB START\n');
+  await page.click('#loadrun');
+  await page.waitForFunction(() => /^E0/i.test(document.querySelector('#regs .v').textContent), null, { timeout: 60000 });
+  await page.click('#run');
+  await page.waitForFunction(() => document.getElementById('run').textContent === 'Run');
+  await page.click('#step'); await page.waitForTimeout(200);
   const regText = (n) => page.$eval(`#regs .v[data-reg="${n}"]`, (e) => e.textContent);
   await page.click('#regs .v[data-reg="A"]');
   await page.keyboard.type('5C'); await page.keyboard.press('Enter');
@@ -180,6 +230,6 @@ function serve() {
   if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
   await browser.close();
   server.close();
-  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips, step back, editing');
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips, step back, source line, open file, editing');
   process.exit(fail.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

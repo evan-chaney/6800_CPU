@@ -27,8 +27,13 @@
       <button id="loadrun" class="primary" title="RAM program: straight into RAM, then G; ROM program: replace the ROM and reset">Load &amp; run</button>
       <button id="loadmon" title="RAM program: type L and the S-records into the monitor, then G (as on the board)">Load via monitor (L)</button>
       <button id="share" title="copy a link that opens this program">Share</button>
+      <button id="openfile" title="load a .asm or text file from your computer into the editor (or drop one on the editor)">Open file…</button>
+      <input type="file" id="filein" accept=".asm,.s,.txt,.a68,.src,text/*" hidden>
     </div>
-    <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <div class="srcwrap">
+      <div id="hl-err" class="hl err" hidden></div><div id="hl-pc" class="hl pc" hidden></div>
+      <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    </div>
     <div id="asmmsg" class="msg"></div>
     <details class="help"><summary>How programs are loaded</summary>
       <p>Motorola syntax (the repo's <code>asm6800.py</code>): labels in column 0, <code>ORG</code>,
