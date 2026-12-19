@@ -136,9 +136,24 @@ function serve() {
   for (let i = 0; i < 5; i++) { await page.click('#stepback'); await page.waitForTimeout(150); back.push(await pcNow()); }
   if (back.join() !== fwd.slice().reverse().join()) fail.push(`step back: ${back} vs ${fwd}`);
   if (!(await page.textContent('#histinfo')).includes('instructions of history')) fail.push('no history text');
+  // opening files: text replaces the editor; binary and oversized files are refused
+  const before = await page.inputValue('#src');
+  await page.setInputFiles('#filein', { name: 'prog.asm', mimeType: 'text/plain', buffer: Buffer.from('        ORG $E000\n        NOP\n') });
+  await page.waitForTimeout(150);
+  if (!(await page.inputValue('#src')).startsWith('        ORG $E000\n        NOP')) fail.push('open file: editor not replaced');
+  if (!(await page.textContent('#asmmsg')).includes('prog.asm')) fail.push('open file: no message with the name');
+  const opened = await page.inputValue('#src');
+  for (const [name, buf, word] of [['bin.dat', Buffer.from([0, 1, 2, 255, 254]), 'not a text file'],
+                                   ['big.asm', Buffer.alloc(300 * 1024, 'a'), 'too large']]) {
+    await page.setInputFiles('#filein', { name, mimeType: 'application/octet-stream', buffer: buf });
+    await page.waitForTimeout(150);
+    const m = await page.textContent('#asmmsg');
+    if (!m.includes(name) || !m.includes(word)) fail.push(`open ${name}: message '${m}'`);
+    if ((await page.inputValue('#src')) !== opened) fail.push(`open ${name}: editor changed`);
+  }
   if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
   await browser.close();
   server.close();
-  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips, step back');
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips, step back, open file');
   process.exit(fail.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });
