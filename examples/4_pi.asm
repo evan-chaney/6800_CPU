@@ -467,32 +467,29 @@ DSP_FM	NOP
 		LDAA #$0001
 		STAA TOTAL_OFFSET
 * Set X register
-		LDX	#TOTAL
+		LDX	#TOTAL+2
 
+* Loop here
 FMT_L0  JSR FMT_DC
+		LDAA FMT_WORK_2
+		STAB DISP
 		DEX
 		CPX #TOTAL	
 		BNE FMT_L0
-
-* Loop here?
 
 FMT_DNE	RTS
 
 
 
 * Format the output as a decimal
-* TODO: Clobbers A,B,X
-FMT_DC NOP
-* TODO: clear NOP ^
-* TODO: track how many bits have been shifted?
-		LDAB 0,X
-		LDAA FMT_WORK_2
+* Clobbers A,B,X
+FMT_DC  LDAB 0,X
+		CLRA	
 		CLC
 
 * Do 3 left shifts plus 1 left shift
-FMT_1   CLC
 * 3 lefts
-		ASLB
+FMT_1  	ASLB
 		ROLA
 		ASLB
 		ROLA
@@ -503,22 +500,21 @@ FMT_1   CLC
 * 1 left shift
 		LDAB 	0,X
 		CLRA
-* Take advantage of this cleared A to zero FMT_WORK_2
-		STAA	FMT_WORK_2
 		ASLB
 		ROLA
 * and add
 		ADDB FMT_WORK+1
 		ADCA FMT_WORK
-* TODO: I think there will never be a carry up on this 
+* now add the carry from the previous byte
+		ADDB FMT_WORK_2
+		ADCA #$0000
 
-
-		STAB	FMT_WORK_2
+		STAB	0,X
+* Write the new carry for the next byte
+		STAA	FMT_WORK_2
 
 * Format Done 1
-* after all that is done we can shoot B to the disp
-FMT_D1  STAB	DISP
-		RTS
+FMT_D1  RTS
 
 
 * Set all my vars
