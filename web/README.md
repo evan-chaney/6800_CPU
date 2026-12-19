@@ -34,7 +34,7 @@ either way).
 
 * **Program:** editor with the examples; *Load & run* (RAM program into RAM + `G`, or ROM
   program replacing the boot ROM + reset); *Load via monitor (L)* types `L` and the S-records
-  into the monitor, then `G`, as on the board; *Share* puts the program in the URL
+  into the monitor, then `G`, as on the board; *Open file…* (or dropping a file on the editor) loads a local text file of up to 256 KB; *Share* puts the program in the URL
   (`#p=…`, deflate + base64url) and copies the link.
 * **Board:** the two digits (high nibble on the left), J13 LEDs, the address bus (= MAR) and
   the data bus of the last microstep as lights, Run/Step/Microstep, speed, Reset, Monitor, NMI,
