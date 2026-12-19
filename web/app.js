@@ -315,6 +315,7 @@ async function packSource(text) {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 const MAX_LINK_SOURCE = 256 * 1024;       // bytes of source a shared link may inflate to
+const MAX_FILE_SOURCE = 256 * 1024;       // bytes of source an opened file may have
 async function unpackSource(s) {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
   const buf = Uint8Array.from(bin, (c) => c.charCodeAt(0));
@@ -544,6 +545,43 @@ $('mbadd').onclick = () => {
   showMicroBreaks();
 };
 $('mbclear').onclick = () => { if (simReady) { microBreaks = []; showMicroBreaks(); } };
+// Open a text file from the user's computer into the editor: the Open button, or a drop on the
+// editor. Oversized or binary files are refused and the editor is left as it was.
+async function openSourceFile(file) {
+  const box = $('asmmsg');
+  const refuse = (why) => { box.className = 'msg err'; box.textContent = `${file.name}: ${why}`; };
+  if (file.size > MAX_FILE_SOURCE) return refuse(`too large (${Math.ceil(file.size / 1024)} KB, the limit is ${MAX_FILE_SOURCE / 1024} KB)`);
+  let bytes;
+  try { bytes = await file.arrayBuffer(); }
+  catch (e) { return refuse('could not read the file'); }
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch (e) { return refuse('not a text file'); }
+  if (text.includes('\0')) return refuse('not a text file');
+  // Typed into the editor as one edit, so Ctrl+Z brings the old program back (assigning .value
+  // would leave nothing to undo); fall back to assigning if the browser refuses.
+  const src = $('src');
+  src.focus(); src.select();
+  if (!document.execCommand('insertText', false, text) || src.value !== text) src.value = text;
+  $('examples').value = '';              // so the same example can be picked again
+  box.className = 'msg ok';
+  box.textContent = `opened ${file.name} (${text.split('\n').length} lines)`;
+}
+$('openfile').onclick = () => $('filein').click();
+$('filein').onchange = (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';                    // so choosing the same file again fires again
+  if (f) openSourceFile(f);
+};
+$('src').addEventListener('dragover', (e) => {
+  if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault();
+});
+$('src').addEventListener('drop', (e) => {
+  const f = e.dataTransfer && e.dataTransfer.files[0];
+  if (!f) return;                          // dropped text: the textarea's own behaviour
+  e.preventDefault();
+  openSourceFile(f);
+});
 $('examples').onchange = (e) => {
   if (e.target.value !== '') setSource(examples[Number(e.target.value)].source);
 };
