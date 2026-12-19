@@ -47,6 +47,10 @@ either way).
   values) or the next one: which block drives the bus, which latch, which count.
 * **Microcode:** the next control word decoded with its signals, microstep breakpoints
   (block/step), and the microstep trace.
+* **Source line:** while stopped, the editor line for the current PC is highlighted (and scrolled
+  into view); a failed assembly marks the line it stopped at. Both marks go away when you edit the
+  text, because the line numbers belong to the text that was assembled. Only your program is
+  mapped, not the boot ROM.
 * **Step back:** *◀ Step* (to the start of the previous instruction), *◀ Microstep* and
   *⏮ Breakpoint* (to the last time a breakpointed instruction was about to run) rewind the board.
   The simulator keeps a snapshot about every 500 instructions while running (the last 64), the
