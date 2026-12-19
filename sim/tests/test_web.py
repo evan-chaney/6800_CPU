@@ -183,3 +183,74 @@ def test_send_line_appends_cr(snapshot):
     s.load_snapshot(snapshot)
     s.send_line('D0100')
     assert bytes(s.m.mem.rx_queue)[-6:] == b'D0100\r'
+
+
+def _loop(s):
+    src = ('        ORG $0100\nSTART   LDAA #0\nLOOP    INCA\n        STAA $0200\n'
+           '        BRA LOOP\n')
+    assert json.loads(s.assemble(src))['ok']
+    s.load_and_run()
+    s.pause()
+
+
+def test_poke_and_set_reg_edit_the_stopped_board(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    _loop(s)
+    assert s.poke(0x0300, 0xAB) == ''
+    assert s.m.mem.peek(0x0300) == 0xAB
+    assert 'not RAM' in s.poke(0xE000, 1) and 'not RAM' in s.poke(0x8000, 1)
+    assert s.set_reg('a', 0x41) == '' and s.m.a == 0x41
+    assert s.set_reg('cc', 0x04) == '' and s.m.ccr['z'] == 1 and s.m.ccr['c'] == 0
+    assert s.set_reg('pc', 0x0102) == '' and s.m.pc == 0x0102
+    s.step()                                    # INCA at the new PC: A = $42
+    assert s.m.a == 0x42
+    assert 'cannot be edited' in s.set_reg('ir', 1)
+    st = json.loads(s.state())
+    assert st['edits'] == 4 and st['regs']['a'] == 0x42
+
+
+def test_register_edits_wait_for_an_instruction_boundary(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    _loop(s)
+    s.microstep()
+    assert s.m.step_ctr != 0
+    assert 'middle of an instruction' in s.set_reg('a', 1)
+    assert s.poke(0x0300, 1) == ''              # memory is fine at any microstep
+    s.status = 'running'
+    assert 'pause' in s.poke(0x0300, 2) and 'pause' in s.set_reg('a', 1)
+
+
+def test_edits_are_replayed_by_a_rewind(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    _loop(s)
+    s.step(); s.step()
+    before = (s.m.a, s.m.pc, s.m.mem.peek(0x0300))
+    s.poke(0x0300, 0x77); s.set_reg('a', 0x10)
+    for _ in range(5):
+        s.step()
+    after = (s.m.a, s.m.pc, s.m.mem.peek(0x0300))
+    for _ in range(5):
+        s.step_back()
+    assert (s.m.a, s.m.mem.peek(0x0300)) == (0x10, 0x77)       # the edits stay in the past
+    for _ in range(5):
+        s.step()
+    assert (s.m.a, s.m.pc, s.m.mem.peek(0x0300)) == after
+    for _ in range(6):                          # past the edit: the board is as it was before
+        s.step_back()
+    assert (s.m.a, s.m.mem.peek(0x0300)) != (0x10, 0x77) and s.m.mem.peek(0x0300) == before[2]
+
+
+def test_follow_pc_and_sp_move_the_memory_view(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    _loop(s)
+    s.set_follow('pc')
+    m = json.loads(s.state())['memory']
+    assert m['addr'] == ((s.m.pc & 0xFFF0) - 0x30) & 0xFFFF and m['addr'] % 16 == 0
+    s.set_follow('sp')
+    assert json.loads(s.state())['memory']['addr'] == ((s.m.sp & 0xFFF0) - 0x30) & 0xFFFF
+    s.set_memory(0x0200)
+    assert json.loads(s.state())['memory']['addr'] == 0x0200   # picking an address stops following

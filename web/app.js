@@ -69,9 +69,9 @@ const REG_TIPS = {
   MEM: 'Memory: RAM, ROM and I/O on the data bus.',
   SEQ: 'Sequencer: 5-bit microstep counter (2x 74HCT161, U56/U67). It counts through the 32 steps of the microcode block that IR selects, and goes back to step 0 when UEND ends the instruction. Lit when UEND, BR_COND, HALT_WAI or NMI_CLR is active.',
 };
-function flagSpan(name, on, tip) {
+function flagSpan(name, on, tip, attrs) {
   const t = (tip + (on ? ' Now: set.' : ' Now: clear.')).replace(/"/g, '&quot;');
-  return `<span class="flag${on ? ' on' : ''}" title="${t}">${name}</span>`;
+  return `<span class="flag${on ? ' on' : ''}" title="${t}"${attrs || ''}>${name}</span>`;
 }
 
 let lastRegs = {};
@@ -202,7 +202,8 @@ function render(st) {
 
   renderRegs(st, false);
   $('flags').innerHTML = ['h', 'i', 'n', 'z', 'v', 'c'].map((f) => flagSpan(
-    f.toUpperCase(), st.flags[f], FLAG_TIPS[f] + ' Bit ' + CCR_BIT[f] + ' of the CCR.')).join('');
+    f.toUpperCase(), st.flags[f], FLAG_TIPS[f] + ' Bit ' + CCR_BIT[f] + ' of the CCR. Click to flip it while stopped.',
+    ` data-flagbit="${CCR_BIT[f]}"`)).join('');
   const L = st.lines;
   $('lines').innerHTML = [['HALT', L.halt, 'halt'], ['IRQ', L.irq, 'irq'],
     ['NMI pend', L.nmi_pending, 'nmi_pending'], ['INT_TAKING', L.int_taking, 'int_taking'],
@@ -214,7 +215,10 @@ function render(st) {
     `${hex(d.addr, 4)}  ${d.bytes.padEnd(9)} ${d.text.padEnd(16)} <span class="src">${escapeHtml(d.src)}</span></div>`).join('');
 
   if (st.next) renderMicro(st);
-  if (st.memory) renderMemory(st.memory);
+  if (st.memory) {
+    renderMemory(st.memory, `${st.counts.microsteps}:${st.edits}`);
+    if ($('memfollow').value) $('memaddr').value = hex(st.memory.addr, 4);
+  }
   if (st.datapath !== undefined) renderDatapath(st.datapath);
 }
 
@@ -232,7 +236,7 @@ function renderRegs(st, redraw) {
   const leds = $('regleds').checked;
   $('regs').className = leds ? 'regs bits' : 'regs';
   $('regs').innerHTML = regs.map(([n, v, w, bits]) => {
-    const head = `<span class="n" title="${REG_TIPS[n] || ''}">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${fmtNum(v, w, bits, getBase('cpubase'))}</span>`;
+    const head = `<span class="n" title="${REG_TIPS[n] || ''}">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}"${EDITABLE_REGS.includes(n) ? ` data-reg="${n}" data-w="${bits}"` : ''}>${fmtNum(v, w, bits, getBase('cpubase'))}</span>`;
     if (!leds) return head;
     let row = '';
     for (let b = bits - 1; b >= 0; b--)
@@ -331,14 +335,27 @@ async function unpackSource(s) {
   return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
 }
 
-function renderMemory(m) {
+// The dump: every byte is a span (click to edit while stopped); bytes that differ from the last
+// look at the same window, one step or edit earlier, are marked. `key` says when "one step
+// earlier" moves on (a redraw of the same state keeps the marks).
+let memWin = null, memKey = null, memBase = new Map(), memCur = new Map();
+function renderMemory(m, key) {
+  if (m.addr !== memWin) { memWin = m.addr; memBase = new Map(); memCur = new Map(); memKey = null; }
+  if (key !== memKey) { memBase = memCur; memCur = new Map(); memKey = key; }
+  m.bytes.forEach((b, i) => memCur.set((m.addr + i) & 0xFFFF, b));
   const lines = [];
   for (let row = 0; row < m.bytes.length; row += 16) {
     const bytes = m.bytes.slice(row, row + 16);
     const ascii = bytes.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : '.')).join('');
-    lines.push(`${hex((m.addr + row) & 0xFFFF, 4)}  ${bytes.map((b) => hex(b, 2)).join(' ')}  ${ascii}`);
+    const cells = bytes.map((b, i) => {
+      const a = (m.addr + row + i) & 0xFFFF;
+      const ch = memBase.has(a) && memBase.get(a) !== b;
+      return `<span class="mb${ch ? ' changed' : ''}" data-a="${a}">${hex(b, 2)}</span>`;
+    }).join(' ');
+    lines.push(`${hex((m.addr + row) & 0xFFFF, 4)}  ${cells}  ${escapeHtml(ascii)}`);
   }
-  $('memdump').textContent = lines.join('\n');
+  $('memdump').innerHTML = lines.join('\n');
+  $('memdump').classList.toggle('live', running);       // no marks while running: they would flicker
 }
 
 function escapeHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
@@ -364,7 +381,7 @@ function setRunning(r) {
 // commands before then, for the events a disabled control does not stop (keys typed in the
 // terminal, clicks on disassembly lines).
 // Add the id of any new control that calls send() to this list.
-const NEEDS_SIM = ['run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
+const NEEDS_SIM = ['memfollow', 'run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
                    'typelines', 'termsend', 'termline', 'nmi', 'irq', 'speed', 'memaddr', 'memgo',
                    'mbblock', 'mbstep', 'mbadd', 'mbclear'];
 let simReady = false;
@@ -517,11 +534,67 @@ $('disasm').onclick = (e) => {
 };
 const memGo = (v) => {
   const a = parseInt(v, 16);
-  if (simReady && !Number.isNaN(a)) { $('memaddr').value = hex(a & 0xFFFF, 4); send('memory', { addr: a & 0xFFFF }); }
+  if (simReady && !Number.isNaN(a)) { $('memfollow').value = ''; $('memaddr').value = hex(a & 0xFFFF, 4); send('memory', { addr: a & 0xFFFF }); }
 };
+$('memfollow').onchange = (e) => send('follow', { mode: e.target.value });
 $('memgo').onclick = () => memGo($('memaddr').value);
 $('memaddr').onkeydown = (e) => { if (e.key === 'Enter') memGo(e.target.value); };
 document.querySelectorAll('button[data-mem]').forEach((b) => { b.onclick = () => memGo(b.dataset.mem); });
+
+// ---- editing: a memory byte, a register, a flag. Only while the board is stopped; the worker
+// refuses too. Values: $hex or 0xhex, %bin or 0bbin, otherwise in the base the box is showing. ---
+const EDITABLE_REGS = ['PC', 'A', 'B', 'X', 'SP', 'CC'];
+function parseNum(text, base) {
+  const t = text.trim().toLowerCase();
+  let n = NaN;
+  if (/^(\$|0x)[0-9a-f]+$/.test(t)) n = parseInt(t.replace(/^\$|^0x/, ''), 16);
+  else if (/^(%|0b)[01]+$/.test(t)) n = parseInt(t.replace(/^%|^0b/, ''), 2);
+  else if (base === 'hex' && /^[0-9a-f]+$/.test(t)) n = parseInt(t, 16);
+  else if (base === 'bin' && /^[01]+$/.test(t)) n = parseInt(t, 2);
+  else if (base === 'dec' && /^\d+$/.test(t)) n = parseInt(t, 10);
+  return Number.isNaN(n) ? null : n;
+}
+function canEdit() {
+  if (!simReady) return false;
+  if (running) { $('msg').className = 'msg'; $('msg').textContent = 'pause the board to edit'; return false; }
+  return true;
+}
+// Replace `el`'s text with a small input; Enter hands the number to `done`, Esc or leaving puts
+// the display back.
+function editInline(el, text, base, done, redraw) {
+  const input = document.createElement('input');
+  input.value = text; input.size = Math.max(3, text.length + 1); input.className = 'inline-edit';
+  el.textContent = ''; el.appendChild(input);
+  input.focus(); input.select();
+  let over = false;
+  const finish = (commit) => {
+    if (over) return; over = true;
+    const n = commit ? parseNum(input.value, base) : null;
+    if (commit && n === null) { $('msg').className = 'msg err'; $('msg').textContent = `not a number: ${input.value}`; }
+    if (n !== null) done(n); else redraw();
+  };
+  input.onkeydown = (e) => { if (e.key === 'Enter') finish(true); else if (e.key === 'Escape') finish(false); };
+  input.onblur = () => finish(false);
+}
+$('memdump').addEventListener('click', (e) => {
+  const el = e.target.closest('.mb');
+  if (!el || el.querySelector('input') || !canEdit()) return;
+  const addr = Number(el.dataset.a);
+  editInline(el, el.textContent, 'hex', (n) => send('poke', { addr, value: n & 0xFF }),
+             () => lastHeavy && lastHeavy.memory && renderMemory(lastHeavy.memory, memKey));
+});
+$('regs').addEventListener('click', (e) => {
+  const el = e.target.closest('.v[data-reg]');
+  if (!el || el.querySelector('input') || !canEdit()) return;
+  const name = el.dataset.reg, base = getBase('cpubase');
+  editInline(el, el.textContent, base, (n) => send('setreg', { name, value: n }),
+             () => lastLight && renderRegs(lastLight, true));
+});
+$('flags').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-flagbit]');
+  if (!el || !canEdit() || !lastLight) return;
+  send('setreg', { name: 'cc', value: lastLight.regs.cc ^ (1 << Number(el.dataset.flagbit)) });
+});
 
 // Terminal keyboard: printable keys, Enter = CR, Backspace = BS; paste sends the text.
 const term = $('term');
