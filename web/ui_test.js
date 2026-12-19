@@ -39,9 +39,51 @@ function serve() {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  // Hold sim.zip back so the loading window is as long as the test needs, and count what the page
+  // posts to the worker meanwhile (anything but the init message is a command that got through).
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route('**/sim.zip', async (route) => { await held; await route.continue(); });
+  await page.addInitScript(() => {
+    window.__posts = [];
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (m, ...rest) {
+      if (m && m.cmd && m.cmd !== 'init') window.__posts.push(m.cmd);
+      return post.call(this, m, ...rest);
+    };
+  });
   await page.goto(url);
+  // While Pyodide loads (issue: controls that send worker commands were live): every one is
+  // disabled, the ones a disabled control doesn't stop are dropped, and nothing errors.
+  const SIM_CONTROLS = ['run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
+    'typelines', 'termsend', 'termline', 'nmi', 'irq', 'speed', 'memaddr', 'memgo', 'mbblock',
+    'mbstep', 'mbadd', 'mbclear'];
+  {
+    const on = await page.$$eval(SIM_CONTROLS.map((i) => '#' + i).join(','), (els) =>
+      els.filter((e) => !e.disabled).map((e) => e.id));
+    const memOn = await page.$$eval('button[data-mem]', (els) => els.filter((e) => !e.disabled).length);
+    if (on.length || memOn) fail.push(`enabled while loading: ${on.join(' ')} ${memOn} mem buttons`);
+    await page.evaluate(() => {         // events a disabled control does not stop
+      const t = document.getElementById('termline');
+      t.value = 'x';
+      t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      document.getElementById('term').dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+      document.getElementById('nmi').click();
+      document.getElementById('memgo').click();
+    });
+    await page.waitForTimeout(300);
+    const msg = await page.textContent('#msg');
+    if (msg.trim()) fail.push(`message while loading: ${msg}`);
+    const posts = await page.evaluate(() => window.__posts);
+    if (posts.length) fail.push(`commands reached the worker while loading: ${posts.join(' ')}`);
+    if ((await page.inputValue('#termline')) !== 'x') fail.push('typed line lost while loading');
+    release();
+  }
   await page.waitForSelector('#loading.hidden', { state: 'attached', timeout: 180000 });
   await page.waitForTimeout(300);
+  const stillOff = await page.$$eval(SIM_CONTROLS.map((i) => '#' + i).join(','), (els) =>
+    els.filter((e) => e.disabled).map((e) => e.id));
+  if (stillOff.length) fail.push(`disabled after ready: ${stillOff.join(' ')}`);
   if (!(await page.textContent('#term')).includes('MONITOR')) fail.push('no monitor banner');
 
   // for each value: a ROM program that writes $vv to the display and stops (BRA *)

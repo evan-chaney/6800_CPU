@@ -359,14 +359,21 @@ function setRunning(r) {
 
 // ---- examples and shared programs: the page loads these itself, so the editor is usable while
 // Pyodide is still downloading -----------------------------------------------------------------
+// Every control that sends the worker a command is off until the worker says it is ready; the
+// editor, the example menu, Share and the format selectors work from the start. send() also drops
+// commands before then, for the events a disabled control does not stop (keys typed in the
+// terminal, clicks on disassembly lines).
+// Add the id of any new control that calls send() to this list.
 const NEEDS_SIM = ['run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
-                   'typelines', 'termsend'];
+                   'typelines', 'termsend', 'termline', 'nmi', 'irq', 'speed', 'memaddr', 'memgo',
+                   'mbblock', 'mbstep', 'mbadd', 'mbclear'];
+let simReady = false;
 function setReady(ok) {
-  NEEDS_SIM.forEach((id) => { $(id).disabled = !ok; });
   simReady = ok;
+  NEEDS_SIM.forEach((id) => { $(id).disabled = !ok; });
+  document.querySelectorAll('button[data-mem]').forEach((b) => { b.disabled = !ok; });
   updateBack();
 }
-let simReady = false;
 // The back buttons need the simulator and an earlier state to go to (the history the simulator
 // keeps: every instruction start, and snapshots to replay from). Back to breakpoint also needs
 // a breakpoint set.
@@ -418,14 +425,18 @@ worker.onmessage = (e) => {
       (m.message ? `\n${m.message}` : '');
     if (m.loaded) { clearTerm(); setRunning(true); }       // the worker starts the run
   } else if (m.type === 'error') {
-    $('loadtext').textContent = m.text;
+    $('loadtext').textContent = m.text + (simReady ? '' : ' Reload the page to try again.');
     $('msg').textContent = m.text;
     $('msg').className = 'msg err';
   }
 };
 
 // ---- controls -------------------------------------------------------------------------------
-const send = (cmd, extra) => worker.postMessage(Object.assign({ cmd }, extra || {}));
+const send = (cmd, extra) => {
+  if (!simReady) return false;
+  worker.postMessage(Object.assign({ cmd }, extra || {}));
+  return true;
+};
 $('run').onclick = () => send(running ? 'pause' : 'run');
 $('step').onclick = () => send('step');
 $('micro').onclick = () => send('micro');
@@ -477,6 +488,7 @@ const showMicroBreaks = () => {
   send('microbreaks', { pairs: microBreaks });
 };
 $('mbadd').onclick = () => {
+  if (!simReady) return;
   const blkText = $('mbblock').value.trim(), stText = ($('mbstep').value.trim() || '0');
   if (!/^[0-9a-f]{1,2}$/i.test(blkText) || !/^\d{1,2}$/.test(stText)) return;   // block hex, step 0-31
   const blk = parseInt(blkText, 16), st = parseInt(stText, 10);
@@ -484,21 +496,20 @@ $('mbadd').onclick = () => {
   if (!microBreaks.some(([b, s2]) => b === blk && s2 === st)) microBreaks.push([blk, st]);
   showMicroBreaks();
 };
-$('mbclear').onclick = () => { microBreaks = []; showMicroBreaks(); };
+$('mbclear').onclick = () => { if (simReady) { microBreaks = []; showMicroBreaks(); } };
 $('examples').onchange = (e) => {
   if (e.target.value !== '') $('src').value = examples[Number(e.target.value)].source;
 };
 const sendLine = () => {
   const el = $('termline');
-  send('sendline', { text: el.value });
-  el.value = '';
+  if (send('sendline', { text: el.value })) el.value = '';
 };
 $('termsend').onclick = sendLine;
 $('termline').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendLine(); } };
 $('clearterm').onclick = clearTerm;
 $('disasm').onclick = (e) => {
   const div = e.target.closest('div[data-addr]');
-  if (!div) return;
+  if (!div || !simReady) return;
   const a = Number(div.dataset.addr);
   breakpoints.has(a) ? breakpoints.delete(a) : breakpoints.add(a);
   updateBack();
@@ -506,7 +517,7 @@ $('disasm').onclick = (e) => {
 };
 const memGo = (v) => {
   const a = parseInt(v, 16);
-  if (!Number.isNaN(a)) { $('memaddr').value = hex(a & 0xFFFF, 4); send('memory', { addr: a & 0xFFFF }); }
+  if (simReady && !Number.isNaN(a)) { $('memaddr').value = hex(a & 0xFFFF, 4); send('memory', { addr: a & 0xFFFF }); }
 };
 $('memgo').onclick = () => memGo($('memaddr').value);
 $('memaddr').onkeydown = (e) => { if (e.key === 'Enter') memGo(e.target.value); };
