@@ -415,44 +415,51 @@ DSP_FM	NOP
 		CLRA
 * Init FMT_WORK_2 as 0000
 		STAA	FMT_WORK_2
-		LDAB 	TOTAL
-		CLC
+*** The chain of comments below this are all
+*** for shifting by P bits, but since P is 8 for now we're
+*** just going to copy TOTAL straight into A instead of rolling
+*** P bits
+*		LDAB 	TOTAL
+*		CLC
+*
+** Roll out the whole digit (first digit's bits, 
+** this is hardcoded at 8 bits currently)
+** and roll them to a different register
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
 
-* Roll out the whole digit (first P bits, 
-* this is hardcoded at 8 bits currently)
-* and roll them to a different register
-		RORB
-		RORA
-* Reset Carry flag
-		CLC
-		RORB
-		RORA
-* Reset Carry flag
-		CLC
-		RORB
-		RORA
-* Reset Carry flag
-		CLC
-		RORB
-		RORA
-* Reset Carry flag
-		CLC
-		RORB
-		RORA
-* Reset Carry flag
-		CLC
-		RORB
-		RORA
-* Reset Carry flag
-		CLC
-		RORB
-		RORA
-* Reset Carry flag
-		CLC
-		RORB
-		RORA
-* Reset Carry flag
-		CLC
+*** Comment this out if doing P bit roll
+		LDAA	TOTAL
 * TODO send A to FMT_DC
 		STAA	DISP
 
