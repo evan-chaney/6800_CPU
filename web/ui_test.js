@@ -158,6 +158,9 @@ function serve() {
   if ((await hlTop('hl-err')) !== 8 + 36) fail.push(`error bar at ${await hlTop('hl-err')}, want line 3`);
   await page.type('#src', 'x');
   if ((await hlTop('hl-err')) !== null) fail.push('error bar kept after editing');
+  await page.click('#assemble'); await page.waitForTimeout(300);          // error mark again
+  await page.selectOption('#examples', { index: 1 });
+  if ((await hlTop('hl-err')) !== null) fail.push('error bar kept after picking an example');
   if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
   await browser.close();
   server.close();

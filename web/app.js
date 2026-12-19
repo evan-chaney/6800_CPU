@@ -396,11 +396,11 @@ setReady(false);
     examples.map((x, i) => `<option value="${i}">${x.name}</option>`).join('');
   if (location.hash.startsWith('#p=')) {
     try {
-      $('src').value = await unpackSource(location.hash.slice(3));
+      setSource(await unpackSource(location.hash.slice(3)));
       $('asmmsg').className = 'msg ok';
       $('asmmsg').textContent = 'program from the link: press Load & run';
     } catch (e) { $('asmmsg').textContent = 'could not read the program in the link'; }
-  } else if (examples.length && !$('src').value) $('src').value = examples[0].source;
+  } else if (examples.length && !$('src').value) setSource(examples[0].source);
 })();
 
 // ---- source-level view: the editor line for the current PC, and the line the assembler
@@ -426,6 +426,12 @@ function showPcLine(st) {
     }
   }
   pcLine = line;
+  placeBars();
+}
+// Text put into the editor from code (an example, a link) fires no input event: drop the marks.
+function setSource(text) {
+  $('src').value = text;
+  pcLine = errLine = null;
   placeBars();
 }
 $('src').addEventListener('scroll', placeBars);
@@ -539,7 +545,7 @@ $('mbadd').onclick = () => {
 };
 $('mbclear').onclick = () => { if (simReady) { microBreaks = []; showMicroBreaks(); } };
 $('examples').onchange = (e) => {
-  if (e.target.value !== '') $('src').value = examples[Number(e.target.value)].source;
+  if (e.target.value !== '') setSource(examples[Number(e.target.value)].source);
 };
 const sendLine = () => {
   const el = $('termline');

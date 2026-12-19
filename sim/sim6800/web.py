@@ -126,6 +126,7 @@ class Session:
             return json.dumps({'ok': False, 'error': f'data at ${bad[0]:04X} is not RAM or ROM '
                                f'(the board has nothing in $8000-$DFFF)'})
         self.program = prog
+        self._src_file = os.path.basename(path)     # the editor's file (INCLUDEd ones differ)
         ranges, lo = [], None
         for i, a in enumerate(addrs):
             if lo is None:
@@ -574,8 +575,8 @@ class Session:
         """Line number, in the last assembled source, of the instruction at PC; None when PC is
         not in that program (boot ROM, another program) or the bytes there are no longer its."""
         e = self.program.lines.get(self.m.pc) if self.program else None
-        if not e:
-            return None
+        if not e or e[0] != getattr(self, '_src_file', None):
+            return None                 # not in the editor text (e.g. an INCLUDEd file)
         peek = self.m.mem.peek_or_ff
         if any(peek((self.m.pc + i) & 0xFFFF) != b for i, b in enumerate(e[3])):
             return None
