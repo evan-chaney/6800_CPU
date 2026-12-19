@@ -15,6 +15,7 @@ The interactive model:
 import copy
 import json
 import os
+import re
 import tempfile
 import time
 from array import array
@@ -113,7 +114,10 @@ class Session:
             try:
                 prog = assemble(path)
             except Exception as e:                   # AsmError and friends
-                return json.dumps({'ok': False, 'error': str(e).replace(path, 'line')})
+                msg = str(e).replace(path, 'line')
+                bad = re.match(r'line:(\d+):', msg)      # the assembler names the line it stopped at
+                return json.dumps({'ok': False, 'error': msg,
+                                   'error_line': int(bad.group(1)) if bad else None})
         addrs = sorted(prog.mem)
         if not addrs:
             return json.dumps({'ok': False, 'error': 'the source produces no bytes'})
@@ -122,6 +126,7 @@ class Session:
             return json.dumps({'ok': False, 'error': f'data at ${bad[0]:04X} is not RAM or ROM '
                                f'(the board has nothing in $8000-$DFFF)'})
         self.program = prog
+        self._src_file = os.path.basename(path)     # the editor's file (INCLUDEd ones differ)
         ranges, lo = [], None
         for i, a in enumerate(addrs):
             if lo is None:
@@ -566,6 +571,17 @@ class Session:
         d['text'] = r.format()
         return d
 
+    def source_line(self):
+        """Line number, in the last assembled source, of the instruction at PC; None when PC is
+        not in that program (boot ROM, another program) or the bytes there are no longer its."""
+        e = self.program.lines.get(self.m.pc) if self.program else None
+        if not e or e[0] != getattr(self, '_src_file', None):
+            return None                 # not in the editor text (e.g. an INCLUDEd file)
+        peek = self.m.mem.peek_or_ff
+        if any(peek((self.m.pc + i) & 0xFFFF) != b for i, b in enumerate(e[3])):
+            return None
+        return e[1]
+
     def _source(self, addr):
         if self.program and addr in self.program.lines:
             f, ln, text, _ = self.program.lines[addr]
@@ -645,7 +661,7 @@ class Session:
             self.tx_sent = max(self.tx_sent, len(mem.tx_log))
         d = mem.display.digits()
         out = {
-            'status': self.status, 'message': self.message,
+            'status': self.status, 'message': self.message, 'src_line': self.source_line(),
             'regs': {'pc': m.pc, 'a': m.a, 'b': m.b, 'x': m.x, 'sp': m.sp, 'cc': m.ccr_byte,
                      'temp': m.temp, 'r': m.r, 'mar': m.mar, 'q': m.q, 'ir': m.ir,
                      'step': m.step_ctr, 'ea_carry': m.ea_carry},
