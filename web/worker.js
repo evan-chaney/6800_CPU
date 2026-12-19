@@ -134,7 +134,7 @@ self.onmessage = (e) => {
         if (r.ok && m.run === 'monitor') { stopRun(); message = S.load_via_monitor(); }
         else if (r.ok && m.run) { stopRun(); message = S.load_and_run(); }
         const loaded = !!(r.ok && m.run && S.last_load_ok);
-        post('asm', { result: r, message, loaded });
+        post('asm', { result: r, message, loaded, source: m.source });
         if (loaded) startRun();            // the worker owns the run state: no stale 'stopped' state follows
 
         break;

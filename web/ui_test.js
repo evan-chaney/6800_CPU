@@ -136,9 +136,31 @@ function serve() {
   for (let i = 0; i < 5; i++) { await page.click('#stepback'); await page.waitForTimeout(150); back.push(await pcNow()); }
   if (back.join() !== fwd.slice().reverse().join()) fail.push(`step back: ${back} vs ${fwd}`);
   if (!(await page.textContent('#histinfo')).includes('instructions of history')) fail.push('no history text');
+  // source-level view: the PC line is highlighted after Step, and an assembler error marks its line
+  const prog = '        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        BRA LOOP\n        ORG $FFFE\n        FDB START\n';
+  await page.fill('#src', prog);
+  await page.click('#loadrun');
+  await page.waitForTimeout(400);
+  await page.click('#run');
+  await page.waitForFunction(() => document.getElementById('run').textContent === 'Run');
+  await page.click('#step'); await page.waitForTimeout(200);
+  const hlTop = async (id) => (await page.$eval('#' + id, (e) => e.hidden ? null : parseFloat(e.style.top)));
+  const pcName = await page.$eval('#regs .v', (e) => e.textContent);
+  const t1 = await hlTop('hl-pc');
+  if (t1 === null || ![8 + 18, 8 + 36, 8 + 54].includes(t1)) fail.push(`pc line bar at ${t1} (pc ${pcName})`);
+  await page.click('#step'); await page.waitForTimeout(200);
+  const t2 = await hlTop('hl-pc');
+  if (t2 === t1) fail.push('pc line bar did not move after Step');
+  await page.type('#src', ' ');                              // edited since assembled: no stale bar
+  if ((await hlTop('hl-pc')) !== null) fail.push('pc bar kept after editing the source');
+  await page.fill('#src', '        ORG $E000\n        NOP\n        BOGUS #1\n');
+  await page.click('#assemble'); await page.waitForTimeout(300);
+  if ((await hlTop('hl-err')) !== 8 + 36) fail.push(`error bar at ${await hlTop('hl-err')}, want line 3`);
+  await page.type('#src', 'x');
+  if ((await hlTop('hl-err')) !== null) fail.push('error bar kept after editing');
   if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
   await browser.close();
   server.close();
-  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips, step back');
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips, step back, source line');
   process.exit(fail.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });
