@@ -47,6 +47,13 @@ either way).
   values) or the next one: which block drives the bus, which latch, which count.
 * **Microcode:** the next control word decoded with its signals, microstep breakpoints
   (block/step), and the microstep trace.
+* **Step back:** *◀ Step* (to the start of the previous instruction), *◀ Microstep* and
+  *⏮ Breakpoint* (to the last time a breakpointed instruction was about to run) rewind the board.
+  The simulator keeps a snapshot about every 500 instructions while running (the last 64), the
+  start of every instruction, and the inputs you gave (typed bytes, NMI, IRQ); a rewind restores
+  the nearest snapshot and replays forward to the target. That is about 30,000 instructions of
+  history, and running costs about 7% of the speed. Not rewound: the serial terminal keeps its
+  text (a re-run does not type it twice), and a *Type them* script starts the history over.
 * **Memory:** hex dump anywhere.
 * **Number format:** the CPU and Datapath cards each have a HEX / DEC / BIN selector (remembered
   in the browser). At *max* speed, Datapath, Microcode and Memory only refresh about 4 times a second, so
