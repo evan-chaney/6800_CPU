@@ -39,13 +39,26 @@ function serve() {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  // Hold sim.zip back so the loading window is as long as the test needs, and count what the page
+  // posts to the worker meanwhile (anything but the init message is a command that got through).
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route('**/sim.zip', async (route) => { await held; await route.continue(); });
+  await page.addInitScript(() => {
+    window.__posts = [];
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (m, ...rest) {
+      if (m && m.cmd && m.cmd !== 'init') window.__posts.push(m.cmd);
+      return post.call(this, m, ...rest);
+    };
+  });
   await page.goto(url);
   // While Pyodide loads (issue: controls that send worker commands were live): every one is
   // disabled, the ones a disabled control doesn't stop are dropped, and nothing errors.
   const SIM_CONTROLS = ['run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
     'typelines', 'termsend', 'termline', 'nmi', 'irq', 'speed', 'memaddr', 'memgo', 'mbblock',
     'mbstep', 'mbadd', 'mbclear'];
-  if (await page.$eval('#loading', (e) => !e.classList.contains('hidden'))) {
+  {
     const on = await page.$$eval(SIM_CONTROLS.map((i) => '#' + i).join(','), (els) =>
       els.filter((e) => !e.disabled).map((e) => e.id));
     const memOn = await page.$$eval('button[data-mem]', (els) => els.filter((e) => !e.disabled).length);
@@ -61,7 +74,11 @@ function serve() {
     await page.waitForTimeout(300);
     const msg = await page.textContent('#msg');
     if (msg.trim()) fail.push(`message while loading: ${msg}`);
-  } else console.log('note: the simulator loaded before the early-controls check could run');
+    const posts = await page.evaluate(() => window.__posts);
+    if (posts.length) fail.push(`commands reached the worker while loading: ${posts.join(' ')}`);
+    if ((await page.inputValue('#termline')) !== 'x') fail.push('typed line lost while loading');
+    release();
+  }
   await page.waitForSelector('#loading.hidden', { state: 'attached', timeout: 180000 });
   await page.waitForTimeout(300);
   const stillOff = await page.$$eval(SIM_CONTROLS.map((i) => '#' + i).join(','), (els) =>
