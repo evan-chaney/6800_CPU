@@ -139,14 +139,17 @@ function serve() {
   // opening files: text replaces the editor; binary and oversized files are refused
   const before = await page.inputValue('#src');
   await page.setInputFiles('#filein', { name: 'prog.asm', mimeType: 'text/plain', buffer: Buffer.from('        ORG $E000\n        NOP\n') });
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => document.getElementById('asmmsg').textContent.includes('prog.asm'));
   if (!(await page.inputValue('#src')).startsWith('        ORG $E000\n        NOP')) fail.push('open file: editor not replaced');
   if (!(await page.textContent('#asmmsg')).includes('prog.asm')) fail.push('open file: no message with the name');
   const opened = await page.inputValue('#src');
+  await page.focus('#src'); await page.keyboard.press('Control+z');         // the open is one undo step
+  if ((await page.inputValue('#src')) !== before) fail.push('open file: not undoable');
+  await page.fill('#src', opened);
   for (const [name, buf, word] of [['bin.dat', Buffer.from([0, 1, 2, 255, 254]), 'not a text file'],
                                    ['big.asm', Buffer.alloc(300 * 1024, 'a'), 'too large']]) {
     await page.setInputFiles('#filein', { name, mimeType: 'application/octet-stream', buffer: buf });
-    await page.waitForTimeout(150);
+    await page.waitForFunction((n) => document.getElementById('asmmsg').textContent.includes(n), name);
     const m = await page.textContent('#asmmsg');
     if (!m.includes(name) || !m.includes(word)) fail.push(`open ${name}: message '${m}'`);
     if ((await page.inputValue('#src')) !== opened) fail.push(`open ${name}: editor changed`);

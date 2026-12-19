@@ -313,8 +313,8 @@ async function packSource(text) {
   buf.forEach((b) => { bin += String.fromCharCode(b); });
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-const MAX_LINK_SOURCE = 256 * 1024;       // (also the size limit for opened files)
-const MAX_FILE_SOURCE = MAX_LINK_SOURCE;       // bytes of source a shared link may inflate to
+const MAX_LINK_SOURCE = 256 * 1024;       // bytes of source a shared link may inflate to
+const MAX_FILE_SOURCE = 256 * 1024;       // bytes of source an opened file may have
 async function unpackSource(s) {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
   const buf = Uint8Array.from(bin, (c) => c.charCodeAt(0));
@@ -504,11 +504,19 @@ async function openSourceFile(file) {
   const box = $('asmmsg');
   const refuse = (why) => { box.className = 'msg err'; box.textContent = `${file.name}: ${why}`; };
   if (file.size > MAX_FILE_SOURCE) return refuse(`too large (${Math.ceil(file.size / 1024)} KB, the limit is ${MAX_FILE_SOURCE / 1024} KB)`);
+  let bytes;
+  try { bytes = await file.arrayBuffer(); }
+  catch (e) { return refuse('could not read the file'); }
   let text;
-  try { text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()); }
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
   catch (e) { return refuse('not a text file'); }
   if (text.includes('\0')) return refuse('not a text file');
-  $('src').value = text;
+  // Typed into the editor as one edit, so Ctrl+Z brings the old program back (assigning .value
+  // would leave nothing to undo); fall back to assigning if the browser refuses.
+  const src = $('src');
+  src.focus(); src.select();
+  if (!document.execCommand('insertText', false, text) || src.value !== text) src.value = text;
+  $('examples').value = '';              // so the same example can be picked again
   box.className = 'msg ok';
   box.textContent = `opened ${file.name} (${text.split('\n').length} lines)`;
 }
