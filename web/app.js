@@ -182,6 +182,7 @@ function termAppend(items) {
 let lastLight = null, lastHeavy = null;
 function render(st) {
   lastLight = st;
+  updateBack();
   if (st.disasm !== undefined) lastHeavy = st;
   const s = $('status');
   s.textContent = { running: 'running', wai: 'WAI (clock stopped)', fault: 'fault',
@@ -359,7 +360,24 @@ function setRunning(r) {
 // Pyodide is still downloading -----------------------------------------------------------------
 const NEEDS_SIM = ['run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
                    'typelines', 'termsend'];
-function setReady(ok) { NEEDS_SIM.forEach((id) => { $(id).disabled = !ok; }); }
+function setReady(ok) {
+  NEEDS_SIM.forEach((id) => { $(id).disabled = !ok; });
+  simReady = ok;
+  updateBack();
+}
+let simReady = false;
+// The back buttons need the simulator and an earlier state to go to (the history the simulator
+// keeps: every instruction start, and snapshots to replay from). Back to breakpoint also needs
+// a breakpoint set.
+function updateBack() {
+  const h = lastLight && lastLight.history;
+  const can = simReady && !!h && h.can_back;
+  $('stepback').disabled = !can;
+  $('microback').disabled = !can;
+  $('runback').disabled = !can || breakpoints.size === 0;
+  $('histinfo').textContent = h && h.can_back
+    ? `${h.depth.toLocaleString()} instructions of history` : '';
+}
 setReady(false);
 (async () => {
   try {
@@ -410,6 +428,9 @@ const send = (cmd, extra) => worker.postMessage(Object.assign({ cmd }, extra || 
 $('run').onclick = () => send(running ? 'pause' : 'run');
 $('step').onclick = () => send('step');
 $('micro').onclick = () => send('micro');
+$('stepback').onclick = () => send('stepback');
+$('microback').onclick = () => send('microback');
+$('runback').onclick = () => send('runback');
 $('reset').onclick = () => { clearTerm(); send('reset'); };
 $('monitor').onclick = () => { clearTerm(); send('monitor'); };
 $('nmi').onclick = () => send('nmi');
@@ -479,6 +500,7 @@ $('disasm').onclick = (e) => {
   if (!div) return;
   const a = Number(div.dataset.addr);
   breakpoints.has(a) ? breakpoints.delete(a) : breakpoints.add(a);
+  updateBack();
   send('breakpoints', { addrs: [...breakpoints] });
 };
 const memGo = (v) => {

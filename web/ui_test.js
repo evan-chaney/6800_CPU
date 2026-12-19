@@ -80,9 +80,23 @@ function serve() {
     if (!title.startsWith(name.split(' ')[0])) fail.push(`flag ${name}: tooltip '${title}'`);
     if (!title.endsWith(on ? 'Now: set.' : 'Now: clear.')) fail.push(`flag ${name}: state in tooltip`);
   }
+  // stepping back: the PCs of Step and then Step back are the same in reverse
+  await page.fill('#src', '        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        STAA $8002\n' +
+                          '        BRA LOOP\n        ORG $FFFE\n        FDB START\n');
+  await page.click('#loadrun');
+  await page.waitForTimeout(500);
+  await page.click('#run');                                  // pause
+  await page.waitForFunction(() => document.getElementById('run').textContent === 'Run');
+  const pcNow = () => page.$eval('#regs .v', (e) => e.textContent);
+  const fwd = [];
+  for (let i = 0; i < 5; i++) { fwd.push(await pcNow()); await page.click('#step'); await page.waitForTimeout(120); }
+  const back = [];
+  for (let i = 0; i < 5; i++) { await page.click('#stepback'); await page.waitForTimeout(150); back.push(await pcNow()); }
+  if (back.join() !== fwd.slice().reverse().join()) fail.push(`step back: ${back} vs ${fwd}`);
+  if (!(await page.textContent('#histinfo')).includes('instructions of history')) fail.push('no history text');
   if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
   await browser.close();
   server.close();
-  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips');
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips, step back');
   process.exit(fail.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

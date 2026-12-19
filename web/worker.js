@@ -115,6 +115,9 @@ self.onmessage = (e) => {
       case 'pause': stopRun(); res = S.pause(); break;
       case 'step': stopRun(); res = S.step(); break;
       case 'micro': stopRun(); res = S.microstep(); break;
+      case 'stepback': stopRun(); res = S.step_back(); break;
+      case 'microback': stopRun(); res = S.micro_back(); break;
+      case 'runback': stopRun(); res = S.run_back(); break;
       case 'reset': stopRun(); S.reset(); break;
       case 'monitor': stopRun(); S.monitor(); break;
       case 'nmi': S.nmi(); if (wakeOnInt) startRun(); break;

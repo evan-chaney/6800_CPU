@@ -66,6 +66,12 @@
         </select></label>
     </div>
     <div class="controls">
+      <button id="runback" title="back to the last instruction with a breakpoint on it (click a disassembly line to set one)">⏮ Breakpoint</button>
+      <button id="stepback" title="back to the start of the previous instruction">◀ Step</button>
+      <button id="microback" title="back one microstep">◀ Microstep</button>
+      <span id="histinfo" class="small" title="The board is rewound; the serial terminal keeps its text."></span>
+    </div>
+    <div class="controls">
       <button id="reset" title="RESET (SW4): reset microcode, then the boot ROM's POST">Reset</button>
       <button id="monitor" title="restore the board at the monitor prompt (POST skipped)">Monitor</button>
       <button id="nmi" title="NMI (SW7): one edge">NMI</button>
