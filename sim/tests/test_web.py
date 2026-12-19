@@ -275,3 +275,23 @@ def test_follow_pc_and_sp_move_the_memory_view(snapshot):
     assert json.loads(s.state())['memory']['addr'] == ((s.m.sp & 0xFFF0) - 0x30) & 0xFFFF
     s.set_memory(0x0200)
     assert json.loads(s.state())['memory']['addr'] == 0x0200   # picking an address stops following
+
+
+def test_loading_a_rom_program_over_a_stopped_one_does_not_inherit_its_bus_address(snapshot):
+    """A reset keeps MAR; after STAA $8002 the next program's first fetch used to read the
+    display address and fault on the floating bus (seen when the page loaded one program over
+    another that was stopped inside the store)."""
+    prog = ('        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        STAA $8002\n'
+            '        BRA LOOP\n        ORG $FFFE\n        FDB START\n')
+    for pre in (22, 23, 47, 48):                # microsteps into the run: inside the store
+        s = Session()
+        s.load_snapshot(snapshot)
+        s.assemble(prog)
+        s.load_and_run()
+        for _ in range(pre):
+            s.microstep()
+        s.pause()
+        s.assemble(prog)
+        s.load_and_run()
+        st = json.loads(s.run(3000, 1000, False))
+        assert st['status'] != 'fault', (pre, st['message'])

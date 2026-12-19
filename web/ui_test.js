@@ -183,7 +183,8 @@ function serve() {
   await page.fill('#src', '        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        STAA $8002\n' +
                           '        BRA LOOP\n        ORG $FFFE\n        FDB START\n');
   await page.click('#loadrun');
-  await page.waitForFunction(() => /^E0/i.test(document.querySelector('#regs .v').textContent), null, { timeout: 60000 });
+  await page.waitForFunction(() => /^E0/i.test(document.querySelector('#regs .v').textContent), null, { timeout: 30000 })
+    .catch(async (e) => { throw new Error(`program did not start: PC ${await page.textContent('#regs .v')}, status ${await page.textContent('#status')}, asm '${await page.textContent('#asmmsg')}', msg '${await page.textContent('#msg')}'`); });
   await page.click('#run');
   await page.waitForFunction(() => document.getElementById('run').textContent === 'Run');
   await page.click('#step'); await page.waitForTimeout(200);

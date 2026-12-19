@@ -157,6 +157,10 @@ class Session:
                 if a < 0x8000:
                     self.m.mem.load(a, [b])
             self.m.reset()
+            # A reset keeps MAR (as the hardware does), so a new program must not start with the
+            # last program's address on the bus: its first fetch would read wherever that pointed
+            # (a store to the display at $8002 made the next run fault on a floating bus).
+            self.m.mar = 0
             self._fresh('program ROM loaded, reset')
             self.last_load_ok = True
             return 'program ROM loaded; board reset'
