@@ -159,6 +159,14 @@ function serve() {
   await page.click('#regs .v[data-reg="PC"]');
   await page.keyboard.type('zz'); await page.keyboard.press('Enter');
   if (!(await page.textContent('#msg')).includes('not a number')) fail.push('bad number not reported');
+  const aBefore = await regText('A');
+  await page.click('#regs .v[data-reg="A"]');
+  await page.keyboard.type('$1FF'); await page.keyboard.press('Enter');
+  if (!(await page.textContent('#msg')).includes('does not fit') || (await regText('A')) !== aBefore) fail.push('out-of-range value not refused');
+  await page.click('#memdump .mb[data-a="768"]');                 // click one byte, then the next
+  await page.click('#memdump .mb[data-a="769"]');
+  if ((await page.$$('#memdump input')).length !== 1 || !(await page.$('#memdump .mb[data-a="769"] input'))) fail.push('second byte did not open for editing');
+  await page.keyboard.press('Escape');
   await page.selectOption('#memfollow', 'pc'); await page.waitForTimeout(250);
   const pcv = parseInt(await regText('PC'), 16);
   const win = parseInt(await page.inputValue('#memaddr'), 16);

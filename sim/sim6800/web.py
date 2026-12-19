@@ -360,6 +360,7 @@ class Session:
             return self._refuse(f'${addr:04X} is not RAM')
         self._log_input('poke', (addr, value))
         self._do_poke(addr, value)
+        self.edits += 1                 # (a replay by a rewind is not a new edit)
         self.message = ''
         return ''
 
@@ -371,7 +372,6 @@ class Session:
         mem = self.m.mem
         mem.ram[addr] = value
         mem.ram_init[addr] = 1
-        self.edits += 1
 
     REGS = ('pc', 'a', 'b', 'x', 'sp', 'cc')
 
@@ -388,6 +388,7 @@ class Session:
             return self._refuse('in the middle of an instruction: Step to its end first')
         self._log_input('reg', (name, int(value)))
         self._do_reg(name, int(value))
+        self.edits += 1
         self.message = ''
         return ''
 
@@ -399,7 +400,6 @@ class Session:
             setattr(m, name, value & 0xFF)
         else:
             setattr(m, name, value & 0xFFFF)
-        self.edits += 1
 
     def set_micro_breaks(self, pairs):
         """Microstep breakpoints as (block, step) pairs: block 0-255, step 0-31."""

@@ -82,7 +82,8 @@ pre#term .cursor { background: #9cf0a8; color: #050806; animation: blink 1s step
 #flags .flag[data-flagbit] { cursor: pointer; }
 #memdump .mb.changed { color: var(--warn); }
 #memdump.live .mb.changed { color: inherit; }
-input.inline-edit { font: inherit; background: #0d1116; color: #fff; border: 1px solid var(--accent); padding: 0 2px; }
+input.inline-edit { font: inherit; background: #0d1116; color: #fff; border: 0; outline: 1px solid var(--accent);
+  padding: 0; margin: 0; box-sizing: content-box; }  /* same width as the text: no layout shift */
 .flags { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
 .flag { font-family: var(--mono); font-size: 12px; padding: 1px 6px; border-radius: 4px;
   background: #222a33; color: #56606c; }

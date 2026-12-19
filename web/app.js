@@ -338,9 +338,9 @@ async function unpackSource(s) {
 // The dump: every byte is a span (click to edit while stopped); bytes that differ from the last
 // look at the same window, one step or edit earlier, are marked. `key` says when "one step
 // earlier" moves on (a redraw of the same state keeps the marks).
-let memWin = null, memKey = null, memBase = new Map(), memCur = new Map();
+let memKey = null, memBase = new Map(), memCur = new Map();
 function renderMemory(m, key) {
-  if (m.addr !== memWin) { memWin = m.addr; memBase = new Map(); memCur = new Map(); memKey = null; }
+  // (keyed by absolute address, so a window that moves with PC/SP keeps its marks)
   if (key !== memKey) { memBase = memCur; memCur = new Map(); memKey = key; }
   m.bytes.forEach((b, i) => memCur.set((m.addr + i) & 0xFFFF, b));
   const lines = [];
@@ -559,19 +559,25 @@ function canEdit() {
   if (running) { $('msg').className = 'msg'; $('msg').textContent = 'pause the board to edit'; return false; }
   return true;
 }
-// Replace `el`'s text with a small input; Enter hands the number to `done`, Esc or leaving puts
-// the display back.
-function editInline(el, text, base, done, redraw) {
+// Replace `el`'s text with a small input; Enter hands the number to `done` (if it parses and is
+// below `limit`), Esc or leaving puts the old text back. Only this element is touched, so a click
+// that moved the focus to another editable cell still reaches it.
+function editInline(el, text, base, limit, done) {
   const input = document.createElement('input');
-  input.value = text; input.size = Math.max(3, text.length + 1); input.className = 'inline-edit';
+  input.value = text; input.style.width = Math.max(2, text.length) + 'ch'; input.className = 'inline-edit';
   el.textContent = ''; el.appendChild(input);
   input.focus(); input.select();
   let over = false;
   const finish = (commit) => {
     if (over) return; over = true;
     const n = commit ? parseNum(input.value, base) : null;
-    if (commit && n === null) { $('msg').className = 'msg err'; $('msg').textContent = `not a number: ${input.value}`; }
-    if (n !== null) done(n); else redraw();
+    if (commit && (n === null || n >= limit)) {
+      $('msg').className = 'msg err';
+      $('msg').textContent = n === null ? `not a number: ${input.value}`
+        : `${input.value} does not fit (the limit is ${limit - 1} / $${(limit - 1).toString(16).toUpperCase()})`;
+    }
+    el.textContent = text;
+    if (n !== null && n < limit) done(n);
   };
   input.onkeydown = (e) => { if (e.key === 'Enter') finish(true); else if (e.key === 'Escape') finish(false); };
   input.onblur = () => finish(false);
@@ -580,15 +586,13 @@ $('memdump').addEventListener('click', (e) => {
   const el = e.target.closest('.mb');
   if (!el || el.querySelector('input') || !canEdit()) return;
   const addr = Number(el.dataset.a);
-  editInline(el, el.textContent, 'hex', (n) => send('poke', { addr, value: n & 0xFF }),
-             () => lastHeavy && lastHeavy.memory && renderMemory(lastHeavy.memory, memKey));
+  editInline(el, el.textContent, 'hex', 256, (n) => send('poke', { addr, value: n }));
 });
 $('regs').addEventListener('click', (e) => {
   const el = e.target.closest('.v[data-reg]');
   if (!el || el.querySelector('input') || !canEdit()) return;
   const name = el.dataset.reg, base = getBase('cpubase');
-  editInline(el, el.textContent, base, (n) => send('setreg', { name, value: n }),
-             () => lastLight && renderRegs(lastLight, true));
+  editInline(el, el.textContent, base, 2 ** Number(el.dataset.w), (n) => send('setreg', { name, value: n }));
 });
 $('flags').addEventListener('click', (e) => {
   const el = e.target.closest('[data-flagbit]');
