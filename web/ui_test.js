@@ -179,9 +179,58 @@ function serve() {
     if (!m.includes(name) || !m.includes(word)) fail.push(`open ${name}: message '${m}'`);
     if ((await page.inputValue('#src')) !== opened) fail.push(`open ${name}: editor changed`);
   }
+  // editing while stopped: a register, a flag, a memory byte; Follow PC moves the dump
+  await page.fill('#src', '        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        STAA $8002\n' +
+                          '        BRA LOOP\n        ORG $FFFE\n        FDB START\n');
+  await page.click('#loadrun');
+  await page.waitForFunction(() => /^E0/i.test(document.querySelector('#regs .v').textContent), null, { timeout: 30000 })
+    .catch(async (e) => { throw new Error(`program did not start: PC ${await page.textContent('#regs .v')}, status ${await page.textContent('#status')}, asm '${await page.textContent('#asmmsg')}', msg '${await page.textContent('#msg')}'`); });
+  await page.click('#run');
+  await page.waitForFunction(() => document.getElementById('run').textContent === 'Run');
+  await page.click('#step'); await page.waitForTimeout(200);
+  const regText = (n) => page.$eval(`#regs .v[data-reg="${n}"]`, (e) => e.textContent);
+  await page.click('#regs .v[data-reg="A"]');
+  await page.keyboard.type('5C'); await page.keyboard.press('Enter');
+  await page.waitForTimeout(250);
+  if ((await regText('A')).toLowerCase() !== '5c') fail.push(`edit A: shows ${await regText('A')}`);
+  await page.click('#regs .v[data-reg="X"]');
+  await page.keyboard.type('$1234'); await page.keyboard.press('Enter');
+  await page.waitForTimeout(250);
+  if ((await regText('X')).toLowerCase() !== '1234') fail.push(`edit X: shows ${await regText('X')}`);
+  const zOn = () => page.$eval('#flags [data-flagbit="2"]', (e) => e.classList.contains('on'));
+  const z0 = await zOn();
+  await page.click('#flags [data-flagbit="2"]'); await page.waitForTimeout(250);
+  if ((await zOn()) === z0) fail.push('flag Z did not flip');
+  await page.fill('#memaddr', '0300'); await page.click('#memgo'); await page.waitForTimeout(250);
+  await page.click('#memdump .mb[data-a="768"]');
+  await page.keyboard.type('9e'); await page.keyboard.press('Enter');
+  await page.waitForTimeout(250);
+  if ((await page.textContent('#memdump .mb[data-a="768"]')).toLowerCase() !== '9e') fail.push('poke $0300 not shown');
+  if (!(await page.$eval('#memdump .mb[data-a="768"]', (e) => e.classList.contains('changed')))) fail.push('poked byte not marked');
+  await page.click('#regs .v[data-reg="PC"]');
+  await page.keyboard.type('zz'); await page.keyboard.press('Enter');
+  if (!(await page.textContent('#msg')).includes('not a number')) fail.push('bad number not reported');
+  const aBefore = await regText('A');
+  await page.click('#regs .v[data-reg="A"]');
+  await page.keyboard.type('$1FF'); await page.keyboard.press('Enter');
+  if (!(await page.textContent('#msg')).includes('does not fit') || (await regText('A')) !== aBefore) fail.push('out-of-range value not refused');
+  await page.click('#memdump .mb[data-a="768"]');                 // click one byte, then the next
+  await page.click('#memdump .mb[data-a="769"]');
+  if ((await page.$$('#memdump input')).length !== 1 || !(await page.$('#memdump .mb[data-a="769"] input'))) fail.push('second byte did not open for editing');
+  await page.keyboard.press('Escape');
+  await page.selectOption('#memfollow', 'pc'); await page.waitForTimeout(250);
+  const pcv = parseInt(await regText('PC'), 16);
+  const win = parseInt(await page.inputValue('#memaddr'), 16);
+  if (!(win <= pcv && pcv < win + 128)) fail.push(`follow PC: window $${win.toString(16)} vs PC $${pcv.toString(16)}`);
+  await page.click('#step'); await page.waitForTimeout(250);
+  if (!(await page.$$eval('#memdump .mb', (els) => els.length === 128))) fail.push('memory dump cells');
+  await page.click('#run'); await page.waitForTimeout(300);          // running: editing is refused
+  await page.click('#regs .v[data-reg="B"]');
+  if ((await page.$$('#regs input')).length) fail.push('register editable while running');
+  await page.click('#run');
   if (errors.length) fail.push(...errors.map((e) => 'page error: ' + e));
   await browser.close();
   server.close();
-  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips, step back, source line, open file');
+  console.log(fail.length ? 'FAIL\n  ' + fail.join('\n  ') : 'PASS: monitor, 16 digit values x 2 digits, register LED view, buses, flag tooltips, step back, source line, open file, editing');
   process.exit(fail.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

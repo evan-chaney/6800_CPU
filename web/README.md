@@ -52,6 +52,12 @@ either way).
   into view); a failed assembly marks the line it stopped at. Both marks go away when you edit the
   text, because the line numbers belong to the text that was assembled. Only your program is
   mapped, not the boot ROM.
+* **Editing:** while the board is stopped, click a memory byte (RAM only), a register (PC, A, B,
+  X, SP, CC) or a flag to change it; type `$1F`, `0x1F`, `%101` or a number in the base the box
+  shows, Enter to commit, Esc to cancel. Register edits wait for an instruction boundary (Step to
+  the end of the instruction first); memory edits work at any microstep. Edits are logged like
+  typed bytes, so stepping back and forward replays them. *follow PC / follow SP* keeps the dump
+  on a register. Bytes and registers that changed in the last step or edit are shown in amber.
 * **Step back:** *◀ Step* (to the start of the previous instruction), *◀ Microstep* and
   *⏮ Breakpoint* (to the last time a breakpointed instruction was about to run) rewind the board.
   The simulator keeps a snapshot about every 500 instructions while running (the last 64), the

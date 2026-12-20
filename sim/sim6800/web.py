@@ -68,6 +68,8 @@ class Session:
         self.breakpoints = set()
         self.micro_breaks = set()       # ROM addresses (block << 5 | step), from the (block, step) the page sends
         self.mem_addr = 0x0100          # memory view
+        self.follow = ''                # '', 'pc' or 'sp': keep the memory view on that register
+        self.edits = 0                  # pokes and register edits so far (the page marks changes)
         self._ipc = 0
         self._ghost = None              # serial output shown beyond the board's log: (start, bytes)
         self._clear_history()
@@ -155,6 +157,10 @@ class Session:
                 if a < 0x8000:
                     self.m.mem.load(a, [b])
             self.m.reset()
+            # A reset keeps MAR (as the hardware does), so a new program must not start with the
+            # last program's address on the bus: its first fetch would read wherever that pointed
+            # (a store to the display at $8002 made the next run fault on a floating bus).
+            self.m.mar = 0
             self._fresh('program ROM loaded, reset')
             self.last_load_ok = True
             return 'program ROM loaded; board reset'
@@ -345,7 +351,64 @@ class Session:
 
     def set_memory(self, addr):
         self.mem_addr = int(addr) & 0xFFFF
+        self.follow = ''
         return None
+
+    def set_follow(self, mode):
+        self.follow = mode if mode in ('pc', 'sp') else ''
+        return None
+
+    # ---- edits: a byte of RAM, a register. Only while stopped (the page greys the controls
+    # while the board runs). They are inputs like the rest, logged so a rewind replays them. -----
+    def poke(self, addr, value):
+        """Write a byte into RAM. Returns '' or the reason it was refused."""
+        addr, value = int(addr) & 0xFFFF, int(value) & 0xFF
+        if self.status == 'running':
+            return self._refuse('pause the board to edit memory')
+        if region(addr) != 'ram':
+            return self._refuse(f'${addr:04X} is not RAM')
+        self._log_input('poke', (addr, value))
+        self._do_poke(addr, value)
+        self.edits += 1                 # (a replay by a rewind is not a new edit)
+        self.message = ''
+        return ''
+
+    def _refuse(self, why):
+        self.message = why
+        return why
+
+    def _do_poke(self, addr, value):
+        mem = self.m.mem
+        mem.ram[addr] = value
+        mem.ram_init[addr] = 1
+
+    REGS = ('pc', 'a', 'b', 'x', 'sp', 'cc')
+
+    def set_reg(self, name, value):
+        """Set PC, A, B, X, SP or CC. Only at an instruction boundary (between instructions the
+        registers hold the programmer's view). Returns '' or the reason it was refused."""
+        name = str(name).lower()
+        if name not in self.REGS:
+            return self._refuse(f'{name} cannot be edited')
+        m = self.m
+        if self.status == 'running':
+            return self._refuse('pause the board to edit registers')
+        if m.step_ctr != 0 or m.int_taking:
+            return self._refuse('in the middle of an instruction: Step to its end first')
+        self._log_input('reg', (name, int(value)))
+        self._do_reg(name, int(value))
+        self.edits += 1
+        self.message = ''
+        return ''
+
+    def _do_reg(self, name, value):
+        m = self.m
+        if name == 'cc':
+            m.ccr_byte = value & 0xFF
+        elif name in ('a', 'b'):
+            setattr(m, name, value & 0xFF)
+        else:
+            setattr(m, name, value & 0xFFFF)
 
     def set_micro_breaks(self, pairs):
         """Microstep breakpoints as (block, step) pairs: block 0-255, step 0-31."""
@@ -441,6 +504,10 @@ class Session:
             self.m.nmi()
         elif op == 'irq':
             self.m.irq_line = arg
+        elif op == 'poke':
+            self._do_poke(*arg)
+        elif op == 'reg':
+            self._do_reg(*arg)
         else:
             self.m.mem.rx_add(arg)
 
@@ -624,6 +691,12 @@ class Session:
         parts = str(line[2]).split(';')[0].split()
         return any(p.upper() in DATA_DIRECTIVES for p in parts[:2])   # [label] directive
 
+    def _view_addr(self):
+        """Where the memory view starts: fixed, or three rows above PC/SP when following."""
+        if self.follow:
+            self.mem_addr = ((getattr(self.m, self.follow) & 0xFFF0) - 0x30) & 0xFFFF
+        return self.mem_addr
+
     def memory(self, addr, n=128):
         rd = self.m.mem.peek_or_ff
         return [rd((addr + i) & 0xFFFF) for i in range(n)]
@@ -662,6 +735,7 @@ class Session:
         d = mem.display.digits()
         out = {
             'status': self.status, 'message': self.message, 'src_line': self.source_line(),
+            'edits': self.edits,
             'regs': {'pc': m.pc, 'a': m.a, 'b': m.b, 'x': m.x, 'sp': m.sp, 'cc': m.ccr_byte,
                      'temp': m.temp, 'r': m.r, 'mar': m.mar, 'q': m.q, 'ir': m.ir,
                      'step': m.step_ctr, 'ea_carry': m.ea_carry},
@@ -690,7 +764,7 @@ class Session:
                 'micro': self.last_micro,
                 'datapath': datapath(self.last_micro, None) if self.last_micro and
                 self.status != 'running' else datapath(None, self.next_micro()),
-                'memory': {'addr': self.mem_addr, 'bytes': self.memory(self.mem_addr)},
+                'memory': {'addr': self._view_addr(), 'bytes': self.memory(self._view_addr())},
             })
         return json.dumps(out)
 

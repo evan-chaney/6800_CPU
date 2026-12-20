@@ -139,6 +139,7 @@
     <div class="livenote" hidden>Not live at max speed: refreshed about 4 times a second. Pause or Step to see exact values.</div>
     <div class="toolbar">$<input id="memaddr" value="0100" size="5" maxlength="4">
       <button id="memgo">Go</button>
+      <select id="memfollow" title="keep the dump on a register"><option value="">follow: off</option><option value="pc">follow PC</option><option value="sp">follow SP</option></select>
       <button data-mem="0000">0000</button><button data-mem="0100">0100</button>
       <button data-mem="7F00">7F00</button><button data-mem="E000">E000</button></div>
     <pre id="memdump"></pre>

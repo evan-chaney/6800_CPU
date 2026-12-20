@@ -128,6 +128,9 @@ self.onmessage = (e) => {
       case 'microbreaks': S.set_micro_breaks(m.pairs); break;
       case 'typelines': post('asm', { result: { ok: true, info: true }, message: S.type_lines(m.text) }); startRun(); break;
       case 'memory': S.set_memory(m.addr); break;
+      case 'follow': S.set_follow(m.mode); break;
+      case 'poke': if (!running) S.poke(m.addr, m.value); break;       // edits only while stopped
+      case 'setreg': if (!running) S.set_reg(m.name, m.value); break;
       case 'assemble': {
         const r = JSON.parse(S.assemble(m.source));
         let message = '';

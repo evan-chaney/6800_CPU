@@ -290,3 +290,25 @@ def test_a_rewind_that_cannot_get_there_changes_nothing(snapshot, monkeypatch):
     assert 'could not get there' in s.message
     assert machine_state(s) == before
     assert list(s._snaps) == snaps and list(s._bounds) == bounds and list(s._inputs) == inputs
+
+
+def test_a_poke_in_the_middle_of_an_instruction_is_replayed_at_its_microstep(snapshot):
+    s = fresh(snapshot)
+    src = ('        ORG $0100\nSTART   LDAA $0300\n        STAA $0301\n        BRA START\n')
+    assert json.loads(s.assemble(src))['ok']
+    s.load_and_run()
+    s.pause()
+    s.step()
+    for _ in range(3):
+        s.microstep()                               # inside the next instruction
+    assert s.m.step_ctr != 0
+    states = []
+    s.poke(0x0300, 0x5A)                            # between two microsteps of the instruction
+    for _ in range(40):
+        states.append(machine_state(s))
+        s.microstep()
+    assert s.edits == 1
+    for want in reversed(states):                   # every state on the way back is as it was
+        s.micro_back()
+        assert machine_state(s) == want
+    assert s.edits == 1                             # replays are not new edits
