@@ -12,20 +12,37 @@ emulator, a browser version of that simulator, and a Verilog port for an FPGA bo
 > anything, and do not use any of it where failure could cause harm or loss. The ESP32 bridge
 > firmware has no authentication: use it only on a private, trusted network.
 
+## Start here
+
+| I want to… | Go to |
+|---|---|
+| Load and run a program with the monitor | `MONITOR.md`, `examples/README.md` |
+| Simulate the board on a PC, checked against a reference 6800 | `sim/README.md` |
+| Try the simulator in a browser, no install | https://evan-chaney.github.io/6800_CPU/ (build and details: `web/README.md`) |
+| Run the design on an FPGA board | `fpga/README.md` |
+| Rebuild the microcode and boot ROM | `6800_microcode_bootrom/u6800/README.md` |
+| Burn the ROMs, program the display GALs | `ROMBurner/README.md`, `HEXSEG/README.md` |
+| Flash the ESP32 bridge | `cpu6800-bridge/README.md` |
+| Edit the hardware | open `6800_CPU.kicad_pro` in KiCad 10 |
+
+Bringing up a board, in order: build the PCB (`jlcpcb/`), burn the six microcode ROMs and the
+boot ROM, program the two display GALs, flash the bridge, then reset. The display steps through
+the POST stages and ends on `FF`, and the terminal shows the monitor prompt.
+
 ## What is where
 
 | Path | What |
 |---|---|
-| `*.kicad_sch`, `6800_CPU.kicad_pcb`, `jlcpcb/` | KiCad 9 schematics, PCB and fabrication files for the CPU board |
+| `*.kicad_sch`, `6800_CPU.kicad_pcb`, `jlcpcb/` | KiCad 10 schematics, PCB and fabrication files for the CPU board |
 | `6800_microcode_bootrom/u6800/` | Microcode generator (`ucode_gen.py`), ROM images (`out/`), assembler, boot ROM and monitor (`boot.asm`) |
-| `HEXSEG/` | CUPL source and JEDEC file for the two-digit hex display GAL |
-| `ROMBurner/` | A small EEPROM programmer board and its Arduino sketch |
+| `HEXSEG/` | CUPL source and JEDEC file for the two-digit hex display GAL (`HEXSEG/README.md`) |
+| `ROMBurner/` | A small EEPROM programmer board, its Arduino sketch and PC tool (`ROMBurner/README.md`) |
 | `cpu6800-bridge/` | ESP32-S2 firmware: Wi-Fi terminal, S-record upload, machine-state dashboard |
 | `sim/` | `sim6800`, the microstep simulator and lockstep harness (start with `sim/README.md`) |
-| `web/` | The simulator in a browser through Pyodide (`web/README.md`) |
+| `web/` | The simulator in a browser through Pyodide: [live site](https://evan-chaney.github.io/6800_CPU/), docs in `web/README.md` |
 | `fpga/` | Verilog port for the EP4CE6E22C8N dev board (`fpga/README.md`) |
 | `tools/` | Builds the reference emulator from the Fuzix Compiler Kit (`tools/README.md`) |
-| `examples/` | Small programs (`.asm` and `.s19`) |
+| `examples/` | Small programs (`.asm` and `.s19`; see `examples/README.md`) |
 
 ## Try it
 
@@ -34,6 +51,9 @@ tools/setup.sh                  # once: builds the reference emulator (needs git
 cd sim && python3 -m pytest     # unit tests plus every program in lockstep against the reference
 python3 web/build.py            # builds the browser simulator into web/dist
 ```
+
+`make help` lists the common tasks (`make setup`, `make test`, `make rom`, `make web`, and the
+web, FPGA and bridge tests). Python test packages: `make deps`.
 
 ## Licence
 

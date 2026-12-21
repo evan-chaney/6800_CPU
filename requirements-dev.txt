@@ -1,0 +1,6 @@
+# Python packages for running the tests (Python 3.8+; CI uses 3.12).
+# The simulator, assembler and microcode tools themselves need nothing but the standard library.
+pytest
+
+# Only for the FPGA RTL tests (also needs the iverilog and verilator programs installed).
+cocotb

@@ -1,0 +1,14 @@
+# Normalise line endings: store LF, check out LF (the KiCad files were saved on Windows).
+* text=auto eol=lf
+
+# Binary files git should never touch
+*.bin  binary
+*.zip  binary
+*.step -diff
+*.stp  -diff
+
+# Generated output: collapsed in GitHub diffs, no line diffs locally
+jlcpcb/**                                   linguist-generated=true -diff
+6800_microcode_bootrom/u6800/out/**         linguist-generated=true
+fpga/mem/**                                 linguist-generated=true
+sim/REPORT.md                               linguist-generated=true
