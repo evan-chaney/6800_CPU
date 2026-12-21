@@ -1,15 +1,14 @@
 # ROMBurner — EEPROM programmer for the microcode and boot ROMs
 
-A small Arduino Uno shield that programs the AT28C64B parallel EEPROMs used on the 6800
-board (six microcode ROMs plus the boot ROM). It also fits the AT28C256. The Uno runs
+Firmware and PC tool for a small Arduino Uno shield that programs the AT28C64B parallel
+EEPROMs used on the 6800 board (six microcode ROMs plus the boot ROM). It also fits the AT28C256. The Uno runs
 `ROMBurner.ino`; `romburn.py` on your PC talks to it over USB serial (115200 8N1).
 
 | File | What |
 |---|---|
 | `ROMBurner.ino` | Uno firmware. The pin map is in its header comment. |
 | `romburn.py` | PC tool: `info`, `write`, `verify`, `read`. |
-| `ROMBurner.kicad_*` | Shield schematic and PCB (KiCad). |
-| `jlcpcb/` | Fabrication output for the shield. |
+| `../hardware/romburner/` | Shield schematic, PCB (KiCad) and fabrication output. |
 
 ## One-time setup
 

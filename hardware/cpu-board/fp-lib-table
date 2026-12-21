@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Local Project") (type "KiCad") (uri "${KIPRJMOD}/../libraries/Local Project.pretty") (options "") (descr "Footprints drawn or imported for this board"))
+)

@@ -5978,7 +5978,7 @@
 			(uuid "bf7b91b7-e606-4399-b1b3-a19194d64068")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/RF_Module.3dshapes/WEMOS_D1_mini_light.step"
+		(model "${KICAD10_3DMODEL_DIR}/RF_Module.3dshapes/WEMOS_D1_mini_light.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5989,7 +5989,7 @@
 				(xyz 0 0 0)
 			)
 		)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x08_P2.54mm_Vertical.step"
+		(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x08_P2.54mm_Vertical.step"
 			(offset
 				(xyz 2.54 0 9.5)
 			)
@@ -6000,7 +6000,7 @@
 				(xyz 0 -180 0)
 			)
 		)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x08_P2.54mm_Vertical.step"
+		(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x08_P2.54mm_Vertical.step"
 			(offset
 				(xyz 22.86 0 9.5)
 			)
@@ -6011,7 +6011,7 @@
 				(xyz 0 -180 0)
 			)
 		)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x08_P2.54mm_Vertical.step"
+		(model "${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x08_P2.54mm_Vertical.step"
 			(offset
 				(xyz 2.54 0 0)
 			)
@@ -6022,7 +6022,7 @@
 				(xyz 0 0 0)
 			)
 		)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x08_P2.54mm_Vertical.step"
+		(model "${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x08_P2.54mm_Vertical.step"
 			(offset
 				(xyz 22.86 0 0)
 			)
@@ -115819,7 +115819,7 @@
 			(uuid "21e91e39-52e9-4e3a-8bd2-52ae3f419096")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/1101A2CQEA.stp"
+		(model "${KIPRJMOD}/../libraries/3d/1101A2CQEA.stp"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -132584,7 +132584,7 @@
 			(uuid "e06a0d8c-8ed4-4748-8dfe-47af48e54bd3")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/TL1240xQ1Jxxx.stp"
+		(model "${KIPRJMOD}/../libraries/3d/TL1240xQ1Jxxx.stp"
 			(offset
 				(xyz 0 0 0)
 			)
