@@ -1,14 +1,14 @@
 # Example programs
 
-Small RAM programs for the board. Each finished demo has an `.asm` and a matching `.s19`
-(Motorola S-records, what the monitor's `L` command reads). All of them start at `$0100`.
+Small RAM programs for the board. Most have an `.asm` and a matching `.s19` (Motorola
+S-records, what the monitor's `L` command reads). All of them start at `$0100`.
 
 | Program | What it does |
 |---|---|
 | `1_count.asm` | Counts 00–99 in decimal on the two-digit display, forever. `DELAY` sets the speed (smaller = faster). Press NMI to break back to the monitor. |
 | `2_fibonacci.asm` | Prints the Fibonacci numbers in decimal on the serial terminal, with the low byte in hex on the display. Stops after 46368 and returns to the monitor. |
 | `3_button.asm` | Halts in `WAI` until you press NMI, prints a line each time, and returns to the monitor after 10 presses. Needs the NMI button (or the bridge page's Break button). |
-| `4_pi.asm` | An earlier, unfinished version of the pi calculation (3 digits, no `.s19`, no usage header). Use `5_pi100` instead. |
+| `4_pi.asm` | Pi by Bellard's formula, shown on the two-digit display. `DIGITS` (currently 3) sets how many decimal places are worked out, and the result is shown two digits at a time with a short pause between pairs: `03`, then `14`, `15`, and so on. It ends in an idle loop and never returns to the monitor, so press Reset (or NMI) to leave it. No serial output. There is no `.s19`; assemble it first (see *Build your own*). |
 | `5_pi100.asm` | Prints pi to 100 decimal places on the serial terminal (Bellard's formula, fixed-point long division one byte at a time). The display shows a pass counter while it computes, then the last two digits as they are printed. Takes a few minutes on the real board. |
 | `bellard.py` | Not a board program: the Python reference for the same algorithm, using only shifts, adds and subtracts. `python3 examples/bellard.py` prints 1000 digits of pi. |
 
