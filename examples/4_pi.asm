@@ -2,7 +2,7 @@
 SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
-DELAY   EQU     $4000
+DELAY   EQU     255
 DIGITS	EQU	0003
 GUARD	EQU	0005
         ORG     $0100
@@ -248,6 +248,13 @@ P_TOP		LDAA	D4
 * TODO: do fraction shifts to format numbers for the display
 
 P_END	JSR		DSP_FM	
+P_END_L	LDAA		0100
+* Infinite loop at the end here
+END_HANG	SUBA	#0000
+		BNE	END_HANG		
+		BEQ	P_END_L
+
+	
 		RTS
 * This is the end
 
@@ -463,6 +470,10 @@ DSP_FM	NOP
 		LDAA	TOTAL
 * TODO send A to FMT_DC
 		STAA	DISP
+* Delay
+		LDAA	#DELAY
+FMT_DLY_0	SUBA	#0001
+		BNE	FMT_DLY_0
 	
 		LDAA 	#6
 		STAA	FMT_CNT
@@ -500,6 +511,12 @@ FMT_L0  	JSR FMT_DC
 		BRA	FMT_L2
 FMT_L1		ORAA	FMT_PAIR
 		STAA	DISP
+* Delay
+		LDAA	#DELAY
+FMT_DLY_1	SUBA	#0001
+		BNE	FMT_DLY_1
+				
+		
 		CLR	FMT_HALF
 FMT_L2		DEC	FMT_CNT
 		BNE	DGLOOP	
@@ -509,6 +526,11 @@ FMT_L2		DEC	FMT_CNT
 		
 		LDAA	FMT_PAIR
 		STAA	DISP
+* Delay
+		LDAA	#DELAY
+FMT_DLY_2	SUBA	#0001
+		BNE	FMT_DLY_2
+
 
 
 FMT_DNE	RTS
@@ -577,4 +599,5 @@ FMT_CNT  		RMB	1
 FMT_PAIR		RMB	1
 FMT_WORK_OVER 		RMB 1
 DIGIT_OUT_CNT		RMB	1	
+DELAY_CNT		RMB	1	
 		END	PI_DIG
