@@ -3,7 +3,7 @@
 SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
-DELAY   EQU     $4000
+DELAY   EQU     $0400
 
         ORG     $0100
 START   LDX     #$0000
