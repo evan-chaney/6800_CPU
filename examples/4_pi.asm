@@ -2,20 +2,23 @@
 SDATA   EQU     $8000
 SSTAT   EQU     $8001
 DISP    EQU     $8002
-DELAY   EQU     $4000
-DIGITS	EQU	0100
-GUARD	EQU	0064
+DELAY   EQU     255
+DIGITS	EQU	0003
+GUARD	EQU	0005
         ORG     $0100
 
 * Beginning of the PI Digits function
 PI_DIG 	CLRA
+
+*	LDS	#PI_DIG
 	LDAB	#DIGITS
+	STAB	DIGIT_OUT_CNT		
 * Calculate P, shift B left and add to A
 * A is P and B is P+1
 	ASLB
-	ADCA	#$00
+	ROLA	
 	ASLB
-	ADCA	#$00
+	ROLA
 	STAA	P
 	STAB	P+1
 
@@ -41,9 +44,12 @@ PI_DIG 	CLRA
 	STAA	BASE
 	STAA	BASE+1
 	STAA	N_ODD
-	LDAA	#$0001
+	CLRA
 	STAA	D4
 	STAA	D10
+	LDAA	#$0001
+	STAA	D4+1
+	STAA	D10+1
 
 * While loop, each loop is d,E,sign
 * For this sign is written as -1 in comments
@@ -51,28 +57,33 @@ PI_DIG 	CLRA
 * simplifies the logic
 P_LOOP	LDAA	P
 	LDAB	P+1
-	ADCA	#$00
+* I think this shouldn't be here	ADCA	#$00
 	ADDB	BASE+1
 	ADCA	BASE
-	ADCA	#$00
 	ADDB	#$0002
 	ADCA	#$00
-	BLT	P_TOP
+* Bail out if the top half is not zero
+	TSTA	
+	BEQ	P_TOP
+	BMI	P_CONT
+	JMP	P_TOP
 	
-	JMP	P_END
+P_CONT	JMP		P_END
 	
 
-* TODO does base and E_IN all need to be 16 bit num
 * (d4, base-1,-1)					
-P_TOP	LDAA	D4
+P_TOP		LDAA	D4
+		LDAB	D4+1
 		STAA	d_IN
+		STAB	d_IN+1
+
 		LDAA	BASE
 		LDAB	BASE+1
 		SUBB	#$0001
 		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
-		STAA	E_IN+1
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0000	
 		STAA	SIGN
@@ -82,12 +93,18 @@ P_TOP	LDAA	D4
 	
 * (d4 + 2, base-6 ,-1)					
 		LDAA	D4
-		ADDA	#2
+		LDAB	D4+1
+		ADDB	#0002
+		ADCA	#0
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
-		SUBA	#$0006
+		LDAB	BASE+1
+		SUBB	#$0006
+		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0000	
 		STAA	SIGN
@@ -97,11 +114,16 @@ P_TOP	LDAA	D4
 
 * (d10, base+2,1)					
 		LDAA	D10
+		LDAB	D10+1
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
-		ADDA	#3	
+		LDAB	BASE+1
+		ADDB	#2	
+		ADCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0001
 		STAA	SIGN
@@ -111,11 +133,16 @@ P_TOP	LDAA	D4
 
 * (d10+2, base,-1)					
 		LDAA	D10
-		ADDA	#0002
+		LDAB	D10+1
+		ADDB	#0002
+		ADCA	#0
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
+		LDAB	BASE+1
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0000	
 		STAA	SIGN
@@ -125,13 +152,19 @@ P_TOP	LDAA	D4
 
 * (d10+4, base-4,-1)					
 		LDAA	D10
-		ADDA	#0004
+		LDAB	D10+1
+		ADDB	#0004
+		ADCA	#0000
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
-		SUBA	#0004
+		LDAB	BASE+1
+		SUBB	#0004
+		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
-*Sign 0
+		STAB	E_IN+1
+
 		LDAA	#0000	
 		STAA	SIGN
 
@@ -140,12 +173,18 @@ P_TOP	LDAA	D4
 
 * (d10+6, base-4,-1)					
 		LDAA	D10
-		ADDA	#0006
+		LDAB	D10+1
+		ADDB	#0006
+		ADCA	#0000
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
-		SUBA	#0004
+		LDAB	BASE+1
+		SUBB	#0004
+		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#$0000	
 		STAA	SIGN
@@ -155,12 +194,18 @@ P_TOP	LDAA	D4
 
 * (d10+8, base-6,1)					
 		LDAA	D10
-		ADDA	#0008
+		LDAB	D10+1
+		ADDB	#0008
+		ADCA	#0000
 		STAA	d_IN
+		STAB	d_IN+1
 		LDAA	BASE
-		SUBA	#0006
+		LDAB	BASE+1
+		SUBB	#0006
+		SBCA	#$0000
 * do I need to check for negative here?
 		STAA	E_IN
+		STAB	E_IN+1
 *Sign 0
 		LDAA	#0001
 		STAA	SIGN
@@ -168,22 +213,29 @@ P_TOP	LDAA	D4
 * Process the variables we just set
 		JSR 	P_LP_RN	
 
-* Send total to display
-		LDAA	TOTAL+1
-		STAA	DISP
+
 
 * Increment D4
-		LDAB	D4
+		LDAA	D4
+		LDAB	D4+1
 		ADDB	#0004
-		STAB	D4
+		ADCA	#0000
+		STAA	D4
+		STAB	D4+1
 * Increment D10
-		LDAB	D10
+		LDAA	D10
+		LDAB	D10+1
 		ADDB	#0010
-		STAB	D10
+		ADCA	#0000
+		STAA	D10
+		STAB	D10+1
 * Decrement BASE
-		LDAB	BASE
+		LDAA	BASE
+		LDAB	BASE+1
 		SUBB	#0010
-		STAB	BASE
+		SBCA	#0000
+		STAA	BASE
+		STAB	BASE+1
 
 * Flip N_ODD by XOR with 0001
 		LDAB	N_ODD
@@ -193,10 +245,16 @@ P_TOP	LDAA	D4
 * Go back to the top of the ROW section
 		JMP	P_LOOP
 	
-* TODO write some output
+* TODO: do fraction shifts to format numbers for the display
 
-P_END	LDAA	TOTAL+1
-		STAA	DISP
+P_END	JSR		DSP_FM	
+P_END_L	LDAA		0100
+* Infinite loop at the end here
+END_HANG	SUBA	#0000
+		BNE	END_HANG		
+		BEQ	P_END_L
+
+	
 		RTS
 * This is the end
 
@@ -216,24 +274,29 @@ P_LP_RN	JSR	TRMBTS
 * Inputs TERMBITS_OUT, TOTAL
 * Clobbers A,B
 PRC_TB	LDAB	N_ODD	
-		LDAA	TOTAL+1
+		LDAA	TOTAL+2
 		EORB	SIGN
 		BEQ	PRC_TB2
 	
-* If N_ODD and SIGN are both one
-		ADDA 	TERMBITS_OUT+1
-	
-		STAA	TOTAL+1
+* If N_ODD and SIGN are the same
+		ADDA 	TERMBITS_OUT+2
+		STAA	TOTAL+2
 * Also increase the top half of TOTAL if carry is set	
+		LDAA	TOTAL+1
+		ADCA	TERMBITS_OUT+1
+		STAA	TOTAL+1
 		LDAA	TOTAL
 		ADCA	TERMBITS_OUT
 		STAA	TOTAL
 		RTS
 
-* If N_ODD and SIGN are both zero
+* If N_ODD and SIGN are different
 PRC_TB2	NOP 
-		SUBA	TERMBITS_OUT+1
+		SUBA	TERMBITS_OUT+2
 
+		STAA	TOTAL+2
+		LDAA	TOTAL+1
+		SBCA	TERMBITS_OUT+1
 		STAA	TOTAL+1
 		LDAA	TOTAL
 		SBCA	TERMBITS_OUT
@@ -249,90 +312,293 @@ TRMBTS 	LDAB	P+1
 		ADCA	E_IN	
 		STAB	COUNT+1
 		STAA	COUNT
-	
-	
 * Jump if COUNT is negative, return zero
 		BLT	RET_0 
 
 * If d is 1, shift count times and return
-		LDAA 	#0001
-* TODO: add actual check if d is 1 here
-		CMPA 	d_IN
+		LDAA	d_IN
+		TSTA
+* If d_IN high byte isn't zero then the entire thing cannot be 1
+		BNE 	TMB_ST1
+		LDAB 	#0001
+* check the low byte
+		CMPB 	d_IN+1
 		BNE	TMB_ST1
 * Jump down to Termbits start1 if d is not 1
 		LDX	COUNT
-X_LP_1	ASLA
+		LDAA	#$0000
+		STAA	TERMBITS_OUT
+X_LP_1		CPX	#$0000
+		BEQ	RET_RL1
 		DEX
-		BGT 	X_LP_1	
-		JMP	TMB_ST1
-
-RET_RL1	STAA 	TERMBITS_OUT+1
+		ASLB
+		ROLA	
+		ROL		TERMBITS_OUT
+		JMP 	X_LP_1	
+	
+RET_RL1	STAA	TERMBITS_OUT+1	
+		STAB 	TERMBITS_OUT+2
 		RTS
 
-* TODO decide if TERMBITS needs to be 1 or 2 bytes
 RET_0	CLRA
+		STAA	TERMBITS_OUT
 		STAA	TERMBITS_OUT+1
+		STAA	TERMBITS_OUT+2
 		RTS
 
 
 * Main loop of function
 
 * Clear A and init TERMBITS_OUT
-TMB_ST1	CLRA
+TMB_ST1		CLRA
 		STAA 	TERMBITS_OUT
+		STAA 	TERMBITS_OUT+1
+		STAA 	TERMBITS_OUT+2
 
 * Loop counter
+* Init R as 1
+	CLRA
+	STAA	R
+	LDAB 	#$0001		R+1
+* Store R in RAM so that we can nicely load in the loop
+	STAB	R+1
 	LDX 	COUNT
-	LDAB 	#$0001		R
+
+X_LP_2	LDAA	R
+	LDAB	R+1
+
+	CPX	#$0000	
 * Quick check if count is 0 before running the loop	
-X_LP_2	CPX 	#$0000
 	BEQ 	RET
 
 	ASLB
+	ROLA
 	DEX
-	STAB 	R
-	CMPB 	d_IN
-	
+	STAB 	R+1
+	STAA	R
+
+* compare R (in A and B) with d_IN
+	CMPA	d_IN
 * If r>=d, subtract d from r and append "1"
-	BGE 	SUB_R_D 
+* check B if A passes
+	BHI 	SUB_R_D 
+	BEQ	CMP_2
+	BLS	APP_Z
+	
+CMP_2	CMPB 	d_IN+1
+	BHI 	SUB_R_D 
+	BEQ 	SUB_R_D 
 		
 * else append "0"
-	LDAB	TERMBITS_OUT
+APP_Z	LDAA	TERMBITS_OUT+1
+	LDAB	TERMBITS_OUT+2
 	CLC
+	ROLB	
 	ROLA	
-* Roll the carry up if needed
-	ADCB	#$0000
+	ROL		TERMBITS_OUT
 	STAA	TERMBITS_OUT+1
-	STAB	TERMBITS_OUT
+	STAB	TERMBITS_OUT+2
 	JMP 	X_LP_2
 
-SUB_R_D	SUBB 	d_IN
-	STAB 	R
-	LDAB	TERMBITS_OUT
+SUB_R_D	SUBB 	d_IN+1
+	STAB 	R+1
+	SBCA	d_IN
+	STAA	R
+	LDAA	TERMBITS_OUT+1
+	LDAB	TERMBITS_OUT+2
 	SEC
-	ROLA
-* Roll the carry up if needed
-	ADCB	#$0000
-	STAB	TERMBITS_OUT
+	ROLB
+	ROLA	
+	ROL		TERMBITS_OUT
 	STAA	TERMBITS_OUT+1
+	STAB	TERMBITS_OUT+2
 	JMP 	X_LP_2
 	
 RET RTS
 
 
+* Format for display
+DSP_FM	NOP
+* Clear A and load B
+		CLRA
+* Init FMT_WORK_2 as 0000
+		STAA	FMT_WORK_2
+*** The chain of comments below this are all
+*** for shifting by P bits, but since P is 8 for now we're
+*** just going to copy TOTAL straight into A instead of rolling
+*** P bits
+*		LDAB 	TOTAL
+*		CLC
+*
+** Roll out the whole digit (first digit's bits, 
+** this is hardcoded at 8 bits currently)
+** and roll them to a different register
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+*		RORB
+*		RORA
+** Reset Carry flag
+*		CLC
+
+*** Comment this out if doing P bit roll
+		LDAA	TOTAL
+* TODO send A to FMT_DC
+		STAA	DISP
+* Delay
+		LDAA	#DELAY
+FMT_DLY_0	SUBA	#0001
+		BNE	FMT_DLY_0
+	
+* This LDAA is the number of digits which are output to the display before it quits
+		LDAA 	#4
+		STAA	FMT_CNT
+		CLR	FMT_HALF
+
+DGLOOP		CLR	FMT_WORK_2
+
+* Set X register
+		LDX	#TOTAL+2
+
+* Loop here
+FMT_L0  	JSR FMT_DC
+		DEX
+
+		CPX #TOTAL	
+		BNE FMT_L0
+		
+		LDAA	DIGIT_OUT_CNT
+		TSTA
+		BEQ	FMT_DNE
+
+		LDAA	FMT_WORK_2
+		TST	FMT_HALF
+		BNE	FMT_L1
+
+* First digit of the pair, move to the high nibble
+		ASLA
+		ASLA
+		ASLA
+		ASLA
+		STAA	FMT_PAIR
+		LDAA	#1
+*		DEC	DIGIT_OUT_CNT		
+		STAA	FMT_HALF
+		BRA	FMT_L2
+FMT_L1		ORAA	FMT_PAIR
+		STAA	DISP
+* Delay
+		LDAA	#DELAY
+FMT_DLY_1	SUBA	#0001
+		BNE	FMT_DLY_1
+				
+		
+		CLR	FMT_HALF
+FMT_L2		DEC	FMT_CNT
+		BNE	DGLOOP	
+		TST	FMT_HALF	odd count: flush the first digit
+
+		BEQ	FMT_DNE
+		
+		LDAA	FMT_PAIR
+		STAA	DISP
+* Delay
+		LDAA	#DELAY
+FMT_DLY_2	SUBA	#0001
+		BNE	FMT_DLY_2
+
+
+
+FMT_DNE	RTS
+
+
+
+* Format the output as a decimal
+* Clobbers A,B,X
+FMT_DC  LDAB 0,X
+		CLRA	
+		CLC
+
+* Do 3 left shifts plus 1 left shift
+* 3 lefts
+FMT_1  	ASLB
+		ROLA
+		ASLB
+		ROLA
+		ASLB
+		ROLA
+		STAA	FMT_WORK
+		STAB	FMT_WORK+1
+* 1 left shift
+		LDAB 	0,X
+		CLRA
+		ASLB
+		ROLA
+* and add
+		ADDB FMT_WORK+1
+		ADCA FMT_WORK
+* now add the carry from the previous byte
+		ADDB FMT_WORK_2
+		ADCA #$0000
+
+		STAB	0,X
+* Write the new carry for the next byte
+		STAA	FMT_WORK_2
+
+* Format Done 1
+FMT_D1  RTS
+
+
 * Set all my vars
 COUNT	RMB	2
-d_IN	RMB	1
-R	RMB	1
-TERMBITS_OUT	RMB	1
+d_IN	RMB	2
+R	RMB	2
 P	RMB	2
 E	RMB	1
 E_IN	RMB	2
-TOTAL	RMB	2
-BASE	RMB	2
-SIGN	RMB	1
-N_ODD	RMB	1
-D4		RMB	1
-D10		RMB	1
-P_INT	RMB	1
+* TOTAL and TERMBITS_OUT need to be the same size
+TOTAL			RMB	3
+TERMBITS_OUT	RMB	3
+TOTAL_OFFSET	RMB	1
+DISP_DATA		RMB 1
+DISP_IN			RMB 1
+BASE			RMB	2
+SIGN			RMB	1
+N_ODD			RMB	1
+D4				RMB	2
+D10				RMB	2
+P_INT			RMB	1
+FMT_WORK		RMB	2
+FMT_WORK_2		RMB	1
+FMT_HALF		RMB	1
+FMT_CNT  		RMB	1
+FMT_PAIR		RMB	1
+FMT_WORK_OVER 		RMB 1
+DIGIT_OUT_CNT		RMB	1	
+DELAY_CNT		RMB	1	
 		END	PI_DIG
