@@ -1,7 +1,7 @@
 * DEMO 1 - decimal counter 00-99 on the hex display (ADDA + DAA)
 * Load with L, run with G 0100.  Press NMI to break back to the monitor.
 DISP    EQU     $8002
-DELAY   EQU     $6000           smaller = faster (use $0001 for single-step)
+DELAY   EQU     $0400           smaller = faster (use $0001 for single-step)
 
         ORG     $0100
 START   CLRA
