@@ -475,7 +475,8 @@ DSP_FM	NOP
 FMT_DLY_0	SUBA	#0001
 		BNE	FMT_DLY_0
 	
-		LDAA 	#6
+* This LDAA is the number of digits which are output to the display before it quits
+		LDAA 	#4
 		STAA	FMT_CNT
 		CLR	FMT_HALF
 
