@@ -25,7 +25,7 @@ Set the bank-voltage jumpers (VC/VB) to **3.3 V**.
    * Press each key: its digit goes 1 → 0 and the LED on pin 11 lights. These are the four
      keys the CPU uses. Note which physical key is which.
    * Typed characters are echoed. No text at all: check the RX/TX jumpers.
-   Tell me what you see if anything differs and I'll adjust the pin file.
+   If anything differs, correct the pin assignments in `quartus/cpu6800.qsf` and the table below.
 2. **The CPU** (`quartus/cpu6800.qpf`). Compile and program. The terminal shows the monitor:
 
        6800 DISCRETE CPU - MONITOR 1.0  (? = help)
@@ -71,26 +71,22 @@ All I/O is 3.3 V LVTTL. Nothing here is 5 V tolerant.
 User programs go in `$0000–$1EFF`; `$7C00–$7FFF` belongs to the monitor (`G` starts programs
 with SP = `$7EFF`). The board's own `boot.bin` and ROM images are not changed.
 
-## How it was built and checked
-
-* `rtl/cpu6800_core.v` follows the Python model (`sim/sim6800/core/machine.py`) block for block,
-  with the schematic references. The board's two clock edges become two enables on the 50 MHz
-  clock (`rtl/step_timer2.v`); the tri-state data bus becomes a multiplexer.
-* `sim/test_rtl.py` (cocotb + Icarus Verilog) runs every program in `sim/programs` on the RTL
-  and on the Python model and compares **every microstep**: all registers, flags, internal
-  latches and memory writes, including the interrupt programs. All 18 match to the end
-  (157,319 microsteps; `RTL_MAX_RECORDS=100000 pytest test_rtl.py`; the default run stops
-  each after 1,500 instructions).
-* `sim/test_system.py` (Verilator + `sim/sys_tb.cpp`) runs the whole design with a serial
-  terminal on the UART pins: power-on POST (including the bridge's link check and IRQ test) to
-  the monitor prompt, `D0100`, and the examples loaded with `L` and run with `G`.
-* `sim/test_fpga_map.py`: generated files up to date; the FPGA memory map passes POST in the
-  Python model.
+## Tests
 
 ```
 python3 fpga/tools/gen_mem.py          # regenerate mem/*.hex and rtl/ucode_signals.vh
 cd fpga/sim && pytest                  # needs iverilog, verilator, cocotb
 ```
+
+* `test_rtl.py` (cocotb + Icarus Verilog) runs every program in `sim/programs` on the RTL and on
+  the Python model and compares every microstep: registers, flags, internal latches and memory
+  writes, including the interrupt programs. The default run stops each program after 1,500
+  instructions; `RTL_MAX_RECORDS=100000 pytest test_rtl.py` runs them longer.
+* `test_system.py` (Verilator + `sys_tb.cpp`) runs the whole design with a serial terminal on the
+  UART pins: power-on POST (including the bridge's link check and IRQ test) to the monitor
+  prompt, `D0100`, and the examples loaded with `L` and run with `G`.
+* `test_fpga_map.py` checks that the generated files are up to date and that the FPGA memory map
+  passes POST in the Python model.
 
 Size (Yosys estimate; Quartus will report the real figures): about 950 4-input LUTs and 440
 flip-flops (~1,000–1,400 of the 6,272 logic elements) and 28 of the 30 M9K blocks.
