@@ -12,10 +12,14 @@ The interactive model:
 * Programs: one with bytes at $E000-$FFFF becomes the program ROM (rest $FF) and the board is
   reset; a RAM program is loaded into a fresh monitor and started with "G addr", as typed.
 """
+import copy
 import json
 import os
+import re
 import tempfile
 import time
+from array import array
+from bisect import bisect_left
 
 from . import paths
 from .core.display import render_digit
@@ -32,6 +36,17 @@ CONTROL_BYTES = {5: 'ENQ', 6: 'ACK', 7: 'BEL', 0x11: 'DC1'}
 
 
 DATA_DIRECTIVES = ('FCB', 'FDB', 'FCC', 'RMB', 'FILL')
+
+
+# History for stepping back (see Session._note and Session._rewind): a snapshot every
+# SNAP_EVERY instructions while running (at least SNAP_MIN after the last one when stepping by
+# hand), the newest MAX_SNAPS of them, and the start of every instruction.
+SNAP_EVERY = 500
+SNAP_MIN = 32
+MAX_SNAPS = 64
+MAX_BOUNDS = 200_000
+MAX_INPUTS = 100_000
+TERMINAL_TAIL = 20_000        # bytes of serial output the page rebuilds its terminal from
 
 
 class Session:
@@ -53,6 +68,11 @@ class Session:
         self.breakpoints = set()
         self.micro_breaks = set()       # ROM addresses (block << 5 | step), from the (block, step) the page sends
         self.mem_addr = 0x0100          # memory view
+        self.follow = ''                # '', 'pc' or 'sp': keep the memory view on that register
+        self.edits = 0                  # pokes and register edits so far (the page marks changes)
+        self._ipc = 0
+        self._ghost = None              # serial output shown beyond the board's log: (start, bytes)
+        self._clear_history()
 
     # ---- start states --------------------------------------------------------------------
     def load_snapshot(self, text):
@@ -82,6 +102,8 @@ class Session:
         self.last_trace, self.last_micro = [], None
         self._ipc = 0                   # PC of the instruction the microstep runner is in
         self.last_load_ok = False       # did the last load_and_run/load_via_monitor load?
+        self._clear_history()
+        self._ghost = None
         self.status, self.message = 'stopped', msg
 
     # ---- programs ------------------------------------------------------------------------
@@ -94,7 +116,10 @@ class Session:
             try:
                 prog = assemble(path)
             except Exception as e:                   # AsmError and friends
-                return json.dumps({'ok': False, 'error': str(e).replace(path, 'line')})
+                msg = str(e).replace(path, 'line')
+                bad = re.match(r'line:(\d+):', msg)      # the assembler names the line it stopped at
+                return json.dumps({'ok': False, 'error': msg,
+                                   'error_line': int(bad.group(1)) if bad else None})
         addrs = sorted(prog.mem)
         if not addrs:
             return json.dumps({'ok': False, 'error': 'the source produces no bytes'})
@@ -103,6 +128,7 @@ class Session:
             return json.dumps({'ok': False, 'error': f'data at ${bad[0]:04X} is not RAM or ROM '
                                f'(the board has nothing in $8000-$DFFF)'})
         self.program = prog
+        self._src_file = os.path.basename(path)     # the editor's file (INCLUDEd ones differ)
         ranges, lo = [], None
         for i, a in enumerate(addrs):
             if lo is None:
@@ -131,6 +157,10 @@ class Session:
                 if a < 0x8000:
                     self.m.mem.load(a, [b])
             self.m.reset()
+            # A reset keeps MAR (as the hardware does), so a new program must not start with the
+            # last program's address on the bus: its first fetch would read wherever that pointed
+            # (a store to the display at $8002 made the next run fault on a floating bus).
+            self.m.mar = 0
             self._fresh('program ROM loaded, reset')
             self.last_load_ok = True
             return 'program ROM loaded; board reset'
@@ -166,6 +196,7 @@ class Session:
         return f'{len(lines)} line(s) queued; each is typed at the next > prompt'
 
     def _script(self, sc):
+        self._clear_history()           # a script is not replayed: history starts again here
         sc.seed(bytes(self.m.mem.tx_log), self.runner.bridge)
         self.runner.script = sc
         sc.poll(self.m.mem)
@@ -187,6 +218,7 @@ class Session:
                 if m.halt and not m.int_pending:
                     self.status = 'wai'
                     break
+                self._note(True)
                 self.runner.record()
                 self.instructions += 1
                 if self.breakpoints and m.pc in self.breakpoints and not m.int_taking:
@@ -215,6 +247,7 @@ class Session:
                     f'microstep breakpoint: block ${a >> 5:02X} step {a & 31}'
                 break
             first = False
+            self._note(m.step_ctr == 0)
             rec = self._micro_one(record=False)
             if rec is None:
                 break
@@ -268,6 +301,7 @@ class Session:
             if m.halt and not m.int_pending:
                 self.status, self.message = 'wai', 'WAI: clock stopped (press NMI or IRQ)'
             else:
+                self._note(True, force=True)
                 self.runner.record()
                 self.instructions += 1
                 self.status, self.message = 'stopped', ''
@@ -288,6 +322,7 @@ class Session:
         if m.halt and not m.int_pending:
             self.status, self.message = 'wai', 'WAI: clock stopped (press NMI or IRQ)'
             return self.state()
+        self._note(m.step_ctr == 0, force=True)
         rec = self._micro_one(record=True)
         if rec is not None:
             self.last_micro = self._rec(rec)
@@ -299,20 +334,81 @@ class Session:
     # ---- inputs (these return nothing: state() hands out new serial output, so the caller
     # fetches state when it wants it) ---------------------------------------------------
     def nmi(self):
+        self._log_input('nmi', None)
         self.m.nmi()
         return None
 
     def irq(self, level):
+        self._log_input('irq', 1 if level else 0)
         self.m.irq_line = 1 if level else 0
         return None
 
     def send(self, text):
-        self.m.mem.rx_add(text.encode('latin-1', 'replace'))
+        data = text.encode('latin-1', 'replace')
+        self._log_input('send', data)
+        self.m.mem.rx_add(data)
         return None
 
     def set_memory(self, addr):
         self.mem_addr = int(addr) & 0xFFFF
+        self.follow = ''
         return None
+
+    def set_follow(self, mode):
+        self.follow = mode if mode in ('pc', 'sp') else ''
+        return None
+
+    # ---- edits: a byte of RAM, a register. Only while stopped (the page greys the controls
+    # while the board runs). They are inputs like the rest, logged so a rewind replays them. -----
+    def poke(self, addr, value):
+        """Write a byte into RAM. Returns '' or the reason it was refused."""
+        addr, value = int(addr) & 0xFFFF, int(value) & 0xFF
+        if self.status == 'running':
+            return self._refuse('pause the board to edit memory')
+        if region(addr) != 'ram':
+            return self._refuse(f'${addr:04X} is not RAM')
+        self._log_input('poke', (addr, value))
+        self._do_poke(addr, value)
+        self.edits += 1                 # (a replay by a rewind is not a new edit)
+        self.message = ''
+        return ''
+
+    def _refuse(self, why):
+        self.message = why
+        return why
+
+    def _do_poke(self, addr, value):
+        mem = self.m.mem
+        mem.ram[addr] = value
+        mem.ram_init[addr] = 1
+
+    REGS = ('pc', 'a', 'b', 'x', 'sp', 'cc')
+
+    def set_reg(self, name, value):
+        """Set PC, A, B, X, SP or CC. Only at an instruction boundary (between instructions the
+        registers hold the programmer's view). Returns '' or the reason it was refused."""
+        name = str(name).lower()
+        if name not in self.REGS:
+            return self._refuse(f'{name} cannot be edited')
+        m = self.m
+        if self.status == 'running':
+            return self._refuse('pause the board to edit registers')
+        if m.step_ctr != 0 or m.int_taking:
+            return self._refuse('in the middle of an instruction: Step to its end first')
+        self._log_input('reg', (name, int(value)))
+        self._do_reg(name, int(value))
+        self.edits += 1
+        self.message = ''
+        return ''
+
+    def _do_reg(self, name, value):
+        m = self.m
+        if name == 'cc':
+            m.ccr_byte = value & 0xFF
+        elif name in ('a', 'b'):
+            setattr(m, name, value & 0xFF)
+        else:
+            setattr(m, name, value & 0xFFFF)
 
     def set_micro_breaks(self, pairs):
         """Microstep breakpoints as (block, step) pairs: block 0-255, step 0-31."""
@@ -328,12 +424,230 @@ class Session:
         self.breakpoints = set(int(a) for a in addrs)
         return None
 
+    # ---- history: stepping back ------------------------------------------------------------
+    # Rewinding restores the newest snapshot at or before the target and runs forward from it,
+    # silently, to the target, applying the inputs (typed bytes, NMI, IRQ) at the microstep they
+    # were first given. The simulator is deterministic, so this reaches the same state. A rewind
+    # that cannot get there leaves everything as it was.
+    # Not rewound: what the terminal already shows (see _shown_log and state()).
+    def _clear_history(self):
+        self._snaps = []                # (steps, snapshot, inputs applied), oldest first
+        self._bounds = array('Q')       # microstep count << 16 | pc, at each instruction start
+        self._inputs = []               # (steps, 'send' | 'nmi' | 'irq', argument), in order
+        self._input_base = 0            # inputs dropped from the front of _inputs so far
+        self._since = 0                 # instructions since the last snapshot
+        self._replaying = False
+
+    def _log_input(self, op, arg):
+        if self._replaying or not self._snaps:
+            return                      # before the first snapshot: it will contain the input
+        self._inputs.append((self.m.steps, op, arg))
+        while len(self._inputs) > MAX_INPUTS:       # shed the oldest history, not all of it
+            if len(self._snaps) <= 1:
+                self._clear_history()
+                return
+            del self._snaps[0]
+            self._prune_history()
+
+    def _prune_history(self):
+        """Drop what the oldest snapshot no longer reaches: inputs and instruction starts before
+        it. Snapshots count inputs from the start of the session, so nothing is renumbered."""
+        del self._snaps[:-MAX_SNAPS]
+        steps, _snap, applied = self._snaps[0]
+        drop = applied - self._input_base
+        if drop > 0:
+            del self._inputs[:drop]
+            self._input_base += drop
+        del self._bounds[:bisect_left(self._bounds, steps << 16)]
+
+    def _note(self, boundary, force=False):
+        """Called before each instruction (``boundary``) and before a hand-clicked microstep:
+        remembers where instructions start and takes a snapshot now and then."""
+        if self._replaying:
+            return
+        m = self.m
+        if not self._snaps:
+            self._take_snapshot()
+        if not boundary:
+            return
+        if not len(self._bounds) or self._bounds[-1] >> 16 != m.steps:
+            self._bounds.append((m.steps << 16) | m.pc)
+            if len(self._bounds) > MAX_BOUNDS:
+                del self._bounds[:MAX_BOUNDS // 2]
+            self._since += 1
+        if self._since >= (SNAP_MIN if force else SNAP_EVERY) and self._snaps[-1][0] != m.steps:
+            self._take_snapshot()
+
+    def _capture(self):
+        m, r = self.m, self.runner
+        return {'m': m.snapshot(), 'k': r.k, 'stim': copy.deepcopy(r.stim),
+                'script': copy.deepcopy(r.script), 'instructions': self.instructions,
+                'ipc': self._ipc}
+
+    def _take_snapshot(self):
+        self._snaps.append((self.m.steps, self._capture(), self._input_base + len(self._inputs)))
+        self._since = 0
+        self._prune_history()
+
+    def _restore(self, snap):
+        m, r = self.m, self.runner
+        m.restore(snap['m'])
+        m.last_bus = (None, None, None)
+        r.k = snap['k']
+        r.stim = copy.deepcopy(snap['stim'])
+        r.script = copy.deepcopy(snap['script'])
+        self.instructions, self._ipc = snap['instructions'], snap['ipc']
+
+    def _apply_input(self, entry):
+        _steps, op, arg = entry
+        if op == 'nmi':
+            self.m.nmi()
+        elif op == 'irq':
+            self.m.irq_line = arg
+        elif op == 'poke':
+            self._do_poke(*arg)
+        elif op == 'reg':
+            self._do_reg(*arg)
+        else:
+            self.m.mem.rx_add(arg)
+
+    def history_info(self):
+        """can_back: there is an earlier state to go to; depth: instructions before this one
+        that stepping back can reach."""
+        if not self._snaps or self._snaps[0][0] >= self.m.steps:
+            return {'can_back': False, 'depth': 0}
+        b = self._bounds
+        depth = bisect_left(b, self.m.steps << 16) - bisect_left(b, self._snaps[0][0] << 16)
+        return {'can_back': True, 'depth': max(0, depth)}
+
+    def _boundary_before(self, steps):
+        """Index into _bounds of the last instruction start before ``steps`` that history
+        reaches, or -1."""
+        if not self._snaps:
+            return -1
+        i = bisect_left(self._bounds, steps << 16) - 1
+        return i if i >= 0 and self._bounds[i] >> 16 >= self._snaps[0][0] else -1
+
+    def _rewind(self, target, record_from, what):
+        """Go back to microstep count ``target``. The microsteps from ``record_from`` on are run
+        with tracing, so the page shows the step that led here, as after Step. Returns False,
+        with everything as it was, if the replay does not reach the target."""
+        m = self.m
+        base = [s for s in self._snaps if s[0] <= target][-1]
+        now, shown = self._capture(), self._shown_log()
+        self._restore(base[1])
+        j = base[2] - self._input_base  # inputs the snapshot already contains
+        recs, new_snaps, snapped = [], [], False
+        self._replaying = True
+        try:
+            while True:
+                while j < len(self._inputs) and self._inputs[j][0] <= m.steps:
+                    self._apply_input(self._inputs[j])
+                    j += 1
+                if not snapped and m.steps >= record_from:
+                    snapped = True
+                    if base[0] != m.steps:      # the next step back starts from here
+                        new_snaps.append((m.steps, self._capture(), self._input_base + j))
+                if m.steps >= target:
+                    break
+                if m.halt and not m.int_pending:
+                    break                       # stopped in WAI with nothing left to wake it
+                rec = self._micro_one(record=m.steps >= record_from)
+                if rec is None:
+                    break
+                if m.steps > record_from:
+                    recs.append(rec)
+        finally:
+            self._replaying = False
+        if m.steps != target:
+            self._restore(now)
+            self.message = f'{what}: could not get there'
+            return False
+        # there: the future is undone
+        self._snaps = [s for s in self._snaps if s[0] <= target] + new_snaps
+        del self._bounds[bisect_left(self._bounds, (target + 1) << 16):]
+        while self._inputs and self._inputs[-1][0] > target:
+            self._inputs.pop()
+        self._since = 0
+        log_len = len(m.mem.tx_log)
+        if len(shown) > log_len:        # the terminal shows more than the board has printed now
+            self._ghost = (log_len, shown[log_len:])
+        self.last_trace = [self._rec(r) for r in recs]
+        self.last_micro = self.last_trace[-1] if self.last_trace else None
+        self.status, self.message = 'stopped', f'{what}: ${m.pc:04X}'
+        return True
+
+    def _shown_log(self):
+        """The serial output the terminal has been given, as bytes."""
+        log = self.m.mem.tx_log
+        if self._ghost:
+            start, rest = self._ghost
+            return bytes(log[:start]) + rest
+        return bytes(log[:self.tx_sent])
+
+    def _go_to_instruction(self, i, what):
+        """Rewind to the instruction start _bounds[i]; the instruction before it is traced."""
+        target = self._bounds[i] >> 16
+        prev = self._bounds[i - 1] >> 16 if i > 0 else -1
+        self._rewind(target, prev if prev >= self._snaps[0][0] else target, what)
+
+    def _stop_for_back(self):
+        """A back command stops a run first (the page has already stopped its loop)."""
+        if self.status in ('running', 'wai'):
+            self.status = 'stopped'
+        self.message = ''
+
+    def step_back(self):
+        """Back to the start of the previous instruction (or of this one, if it is half done)."""
+        self._stop_for_back()
+        i = self._boundary_before(self.m.steps)
+        if i < 0:
+            self.message = 'nothing earlier in the history'
+        else:
+            self._go_to_instruction(i, 'step back')
+        return self.state()
+
+    def run_back(self):
+        """Back to the last instruction start before this point that has a breakpoint. Looks
+        only at the instruction starts the history reaches (the oldest snapshot on)."""
+        self._stop_for_back()
+        i = self._boundary_before(self.m.steps)
+        lo = bisect_left(self._bounds, self._snaps[0][0] << 16) if self._snaps else 0
+        while i >= lo and (self._bounds[i] & 0xFFFF) not in self.breakpoints:
+            i -= 1
+        if i < lo:
+            self.message = 'no earlier breakpoint in the history'
+        else:
+            self._go_to_instruction(i, 'back to breakpoint')
+        return self.state()
+
+    def micro_back(self):
+        """Back one microstep."""
+        self._stop_for_back()
+        m = self.m
+        if not self._snaps or self._snaps[0][0] >= m.steps:
+            self.message = 'nothing earlier in the history'
+            return self.state()
+        self._rewind(m.steps - 1, max(m.steps - 2, self._snaps[0][0]), 'microstep back')
+        return self.state()
+
     # ---- views ---------------------------------------------------------------------------
     @staticmethod
     def _rec(r):
         d = r.to_dict()
         d['text'] = r.format()
         return d
+
+    def source_line(self):
+        """Line number, in the last assembled source, of the instruction at PC; None when PC is
+        not in that program (boot ROM, another program) or the bytes there are no longer its."""
+        e = self.program.lines.get(self.m.pc) if self.program else None
+        if not e or e[0] != getattr(self, '_src_file', None):
+            return None                 # not in the editor text (e.g. an INCLUDEd file)
+        peek = self.m.mem.peek_or_ff
+        if any(peek((self.m.pc + i) & 0xFFFF) != b for i, b in enumerate(e[3])):
+            return None
+        return e[1]
 
     def _source(self, addr):
         if self.program and addr in self.program.lines:
@@ -377,6 +691,12 @@ class Session:
         parts = str(line[2]).split(';')[0].split()
         return any(p.upper() in DATA_DIRECTIVES for p in parts[:2])   # [label] directive
 
+    def _view_addr(self):
+        """Where the memory view starts: fixed, or three rows above PC/SP when following."""
+        if self.follow:
+            self.mem_addr = ((getattr(self.m, self.follow) & 0xFFF0) - 0x30) & 0xFFFF
+        return self.mem_addr
+
     def memory(self, addr, n=128):
         rd = self.m.mem.peek_or_ff
         return [rd((addr + i) & 0xFFFF) for i in range(n)]
@@ -395,11 +715,27 @@ class Session:
         next microstep, trace, datapath, memory dump); the page keeps the previous ones."""
         m = self.m
         mem = m.mem
-        new_tx = bytes(mem.tx_log[self.tx_sent:])
-        self.tx_sent = len(mem.tx_log)
+        # tx_sent is a high-water mark: after stepping back the terminal keeps what it has, and
+        # the same bytes are not sent again when the program runs forward over them. If the
+        # board prints something else there (new input after a rewind), the terminal is rebuilt.
+        tx_reset = False
+        if self._ghost:
+            start, rest = self._ghost
+            seen = bytes(mem.tx_log[start:start + len(rest)])
+            if seen != rest[:len(seen)]:
+                tx_reset, self._ghost = True, None
+            elif len(seen) == len(rest):
+                self._ghost = None
+        if tx_reset:
+            new_tx = bytes(mem.tx_log[-TERMINAL_TAIL:])
+            self.tx_sent = len(mem.tx_log)
+        else:
+            new_tx = bytes(mem.tx_log[self.tx_sent:])
+            self.tx_sent = max(self.tx_sent, len(mem.tx_log))
         d = mem.display.digits()
         out = {
-            'status': self.status, 'message': self.message,
+            'status': self.status, 'message': self.message, 'src_line': self.source_line(),
+            'edits': self.edits,
             'regs': {'pc': m.pc, 'a': m.a, 'b': m.b, 'x': m.x, 'sp': m.sp, 'cc': m.ccr_byte,
                      'temp': m.temp, 'r': m.r, 'mar': m.mar, 'q': m.q, 'ir': m.ir,
                      'step': m.step_ctr, 'ea_carry': m.ea_carry},
@@ -415,8 +751,10 @@ class Session:
                         'led2': sorted(d['LED2']) if d['LED2'] is not None else None,
                         'history': mem.display.history[-16:]},
             'tx': [CONTROL_BYTES.get(b, b) for b in new_tx],
+            'tx_reset': tx_reset,
             'counts': {'instructions': self.instructions, 'microsteps': m.steps},
             'heavy': heavy,
+            'history': self.history_info(),
         }
         if heavy:
             out.update({
@@ -426,7 +764,7 @@ class Session:
                 'micro': self.last_micro,
                 'datapath': datapath(self.last_micro, None) if self.last_micro and
                 self.status != 'running' else datapath(None, self.next_micro()),
-                'memory': {'addr': self.mem_addr, 'bytes': self.memory(self.mem_addr)},
+                'memory': {'addr': self._view_addr(), 'bytes': self.memory(self._view_addr())},
             })
         return json.dumps(out)
 

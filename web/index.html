@@ -27,8 +27,13 @@
       <button id="loadrun" class="primary" title="RAM program: straight into RAM, then G; ROM program: replace the ROM and reset">Load &amp; run</button>
       <button id="loadmon" title="RAM program: type L and the S-records into the monitor, then G (as on the board)">Load via monitor (L)</button>
       <button id="share" title="copy a link that opens this program">Share</button>
+      <button id="openfile" title="load a .asm or text file from your computer into the editor (or drop one on the editor)">Open file…</button>
+      <input type="file" id="filein" accept=".asm,.s,.txt,.a68,.src,text/*" hidden>
     </div>
-    <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <div class="srcwrap">
+      <div id="hl-err" class="hl err" hidden></div><div id="hl-pc" class="hl pc" hidden></div>
+      <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    </div>
     <div id="asmmsg" class="msg"></div>
     <details class="help"><summary>How programs are loaded</summary>
       <p>Motorola syntax (the repo's <code>asm6800.py</code>): labels in column 0, <code>ORG</code>,
@@ -64,6 +69,12 @@
           <option value="100">100 Hz</option>
           <option value="10">10 Hz</option>
         </select></label>
+    </div>
+    <div class="controls">
+      <button id="runback" title="back to the last instruction with a breakpoint on it (click a disassembly line to set one)">⏮ Breakpoint</button>
+      <button id="stepback" title="back to the start of the previous instruction">◀ Step</button>
+      <button id="microback" title="back one microstep">◀ Microstep</button>
+      <span id="histinfo" class="small" title="The board is rewound; the serial terminal keeps its text."></span>
     </div>
     <div class="controls">
       <button id="reset" title="RESET (SW4): reset microcode, then the boot ROM's POST">Reset</button>
@@ -128,6 +139,7 @@
     <div class="livenote" hidden>Not live at max speed: refreshed about 4 times a second. Pause or Step to see exact values.</div>
     <div class="toolbar">$<input id="memaddr" value="0100" size="5" maxlength="4">
       <button id="memgo">Go</button>
+      <select id="memfollow" title="keep the dump on a register"><option value="">follow: off</option><option value="pc">follow PC</option><option value="sp">follow SP</option></select>
       <button data-mem="0000">0000</button><button data-mem="0100">0100</button>
       <button data-mem="7F00">7F00</button><button data-mem="E000">E000</button></div>
     <pre id="memdump"></pre>

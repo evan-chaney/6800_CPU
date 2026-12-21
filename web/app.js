@@ -69,9 +69,9 @@ const REG_TIPS = {
   MEM: 'Memory: RAM, ROM and I/O on the data bus.',
   SEQ: 'Sequencer: 5-bit microstep counter (2x 74HCT161, U56/U67). It counts through the 32 steps of the microcode block that IR selects, and goes back to step 0 when UEND ends the instruction. Lit when UEND, BR_COND, HALT_WAI or NMI_CLR is active.',
 };
-function flagSpan(name, on, tip) {
+function flagSpan(name, on, tip, attrs) {
   const t = (tip + (on ? ' Now: set.' : ' Now: clear.')).replace(/"/g, '&quot;');
-  return `<span class="flag${on ? ' on' : ''}" title="${t}">${name}</span>`;
+  return `<span class="flag${on ? ' on' : ''}" title="${t}"${attrs || ''}>${name}</span>`;
 }
 
 let lastRegs = {};
@@ -182,6 +182,8 @@ function termAppend(items) {
 let lastLight = null, lastHeavy = null;
 function render(st) {
   lastLight = st;
+  updateBack();
+  showPcLine(st);
   if (st.disasm !== undefined) lastHeavy = st;
   const s = $('status');
   s.textContent = { running: 'running', wai: 'WAI (clock stopped)', fault: 'fault',
@@ -196,11 +198,13 @@ function render(st) {
   $('msg').className = 'msg' + (st.status === 'fault' ? ' err' : '');
   renderDisplay(st.display);
   renderBuses(st.buses);
+  if (st.tx_reset) clearTerm();           // the board printed something else after a rewind
   termAppend(st.tx);
 
   renderRegs(st, false);
   $('flags').innerHTML = ['h', 'i', 'n', 'z', 'v', 'c'].map((f) => flagSpan(
-    f.toUpperCase(), st.flags[f], FLAG_TIPS[f] + ' Bit ' + CCR_BIT[f] + ' of the CCR.')).join('');
+    f.toUpperCase(), st.flags[f], FLAG_TIPS[f] + ' Bit ' + CCR_BIT[f] + ' of the CCR. Click to flip it while stopped.',
+    ` data-flagbit="${CCR_BIT[f]}"`)).join('');
   const L = st.lines;
   $('lines').innerHTML = [['HALT', L.halt, 'halt'], ['IRQ', L.irq, 'irq'],
     ['NMI pend', L.nmi_pending, 'nmi_pending'], ['INT_TAKING', L.int_taking, 'int_taking'],
@@ -212,7 +216,10 @@ function render(st) {
     `${hex(d.addr, 4)}  ${d.bytes.padEnd(9)} ${d.text.padEnd(16)} <span class="src">${escapeHtml(d.src)}</span></div>`).join('');
 
   if (st.next) renderMicro(st);
-  if (st.memory) renderMemory(st.memory);
+  if (st.memory) {
+    renderMemory(st.memory, `${st.counts.microsteps}:${st.edits}`);
+    if ($('memfollow').value) $('memaddr').value = hex(st.memory.addr, 4);
+  }
   if (st.datapath !== undefined) renderDatapath(st.datapath);
 }
 
@@ -230,7 +237,7 @@ function renderRegs(st, redraw) {
   const leds = $('regleds').checked;
   $('regs').className = leds ? 'regs bits' : 'regs';
   $('regs').innerHTML = regs.map(([n, v, w, bits]) => {
-    const head = `<span class="n" title="${REG_TIPS[n] || ''}">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}">${fmtNum(v, w, bits, getBase('cpubase'))}</span>`;
+    const head = `<span class="n" title="${REG_TIPS[n] || ''}">${n}</span><span class="v${changed(n, v) ? ' changed' : ''}"${EDITABLE_REGS.includes(n) ? ` data-reg="${n}" data-w="${bits}"` : ''}>${fmtNum(v, w, bits, getBase('cpubase'))}</span>`;
     if (!leds) return head;
     let row = '';
     for (let b = bits - 1; b >= 0; b--)
@@ -312,6 +319,7 @@ async function packSource(text) {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 const MAX_LINK_SOURCE = 256 * 1024;       // bytes of source a shared link may inflate to
+const MAX_FILE_SOURCE = 256 * 1024;       // bytes of source an opened file may have
 async function unpackSource(s) {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
   const buf = Uint8Array.from(bin, (c) => c.charCodeAt(0));
@@ -329,14 +337,27 @@ async function unpackSource(s) {
   return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
 }
 
-function renderMemory(m) {
+// The dump: every byte is a span (click to edit while stopped); bytes that differ from the last
+// look at the same window, one step or edit earlier, are marked. `key` says when "one step
+// earlier" moves on (a redraw of the same state keeps the marks).
+let memKey = null, memBase = new Map(), memCur = new Map();
+function renderMemory(m, key) {
+  // (keyed by absolute address, so a window that moves with PC/SP keeps its marks)
+  if (key !== memKey) { memBase = memCur; memCur = new Map(); memKey = key; }
+  m.bytes.forEach((b, i) => memCur.set((m.addr + i) & 0xFFFF, b));
   const lines = [];
   for (let row = 0; row < m.bytes.length; row += 16) {
     const bytes = m.bytes.slice(row, row + 16);
     const ascii = bytes.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : '.')).join('');
-    lines.push(`${hex((m.addr + row) & 0xFFFF, 4)}  ${bytes.map((b) => hex(b, 2)).join(' ')}  ${ascii}`);
+    const cells = bytes.map((b, i) => {
+      const a = (m.addr + row + i) & 0xFFFF;
+      const ch = memBase.has(a) && memBase.get(a) !== b;
+      return `<span class="mb${ch ? ' changed' : ''}" data-a="${a}">${hex(b, 2)}</span>`;
+    }).join(' ');
+    lines.push(`${hex((m.addr + row) & 0xFFFF, 4)}  ${cells}  ${escapeHtml(ascii)}`);
   }
-  $('memdump').textContent = lines.join('\n');
+  $('memdump').innerHTML = lines.join('\n');
+  $('memdump').classList.toggle('live', running);       // no marks while running: they would flicker
 }
 
 function escapeHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
@@ -357,9 +378,33 @@ function setRunning(r) {
 
 // ---- examples and shared programs: the page loads these itself, so the editor is usable while
 // Pyodide is still downloading -----------------------------------------------------------------
-const NEEDS_SIM = ['run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
-                   'typelines', 'termsend'];
-function setReady(ok) { NEEDS_SIM.forEach((id) => { $(id).disabled = !ok; }); }
+// Every control that sends the worker a command is off until the worker says it is ready; the
+// editor, the example menu, Share and the format selectors work from the start. send() also drops
+// commands before then, for the events a disabled control does not stop (keys typed in the
+// terminal, clicks on disassembly lines).
+// Add the id of any new control that calls send() to this list.
+const NEEDS_SIM = ['memfollow', 'run', 'step', 'micro', 'reset', 'monitor', 'assemble', 'loadrun', 'loadmon',
+                   'typelines', 'termsend', 'termline', 'nmi', 'irq', 'speed', 'memaddr', 'memgo',
+                   'mbblock', 'mbstep', 'mbadd', 'mbclear'];
+let simReady = false;
+function setReady(ok) {
+  simReady = ok;
+  NEEDS_SIM.forEach((id) => { $(id).disabled = !ok; });
+  document.querySelectorAll('button[data-mem]').forEach((b) => { b.disabled = !ok; });
+  updateBack();
+}
+// The back buttons need the simulator and an earlier state to go to (the history the simulator
+// keeps: every instruction start, and snapshots to replay from). Back to breakpoint also needs
+// a breakpoint set.
+function updateBack() {
+  const h = lastLight && lastLight.history;
+  const can = simReady && !!h && h.can_back;
+  $('stepback').disabled = !can;
+  $('microback').disabled = !can;
+  $('runback').disabled = !can || breakpoints.size === 0;
+  $('histinfo').textContent = h && h.can_back
+    ? `${h.depth.toLocaleString()} instructions of history` : '';
+}
 setReady(false);
 (async () => {
   try {
@@ -369,12 +414,51 @@ setReady(false);
     examples.map((x, i) => `<option value="${i}">${x.name}</option>`).join('');
   if (location.hash.startsWith('#p=')) {
     try {
-      $('src').value = await unpackSource(location.hash.slice(3));
+      setSource(await unpackSource(location.hash.slice(3)));
       $('asmmsg').className = 'msg ok';
       $('asmmsg').textContent = 'program from the link: press Load & run';
     } catch (e) { $('asmmsg').textContent = 'could not read the program in the link'; }
-  } else if (examples.length && !$('src').value) $('src').value = examples[0].source;
+  } else if (examples.length && !$('src').value) setSource(examples[0].source);
 })();
+
+// ---- source-level view: the editor line for the current PC, and the line the assembler
+// rejected. The bars are positioned from the textarea's scroll, with a fixed 18 px line height. ---
+const SRC_LINE_PX = 18, SRC_PAD_PX = 8;
+let assembledSource = null;       // the editor text the worker's program was assembled from
+let pcLine = null, errLine = null;
+function placeBar(id, line) {
+  const bar = $(id);
+  const y = SRC_PAD_PX + (line - 1) * SRC_LINE_PX - $('src').scrollTop;
+  bar.hidden = line == null || y < -SRC_LINE_PX || y > $('src').clientHeight;
+  bar.style.top = y + 'px';
+}
+function placeBars() { placeBar('hl-pc', pcLine); placeBar('hl-err', errLine); }
+function showPcLine(st) {
+  // only while stopped, and only if the editor still holds what was assembled
+  const ok = st.status !== 'running' && st.src_line && $('src').value === assembledSource;
+  const line = ok ? st.src_line : null;
+  if (line !== pcLine && line) {            // scroll the line into view when the PC moves
+    const t = $('src'), top = (line - 1) * SRC_LINE_PX, h = t.clientHeight;
+    if (top < t.scrollTop || top + SRC_LINE_PX + SRC_PAD_PX * 2 > t.scrollTop + h) {
+      t.scrollTop = Math.max(0, top - h / 3);
+    }
+  }
+  pcLine = line;
+  placeBars();
+}
+// Text put into the editor from code (an example, a link) fires no input event: drop the marks.
+function setSource(text) {
+  $('src').value = text;
+  pcLine = errLine = null;
+  placeBars();
+}
+$('src').addEventListener('scroll', placeBars);
+$('src').addEventListener('input', () => {
+  if ($('src').value !== assembledSource) pcLine = null;
+  errLine = null;                           // the error mark is for the text that failed
+  placeBars();
+});
+new ResizeObserver(placeBars).observe($('src'));
 
 // ---- worker messages ------------------------------------------------------------------------
 worker.onmessage = (e) => {
@@ -391,7 +475,14 @@ worker.onmessage = (e) => {
     const r = m.result;
     const box = $('asmmsg');
     if (r.info) { $('msg').className = 'msg'; $('msg').textContent = m.message; return; }
-    if (!r.ok) { box.className = 'msg err'; box.textContent = r.error; return; }
+    if (!r.ok) {
+      box.className = 'msg err'; box.textContent = r.error;
+      errLine = r.error_line || null; pcLine = null; placeBars();
+      if (errLine) { const t = $('src'), top = (errLine - 1) * SRC_LINE_PX;
+        if (top < t.scrollTop || top > t.scrollTop + t.clientHeight - 2 * SRC_LINE_PX) t.scrollTop = Math.max(0, top - t.clientHeight / 3); placeBars(); }
+      return;
+    }
+    assembledSource = m.source; errLine = null; placeBars();
     box.className = 'msg ok';
     box.textContent = `assembled ${r.bytes} bytes: ` +
       r.ranges.map(([a, b]) => `$${hex(a, 4)}-$${hex(b, 4)}`).join(', ') +
@@ -399,17 +490,24 @@ worker.onmessage = (e) => {
       (m.message ? `\n${m.message}` : '');
     if (m.loaded) { clearTerm(); setRunning(true); }       // the worker starts the run
   } else if (m.type === 'error') {
-    $('loadtext').textContent = m.text;
+    $('loadtext').textContent = m.text + (simReady ? '' : ' Reload the page to try again.');
     $('msg').textContent = m.text;
     $('msg').className = 'msg err';
   }
 };
 
 // ---- controls -------------------------------------------------------------------------------
-const send = (cmd, extra) => worker.postMessage(Object.assign({ cmd }, extra || {}));
+const send = (cmd, extra) => {
+  if (!simReady) return false;
+  worker.postMessage(Object.assign({ cmd }, extra || {}));
+  return true;
+};
 $('run').onclick = () => send(running ? 'pause' : 'run');
 $('step').onclick = () => send('step');
 $('micro').onclick = () => send('micro');
+$('stepback').onclick = () => send('stepback');
+$('microback').onclick = () => send('microback');
+$('runback').onclick = () => send('runback');
 $('reset').onclick = () => { clearTerm(); send('reset'); };
 $('monitor').onclick = () => { clearTerm(); send('monitor'); };
 $('nmi').onclick = () => send('nmi');
@@ -455,6 +553,7 @@ const showMicroBreaks = () => {
   send('microbreaks', { pairs: microBreaks });
 };
 $('mbadd').onclick = () => {
+  if (!simReady) return;
   const blkText = $('mbblock').value.trim(), stText = ($('mbstep').value.trim() || '0');
   if (!/^[0-9a-f]{1,2}$/i.test(blkText) || !/^\d{1,2}$/.test(stText)) return;   // block hex, step 0-31
   const blk = parseInt(blkText, 16), st = parseInt(stText, 10);
@@ -462,32 +561,129 @@ $('mbadd').onclick = () => {
   if (!microBreaks.some(([b, s2]) => b === blk && s2 === st)) microBreaks.push([blk, st]);
   showMicroBreaks();
 };
-$('mbclear').onclick = () => { microBreaks = []; showMicroBreaks(); };
+$('mbclear').onclick = () => { if (simReady) { microBreaks = []; showMicroBreaks(); } };
+// Open a text file from the user's computer into the editor: the Open button, or a drop on the
+// editor. Oversized or binary files are refused and the editor is left as it was.
+async function openSourceFile(file) {
+  const box = $('asmmsg');
+  const refuse = (why) => { box.className = 'msg err'; box.textContent = `${file.name}: ${why}`; };
+  if (file.size > MAX_FILE_SOURCE) return refuse(`too large (${Math.ceil(file.size / 1024)} KB, the limit is ${MAX_FILE_SOURCE / 1024} KB)`);
+  let bytes;
+  try { bytes = await file.arrayBuffer(); }
+  catch (e) { return refuse('could not read the file'); }
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch (e) { return refuse('not a text file'); }
+  if (text.includes('\0')) return refuse('not a text file');
+  // Typed into the editor as one edit, so Ctrl+Z brings the old program back (assigning .value
+  // would leave nothing to undo); fall back to assigning if the browser refuses.
+  const src = $('src');
+  src.focus(); src.select();
+  if (!document.execCommand('insertText', false, text) || src.value !== text) src.value = text;
+  $('examples').value = '';              // so the same example can be picked again
+  box.className = 'msg ok';
+  box.textContent = `opened ${file.name} (${text.split('\n').length} lines)`;
+}
+$('openfile').onclick = () => $('filein').click();
+$('filein').onchange = (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';                    // so choosing the same file again fires again
+  if (f) openSourceFile(f);
+};
+$('src').addEventListener('dragover', (e) => {
+  if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault();
+});
+$('src').addEventListener('drop', (e) => {
+  const f = e.dataTransfer && e.dataTransfer.files[0];
+  if (!f) return;                          // dropped text: the textarea's own behaviour
+  e.preventDefault();
+  openSourceFile(f);
+});
 $('examples').onchange = (e) => {
-  if (e.target.value !== '') $('src').value = examples[Number(e.target.value)].source;
+  if (e.target.value !== '') setSource(examples[Number(e.target.value)].source);
 };
 const sendLine = () => {
   const el = $('termline');
-  send('sendline', { text: el.value });
-  el.value = '';
+  if (send('sendline', { text: el.value })) el.value = '';
 };
 $('termsend').onclick = sendLine;
 $('termline').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendLine(); } };
 $('clearterm').onclick = clearTerm;
 $('disasm').onclick = (e) => {
   const div = e.target.closest('div[data-addr]');
-  if (!div) return;
+  if (!div || !simReady) return;
   const a = Number(div.dataset.addr);
   breakpoints.has(a) ? breakpoints.delete(a) : breakpoints.add(a);
+  updateBack();
   send('breakpoints', { addrs: [...breakpoints] });
 };
 const memGo = (v) => {
   const a = parseInt(v, 16);
-  if (!Number.isNaN(a)) { $('memaddr').value = hex(a & 0xFFFF, 4); send('memory', { addr: a & 0xFFFF }); }
+  if (simReady && !Number.isNaN(a)) { $('memfollow').value = ''; $('memaddr').value = hex(a & 0xFFFF, 4); send('memory', { addr: a & 0xFFFF }); }
 };
+$('memfollow').onchange = (e) => send('follow', { mode: e.target.value });
 $('memgo').onclick = () => memGo($('memaddr').value);
 $('memaddr').onkeydown = (e) => { if (e.key === 'Enter') memGo(e.target.value); };
 document.querySelectorAll('button[data-mem]').forEach((b) => { b.onclick = () => memGo(b.dataset.mem); });
+
+// ---- editing: a memory byte, a register, a flag. Only while the board is stopped; the worker
+// refuses too. Values: $hex or 0xhex, %bin or 0bbin, otherwise in the base the box is showing. ---
+const EDITABLE_REGS = ['PC', 'A', 'B', 'X', 'SP', 'CC'];
+function parseNum(text, base) {
+  const t = text.trim().toLowerCase();
+  let n = NaN;
+  if (/^(\$|0x)[0-9a-f]+$/.test(t)) n = parseInt(t.replace(/^\$|^0x/, ''), 16);
+  else if (/^(%|0b)[01]+$/.test(t)) n = parseInt(t.replace(/^%|^0b/, ''), 2);
+  else if (base === 'hex' && /^[0-9a-f]+$/.test(t)) n = parseInt(t, 16);
+  else if (base === 'bin' && /^[01]+$/.test(t)) n = parseInt(t, 2);
+  else if (base === 'dec' && /^\d+$/.test(t)) n = parseInt(t, 10);
+  return Number.isNaN(n) ? null : n;
+}
+function canEdit() {
+  if (!simReady) return false;
+  if (running) { $('msg').className = 'msg'; $('msg').textContent = 'pause the board to edit'; return false; }
+  return true;
+}
+// Replace `el`'s text with a small input; Enter hands the number to `done` (if it parses and is
+// below `limit`), Esc or leaving puts the old text back. Only this element is touched, so a click
+// that moved the focus to another editable cell still reaches it.
+function editInline(el, text, base, limit, done) {
+  const input = document.createElement('input');
+  input.value = text; input.style.width = Math.max(2, text.length) + 'ch'; input.className = 'inline-edit';
+  el.textContent = ''; el.appendChild(input);
+  input.focus(); input.select();
+  let over = false;
+  const finish = (commit) => {
+    if (over) return; over = true;
+    const n = commit ? parseNum(input.value, base) : null;
+    if (commit && (n === null || n >= limit)) {
+      $('msg').className = 'msg err';
+      $('msg').textContent = n === null ? `not a number: ${input.value}`
+        : `${input.value} does not fit (the limit is ${limit - 1} / $${(limit - 1).toString(16).toUpperCase()})`;
+    }
+    el.textContent = text;
+    if (n !== null && n < limit) done(n);
+  };
+  input.onkeydown = (e) => { if (e.key === 'Enter') finish(true); else if (e.key === 'Escape') finish(false); };
+  input.onblur = () => finish(false);
+}
+$('memdump').addEventListener('click', (e) => {
+  const el = e.target.closest('.mb');
+  if (!el || el.querySelector('input') || !canEdit()) return;
+  const addr = Number(el.dataset.a);
+  editInline(el, el.textContent, 'hex', 256, (n) => send('poke', { addr, value: n }));
+});
+$('regs').addEventListener('click', (e) => {
+  const el = e.target.closest('.v[data-reg]');
+  if (!el || el.querySelector('input') || !canEdit()) return;
+  const name = el.dataset.reg, base = getBase('cpubase');
+  editInline(el, el.textContent, base, 2 ** Number(el.dataset.w), (n) => send('setreg', { name, value: n }));
+});
+$('flags').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-flagbit]');
+  if (!el || !canEdit() || !lastLight) return;
+  send('setreg', { name: 'cc', value: lastLight.regs.cc ^ (1 << Number(el.dataset.flagbit)) });
+});
 
 // Terminal keyboard: printable keys, Enter = CR, Backspace = BS; paste sends the text.
 const term = $('term');

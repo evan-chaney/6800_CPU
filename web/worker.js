@@ -115,6 +115,9 @@ self.onmessage = (e) => {
       case 'pause': stopRun(); res = S.pause(); break;
       case 'step': stopRun(); res = S.step(); break;
       case 'micro': stopRun(); res = S.microstep(); break;
+      case 'stepback': stopRun(); res = S.step_back(); break;
+      case 'microback': stopRun(); res = S.micro_back(); break;
+      case 'runback': stopRun(); res = S.run_back(); break;
       case 'reset': stopRun(); S.reset(); break;
       case 'monitor': stopRun(); S.monitor(); break;
       case 'nmi': S.nmi(); if (wakeOnInt) startRun(); break;
@@ -125,13 +128,16 @@ self.onmessage = (e) => {
       case 'microbreaks': S.set_micro_breaks(m.pairs); break;
       case 'typelines': post('asm', { result: { ok: true, info: true }, message: S.type_lines(m.text) }); startRun(); break;
       case 'memory': S.set_memory(m.addr); break;
+      case 'follow': S.set_follow(m.mode); break;
+      case 'poke': if (!running) S.poke(m.addr, m.value); break;       // edits only while stopped
+      case 'setreg': if (!running) S.set_reg(m.name, m.value); break;
       case 'assemble': {
         const r = JSON.parse(S.assemble(m.source));
         let message = '';
         if (r.ok && m.run === 'monitor') { stopRun(); message = S.load_via_monitor(); }
         else if (r.ok && m.run) { stopRun(); message = S.load_and_run(); }
         const loaded = !!(r.ok && m.run && S.last_load_ok);
-        post('asm', { result: r, message, loaded });
+        post('asm', { result: r, message, loaded, source: m.source });
         if (loaded) startRun();            // the worker owns the run state: no stale 'stopped' state follows
 
         break;

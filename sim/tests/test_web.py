@@ -183,3 +183,115 @@ def test_send_line_appends_cr(snapshot):
     s.load_snapshot(snapshot)
     s.send_line('D0100')
     assert bytes(s.m.mem.rx_queue)[-6:] == b'D0100\r'
+
+
+def test_source_line_follows_pc_and_assembler_errors_name_their_line(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    src = ('        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        BRA LOOP\n'
+           '        ORG $FFFE\n        FDB START\n')
+    assert json.loads(s.assemble(src))['ok']
+    assert json.loads(s.state())['src_line'] is None          # PC is in the old boot ROM
+    s.load_and_run()
+    s.step()
+    seen = []
+    for _ in range(4):
+        seen.append(json.loads(s.state())['src_line'])
+        s.step()
+    assert seen[:3] == [2, 3, 4] or seen[0] in (2, 3), seen    # LDAA/INCA/BRA lines
+    assert set(seen) <= {2, 3, 4}
+    bad = json.loads(s.assemble('        ORG $E000\n        NOP\n        BOGUS #1\n'))
+    assert not bad['ok'] and bad['error_line'] == 3
+    assert json.loads(s.assemble('  ORG $E000\n  NOP\n  NOP\n'))['ok']
+    assert json.loads(s.state())['src_line'] is None          # PC not in the new program's bytes
+
+
+def _loop(s):
+    src = ('        ORG $0100\nSTART   LDAA #0\nLOOP    INCA\n        STAA $0200\n'
+           '        BRA LOOP\n')
+    assert json.loads(s.assemble(src))['ok']
+    s.load_and_run()
+    s.pause()
+
+
+def test_poke_and_set_reg_edit_the_stopped_board(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    _loop(s)
+    assert s.poke(0x0300, 0xAB) == ''
+    assert s.m.mem.peek(0x0300) == 0xAB
+    assert 'not RAM' in s.poke(0xE000, 1) and 'not RAM' in s.poke(0x8000, 1)
+    assert s.set_reg('a', 0x41) == '' and s.m.a == 0x41
+    assert s.set_reg('cc', 0x04) == '' and s.m.ccr['z'] == 1 and s.m.ccr['c'] == 0
+    assert s.set_reg('pc', 0x0102) == '' and s.m.pc == 0x0102
+    s.step()                                    # INCA at the new PC: A = $42
+    assert s.m.a == 0x42
+    assert 'cannot be edited' in s.set_reg('ir', 1)
+    st = json.loads(s.state())
+    assert st['edits'] == 4 and st['regs']['a'] == 0x42
+
+
+def test_register_edits_wait_for_an_instruction_boundary(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    _loop(s)
+    s.microstep()
+    assert s.m.step_ctr != 0
+    assert 'middle of an instruction' in s.set_reg('a', 1)
+    assert s.poke(0x0300, 1) == ''              # memory is fine at any microstep
+    s.status = 'running'
+    assert 'pause' in s.poke(0x0300, 2) and 'pause' in s.set_reg('a', 1)
+
+
+def test_edits_are_replayed_by_a_rewind(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    _loop(s)
+    s.step(); s.step()
+    before = (s.m.a, s.m.pc, s.m.mem.peek(0x0300))
+    s.poke(0x0300, 0x77); s.set_reg('a', 0x10)
+    for _ in range(5):
+        s.step()
+    after = (s.m.a, s.m.pc, s.m.mem.peek(0x0300))
+    for _ in range(5):
+        s.step_back()
+    assert (s.m.a, s.m.mem.peek(0x0300)) == (0x10, 0x77)       # the edits stay in the past
+    for _ in range(5):
+        s.step()
+    assert (s.m.a, s.m.pc, s.m.mem.peek(0x0300)) == after
+    for _ in range(6):                          # past the edit: the board is as it was before
+        s.step_back()
+    assert (s.m.a, s.m.mem.peek(0x0300)) != (0x10, 0x77) and s.m.mem.peek(0x0300) == before[2]
+
+
+def test_follow_pc_and_sp_move_the_memory_view(snapshot):
+    s = Session()
+    s.load_snapshot(snapshot)
+    _loop(s)
+    s.set_follow('pc')
+    m = json.loads(s.state())['memory']
+    assert m['addr'] == ((s.m.pc & 0xFFF0) - 0x30) & 0xFFFF and m['addr'] % 16 == 0
+    s.set_follow('sp')
+    assert json.loads(s.state())['memory']['addr'] == ((s.m.sp & 0xFFF0) - 0x30) & 0xFFFF
+    s.set_memory(0x0200)
+    assert json.loads(s.state())['memory']['addr'] == 0x0200   # picking an address stops following
+
+
+def test_loading_a_rom_program_over_a_stopped_one_does_not_inherit_its_bus_address(snapshot):
+    """A reset keeps MAR; after STAA $8002 the next program's first fetch used to read the
+    display address and fault on the floating bus (seen when the page loaded one program over
+    another that was stopped inside the store)."""
+    prog = ('        ORG $E000\nSTART   LDAA #0\nLOOP    INCA\n        STAA $8002\n'
+            '        BRA LOOP\n        ORG $FFFE\n        FDB START\n')
+    for pre in (22, 23, 47, 48):                # microsteps into the run: inside the store
+        s = Session()
+        s.load_snapshot(snapshot)
+        s.assemble(prog)
+        s.load_and_run()
+        for _ in range(pre):
+            s.microstep()
+        s.pause()
+        s.assemble(prog)
+        s.load_and_run()
+        st = json.loads(s.run(3000, 1000, False))
+        assert st['status'] != 'fault', (pre, st['message'])
