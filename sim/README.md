@@ -25,8 +25,8 @@ python3 -m sim6800.harness.report   # regenerate REPORT.md
 ```
 
 Needs Python 3.8+ and pytest. The core (`sim6800/core`, `sim6800/loaders`) is standard library
-only and does no subprocess or file-system work beyond reading the ROM/JEDEC files, so it can be
-imported under Pyodide later. `ref/` and `harness/` call the reference emulator and are CLI-only.
+only and does no subprocess or file-system work beyond reading the ROM/JEDEC files, so it runs
+under Pyodide (the web page uses it). `ref/` and `harness/` call the reference emulator and are CLI-only.
 
 ## CLI
 
@@ -42,7 +42,7 @@ S-record file (`.s19`, with a `.sym` beside it if you have one). Common options:
 
 | Option | Effect |
 |---|---|
-| `--board-reset` | Run the reset microcode (the default; accepted for old scripts) |
+| `--board-reset` | Run the reset microcode, as the board does (the default) |
 | `--ideal-reset` | Skip the reset microcode: PC from `$FFFE`, I set. Default: run it from `RESET_BAR`, as the board does |
 | `--lenient` | Bus contention, floating bus and the D-01 loop become warnings instead of errors (floating reads `$FF`) |
 | `--ucode DIR` | Use other `ucode_rom0..5.bin` images, e.g. a microcode variant |
@@ -117,7 +117,7 @@ bin/sim6800 compare prog.asm --irq 6:9 --nmi 12      # the same stimuli on both 
 
 ## Microcode variants
 
-Since 2026-12-05 `ucode_gen.py`'s `CFG` describes the board as drawn and applies the
+`ucode_gen.py`'s `CFG` describes the board as drawn and applies the
 workarounds for D-01, D-03, D-04, D-05, D-09 and D-14; `LEGACY_CFG` reproduces the images from
 before, byte for byte. `sim6800/variants.py` builds any setting from a private copy of the
 generator (the repo's module and `out/` are not touched):
